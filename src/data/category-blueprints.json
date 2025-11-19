@@ -261,43 +261,43 @@
     "key": "expense-mobile-bill",
     "name": "Mobile Bill",
     "kind": "EXPENSE",
-    "group": "DUES/SUBSCRIPTION"
+    "group": "SUBSCRIPTIONS"
   },
   {
     "key": "expense-newspapers",
     "name": "Newspapers",
     "kind": "EXPENSE",
-    "group": "DUES/SUBSCRIPTION"
+    "group": "SUBSCRIPTIONS"
   },
   {
     "key": "expense-internet-connection",
     "name": "Internet connection",
     "kind": "EXPENSE",
-    "group": "DUES/SUBSCRIPTION"
+    "group": "SUBSCRIPTIONS"
   },
   {
     "key": "expense-public-radio",
     "name": "Public radio",
     "kind": "EXPENSE",
-    "group": "DUES/SUBSCRIPTION"
+    "group": "SUBSCRIPTIONS"
   },
   {
     "key": "expense-public-television",
     "name": "Public television",
     "kind": "EXPENSE",
-    "group": "DUES/SUBSCRIPTION"
+    "group": "SUBSCRIPTIONS"
   },
   {
     "key": "expense-religious-organizations",
     "name": "Religious organizations",
     "kind": "EXPENSE",
-    "group": "DUES/SUBSCRIPTION"
+    "group": "SUBSCRIPTIONS"
   },
   {
     "key": "expense-charity",
     "name": "Charity",
     "kind": "EXPENSE",
-    "group": "DUES/SUBSCRIPTION"
+    "group": "SUBSCRIPTIONS"
   },
   {
     "key": "expense-electronic-amazon",
@@ -357,12 +357,48 @@
     "key": "expense-credit-card-payment",
     "name": "Credit card payment",
     "kind": "EXPENSE",
-    "group": "MISC PAYMENTS"
+    "group": "MISCELLANEOUS"
   },
   {
     "key": "expense-other",
     "name": "Other",
     "kind": "EXPENSE",
-    "group": "MISC PAYMENTS"
+    "group": "MISCELLANEOUS"
+  },
+  {
+    "key": "expense-bank-fees",
+    "name": "Bank fees",
+    "kind": "EXPENSE",
+    "group": "MISCELLANEOUS"
+  },
+  {
+    "key": "expense-late-fees",
+    "name": "Late fee penalties",
+    "kind": "EXPENSE",
+    "group": "MISCELLANEOUS"
+  },
+  {
+    "key": "expense-refunds-adjustments",
+    "name": "Refunds & adjustments",
+    "kind": "EXPENSE",
+    "group": "MISCELLANEOUS"
+  },
+  {
+    "key": "expense-gift-cards",
+    "name": "Gift cards & greetings",
+    "kind": "EXPENSE",
+    "group": "MISCELLANEOUS"
+  },
+  {
+    "key": "expense-one-off-purchases",
+    "name": "One-off purchases",
+    "kind": "EXPENSE",
+    "group": "MISCELLANEOUS"
+  },
+  {
+    "key": "expense-misc-services",
+    "name": "Miscellaneous services",
+    "kind": "EXPENSE",
+    "group": "MISCELLANEOUS"
   }
 ]

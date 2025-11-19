@@ -57,3 +57,8 @@ export type UserSettings = Prisma.UserSettingsModel
  * 
  */
 export type TransactionCategory = Prisma.TransactionCategoryModel
+/**
+ * Model UserAccount
+ * 
+ */
+export type UserAccount = Prisma.UserAccountModel

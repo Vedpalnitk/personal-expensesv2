@@ -56,7 +56,8 @@ export const ModelName = {
   VendorPayment: 'VendorPayment',
   LedgerEntry: 'LedgerEntry',
   UserSettings: 'UserSettings',
-  TransactionCategory: 'TransactionCategory'
+  TransactionCategory: 'TransactionCategory',
+  UserAccount: 'UserAccount'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -195,11 +196,25 @@ export const TransactionCategoryScalarFieldEnum = {
   name: 'name',
   slug: 'slug',
   isSystem: 'isSystem',
+  isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type TransactionCategoryScalarFieldEnum = (typeof TransactionCategoryScalarFieldEnum)[keyof typeof TransactionCategoryScalarFieldEnum]
+
+
+export const UserAccountScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  category: 'category',
+  currency: 'currency',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserAccountScalarFieldEnum = (typeof UserAccountScalarFieldEnum)[keyof typeof UserAccountScalarFieldEnum]
 
 
 export const SortOrder = {

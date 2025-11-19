@@ -59,6 +59,7 @@ export async function ensureMetadataBootstrap(userId: string) {
           name: category.name,
           slug,
           isSystem: true,
+          isActive: true,
         },
       });
       metadataById.set(metadata.id, metadata);
@@ -92,6 +93,7 @@ export async function ensureMetadataBootstrap(userId: string) {
         name: template.name,
         slug: baseSlug,
         isSystem: true,
+        isActive: true,
       },
     });
     slugSet.add(baseSlug);
@@ -109,6 +111,7 @@ export async function createMetadataCategory(userId: string, kind: CategoryKind,
       name,
       slug,
       isSystem: false,
+      isActive: true,
     },
   });
   return metadata;

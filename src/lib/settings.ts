@@ -8,7 +8,7 @@ export async function getOrCreateUserSettings(userId: string) {
     data: {
       userId,
       primaryCurrency: Currency.INR,
-      secondaryCurrency: Currency.USD,
+      secondaryCurrency: null,
     },
   });
 }

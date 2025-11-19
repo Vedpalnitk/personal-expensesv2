@@ -277,6 +277,13 @@ export type EnumCurrencyFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumCurrencyFilter<$PrismaModel> | $Enums.Currency
 }
 
+export type EnumCurrencyNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.Currency | Prisma.EnumCurrencyFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Currency[] | Prisma.ListEnumCurrencyFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Currency[] | Prisma.ListEnumCurrencyFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumCurrencyNullableFilter<$PrismaModel> | $Enums.Currency | null
+}
+
 export type EnumCurrencyWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.Currency | Prisma.EnumCurrencyFieldRefInput<$PrismaModel>
   in?: $Enums.Currency[] | Prisma.ListEnumCurrencyFieldRefInput<$PrismaModel>
@@ -285,6 +292,16 @@ export type EnumCurrencyWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCurrencyFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCurrencyFilter<$PrismaModel>
+}
+
+export type EnumCurrencyNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Currency | Prisma.EnumCurrencyFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Currency[] | Prisma.ListEnumCurrencyFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Currency[] | Prisma.ListEnumCurrencyFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumCurrencyNullableWithAggregatesFilter<$PrismaModel> | $Enums.Currency | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCurrencyNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCurrencyNullableFilter<$PrismaModel>
 }
 
 export type EnumCategoryKindFilter<$PrismaModel = never> = {
@@ -302,6 +319,23 @@ export type EnumCategoryKindWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCategoryKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCategoryKindFilter<$PrismaModel>
+}
+
+export type EnumAccountCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountCategory | Prisma.EnumAccountCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountCategory[] | Prisma.ListEnumAccountCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountCategory[] | Prisma.ListEnumAccountCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountCategoryFilter<$PrismaModel> | $Enums.AccountCategory
+}
+
+export type EnumAccountCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountCategory | Prisma.EnumAccountCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountCategory[] | Prisma.ListEnumAccountCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountCategory[] | Prisma.ListEnumAccountCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountCategoryWithAggregatesFilter<$PrismaModel> | $Enums.AccountCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAccountCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAccountCategoryFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -580,6 +614,13 @@ export type NestedEnumCurrencyFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumCurrencyFilter<$PrismaModel> | $Enums.Currency
 }
 
+export type NestedEnumCurrencyNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.Currency | Prisma.EnumCurrencyFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Currency[] | Prisma.ListEnumCurrencyFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Currency[] | Prisma.ListEnumCurrencyFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumCurrencyNullableFilter<$PrismaModel> | $Enums.Currency | null
+}
+
 export type NestedEnumCurrencyWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.Currency | Prisma.EnumCurrencyFieldRefInput<$PrismaModel>
   in?: $Enums.Currency[] | Prisma.ListEnumCurrencyFieldRefInput<$PrismaModel>
@@ -588,6 +629,16 @@ export type NestedEnumCurrencyWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCurrencyFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCurrencyFilter<$PrismaModel>
+}
+
+export type NestedEnumCurrencyNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Currency | Prisma.EnumCurrencyFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Currency[] | Prisma.ListEnumCurrencyFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Currency[] | Prisma.ListEnumCurrencyFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumCurrencyNullableWithAggregatesFilter<$PrismaModel> | $Enums.Currency | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCurrencyNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCurrencyNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumCategoryKindFilter<$PrismaModel = never> = {
@@ -605,6 +656,23 @@ export type NestedEnumCategoryKindWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCategoryKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCategoryKindFilter<$PrismaModel>
+}
+
+export type NestedEnumAccountCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountCategory | Prisma.EnumAccountCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountCategory[] | Prisma.ListEnumAccountCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountCategory[] | Prisma.ListEnumAccountCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountCategoryFilter<$PrismaModel> | $Enums.AccountCategory
+}
+
+export type NestedEnumAccountCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountCategory | Prisma.EnumAccountCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountCategory[] | Prisma.ListEnumAccountCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountCategory[] | Prisma.ListEnumAccountCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountCategoryWithAggregatesFilter<$PrismaModel> | $Enums.AccountCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAccountCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAccountCategoryFilter<$PrismaModel>
 }
 
 

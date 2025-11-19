@@ -16,6 +16,10 @@ export async function GET() {
       where: { userId },
       orderBy: [{ kind: "asc" }, { name: "asc" }],
     });
+    const accounts = await prisma.userAccount.findMany({
+      where: { userId },
+      orderBy: [{ category: "asc" }, { createdAt: "asc" }],
+    });
     return NextResponse.json({
       currencies: {
         available: currencyOptions,
@@ -33,6 +37,7 @@ export async function GET() {
             kind: category.kind,
             isSystem: category.isSystem,
             slug: category.slug,
+            isActive: category.isActive,
           })),
         expense: categories
           .filter((category) => category.kind === "EXPENSE")
@@ -42,8 +47,15 @@ export async function GET() {
             kind: category.kind,
             isSystem: category.isSystem,
             slug: category.slug,
+            isActive: category.isActive,
           })),
       },
+      accounts: accounts.map((account) => ({
+        id: account.id,
+        name: account.name,
+        category: account.category,
+        currency: account.currency,
+      })),
     });
   } catch (error) {
     console.error("Failed to load metadata", error);
@@ -57,12 +69,21 @@ export async function POST(request: Request) {
     const payload = await request.json();
     const currencies = {
       primary: payload.primaryCurrency as Currency,
-      secondary: payload.secondaryCurrency as Currency,
+      secondary:
+        typeof payload.secondaryCurrency === "string" && payload.secondaryCurrency.length > 0
+          ? (payload.secondaryCurrency as Currency)
+          : null,
     };
-    if (!currencyOptions.includes(currencies.primary) || !currencyOptions.includes(currencies.secondary)) {
+    const selectedIds = Array.isArray(payload.selectedCategoryIds)
+      ? payload.selectedCategoryIds.filter((value: unknown): value is string => typeof value === "string")
+      : null;
+    if (!currencyOptions.includes(currencies.primary)) {
       return NextResponse.json({ error: "Invalid currency selection" }, { status: 400 });
     }
-    if (currencies.primary === currencies.secondary) {
+    if (currencies.secondary && !currencyOptions.includes(currencies.secondary)) {
+      return NextResponse.json({ error: "Invalid currency selection" }, { status: 400 });
+    }
+    if (currencies.secondary && currencies.primary === currencies.secondary) {
       return NextResponse.json({ error: "Currencies must be distinct" }, { status: 400 });
     }
 
@@ -78,6 +99,18 @@ export async function POST(request: Request) {
         secondaryCurrency: currencies.secondary,
       },
     });
+    if (selectedIds) {
+      await prisma.transactionCategory.updateMany({
+        where: { userId },
+        data: { isActive: false },
+      });
+      if (selectedIds.length > 0) {
+        await prisma.transactionCategory.updateMany({
+          where: { userId, id: { in: selectedIds } },
+          data: { isActive: true },
+        });
+      }
+    }
 
     return NextResponse.json({
       success: true,

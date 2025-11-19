@@ -16,42 +16,42 @@ async function resetDatabase() {
   // Delete in correct order to avoid foreign key violations
   try {
     await prisma.ledgerEntry.deleteMany();
-  } catch (e) {
+  } catch {
     console.log("  ledgerEntry table not found, skipping");
   }
   try {
     await prisma.expense.deleteMany();
-  } catch (e) {
+  } catch {
     console.log("  expense table not found, skipping");
   }
   try {
     await prisma.vendorPayment.deleteMany();
-  } catch (e) {
+  } catch {
     console.log("  vendorPayment table not found, skipping");
   }
   try {
     await prisma.goal.deleteMany();
-  } catch (e) {
+  } catch {
     console.log("  goal table not found, skipping");
   }
   try {
     await prisma.expenseCategory.deleteMany();
-  } catch (e) {
+  } catch {
     console.log("  expenseCategory table not found, skipping");
   }
   try {
     await prisma.transactionCategory.deleteMany();
-  } catch (e) {
+  } catch {
     console.log("  transactionCategory table not found, skipping");
   }
   try {
     await prisma.userSettings.deleteMany();
-  } catch (e) {
+  } catch {
     console.log("  userSettings table not found, skipping");
   }
   try {
     await prisma.user.deleteMany();
-  } catch (e) {
+  } catch {
     console.log("  user table not found, skipping");
   }
 

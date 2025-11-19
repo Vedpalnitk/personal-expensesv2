@@ -57,7 +57,7 @@ export function GlassPanel({
   return (
     <section
       className={twMerge(
-        "rounded-3xl border p-5 text-slate-100 shadow-2xl backdrop-blur-2xl transition-all duration-300 sm:p-6",
+        "glass-panel relative overflow-hidden rounded-3xl border p-5 text-slate-100 shadow-2xl backdrop-blur-2xl transition-all duration-300 sm:p-6",
         className,
       )}
       style={{

@@ -60,7 +60,7 @@ export async function GET() {
       },
     });
     const categories = await prisma.transactionCategory.findMany({
-      where: { userId, kind: "EXPENSE" },
+      where: { userId, kind: "EXPENSE", isActive: true },
       orderBy: { name: "asc" },
       select: { name: true },
     });
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     await ensureMetadataBootstrap(userId);
 
     const metadataCategory = await prisma.transactionCategory.findFirst({
-      where: { userId, kind: "EXPENSE", name: body.category },
+      where: { userId, kind: "EXPENSE", name: body.category, isActive: true },
     });
     if (!metadataCategory) {
       return NextResponse.json({ error: "Category not configured. Update metadata settings first." }, { status: 400 });

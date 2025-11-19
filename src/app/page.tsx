@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState, useId } from "react";
 import Link from "next/link";
 import {
   ArrowDownRight,
@@ -17,24 +17,24 @@ import {
   Sun,
   TrendingUp,
   Wallet2,
+  Target,
 } from "lucide-react";
 import { GlassPanel } from "@/components/glass-panel";
 import { StatusBadge } from "@/components/status-badge";
 import { ToastProvider, useToast } from "@/components/toast-provider";
 import type { FloorBalance, GoalItem, VendorPaymentRecord } from "@/data/mock";
-import { formatINR } from "@/lib/format";
+import { formatCurrency, formatINR } from "@/lib/format";
 
 const navItems = [
   { id: "dashboard", label: "Dashboard", icon: LineChart },
   { id: "expenses", label: "Expenses", icon: ClipboardList },
   { id: "payments", label: "Payments", icon: Wallet2 },
   { id: "ledger", label: "Ledger", icon: BarChart2 },
-  { id: "goals", label: "Goals", icon: Settings },
+  { id: "goals", label: "Goals", icon: Target },
 ] as const;
 
 type SectionId = (typeof navItems)[number]["id"];
 const PAGE_SIZE = 10;
-type SplitType = "EQUAL" | "WEIGHTED" | "CUSTOM";
 type LedgerSummaryRow = {
   id: string;
   floor: string;
@@ -49,10 +49,19 @@ type LedgerTableRow = {
   category: string;
   paidBy: string;
   amount: number;
-  sharedAmong: string;
-  splitType: SplitType;
-  eachShare: number;
+  currency: string;
   notes?: string;
+};
+type LedgerEntryPayload = {
+  id: string;
+  dateLabel: string;
+  dateValue: string;
+  description: string;
+  category: string;
+  amount: number;
+  notes?: string;
+  paidBy?: string;
+  currency?: string;
 };
 type ExpenseEntry = {
   id: string;
@@ -79,6 +88,30 @@ type UploadedAttachment = {
   name: string;
   size: number;
 };
+
+const GOAL_STATUS_OPTIONS: GoalItem["status"][] = ["NOT_STARTED", "IN_PROGRESS", "ACHIEVED", "ABANDONED"];
+
+const goalStatusLabels: Record<GoalItem["status"], string> = {
+  NOT_STARTED: "Not started",
+  IN_PROGRESS: "In progress",
+  ACHIEVED: "Achieved",
+  ABANDONED: "On hold",
+};
+
+const goalTypeLabels: Record<GoalItem["type"], string> = {
+  SAVINGS: "Savings",
+  DEBT_PAYOFF: "Debt payoff",
+  INVESTMENT: "Investment",
+  EXPENSE_REDUCTION: "Expense reduction",
+  INCOME_INCREASE: "Income increase",
+  EMERGENCY_FUND: "Emergency fund",
+  OTHER: "Other",
+};
+
+const formatGoalStatus = (status: GoalItem["status"]) => goalStatusLabels[status] ?? status;
+const formatGoalType = (type: GoalItem["type"]) => goalTypeLabels[type] ?? type;
+const formatGoalPriority = (priority: number) =>
+  ({ 1: "High", 2: "Medium", 3: "Low" }[priority as 1 | 2 | 3] ?? `P${priority}`);
 type TransferRecord = {
   id: string;
   date: string; // ISO string
@@ -158,20 +191,6 @@ const defaultCategories = [
 type GoalFormValues = Omit<GoalItem, "id">;
 
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const monthLookup: Record<string, number> = {
-  jan: 0,
-  feb: 1,
-  mar: 2,
-  apr: 3,
-  may: 4,
-  jun: 5,
-  jul: 6,
-  aug: 7,
-  sep: 8,
-  oct: 9,
-  nov: 10,
-  dec: 11,
-};
 type Alert = {
   id: string;
   title: string;
@@ -224,6 +243,10 @@ function DashboardApp() {
   const [goalModalOpen, setGoalModalOpen] = useState(false);
   const [goalEditing, setGoalEditing] = useState<GoalItem | null>(null);
   const [profileEditOpen, setProfileEditOpen] = useState(false);
+  const [currencyPreferences, setCurrencyPreferences] = useState<{ primary: string; secondary: string | null }>({
+    primary: "INR",
+    secondary: null,
+  });
   // Single user app - hardcoded default user
   const currentUser = useMemo(() => ({
     id: "default-user",
@@ -239,15 +262,10 @@ function DashboardApp() {
     [vendorPaymentRecords],
   );
   const floorOptions = useMemo(() => floorBalances.map((floor) => floor.floor), [floorBalances]);
-  const totalReceivable = useMemo(
-    () => floorBalances.filter((floor) => floor.balance > 0).reduce((sum, floor) => sum + floor.balance, 0),
-    [floorBalances],
-  );
   const totalPayable = useMemo(
     () => floorBalances.filter((floor) => floor.balance < 0).reduce((sum, floor) => sum + floor.balance, 0),
     [floorBalances],
   );
-  const totalOutstanding = useMemo(() => totalReceivable + totalPayable, [totalReceivable, totalPayable]);
   useEffect(() => {
     setGoals((prev) => {
       const names = goalList.map((goal) => goal.name);
@@ -370,9 +388,11 @@ function DashboardApp() {
     }
   };
   const handleUserChange = (userId: string) => {
+    void userId;
     // No-op for single user app
   };
   const handleSaveProfile = async (updated: ResidentProfile) => {
+    void updated;
     // No-op for single user app - profile updates not supported
     setProfileEditOpen(false);
   };
@@ -386,29 +406,41 @@ function DashboardApp() {
           vendorRes,
           projectsRes,
           ledgerRes,
+          metadataRes,
         ] = await Promise.all([
           fetch("/api/expenses", { cache: "no-store" }),
           fetch("/api/vendor-payments", { cache: "no-store" }),
           fetch("/api/goals", { cache: "no-store" }),
           fetch("/api/ledger", { cache: "no-store" }),
+          fetch("/api/metadata", { cache: "no-store" }),
         ]);
         if (!expensesRes.ok) throw new Error("Failed to load expenses");
         if (!vendorRes.ok) throw new Error("Failed to load vendor payments");
         if (!projectsRes.ok) throw new Error("Failed to load goals");
         if (!ledgerRes.ok) throw new Error("Failed to load ledger");
+        if (!metadataRes.ok) throw new Error("Failed to load metadata");
 
         const [
           expensesData,
           vendorData,
           projectsData,
           ledgerData,
+          metadataData,
         ] = await Promise.all([
           expensesRes.json(),
           vendorRes.json(),
           projectsRes.json(),
           ledgerRes.json(),
+          metadataRes.json(),
         ]);
         if (ignore) return;
+
+        if (metadataData?.currencies?.selected) {
+          setCurrencyPreferences({
+            primary: metadataData.currencies.selected.primary,
+            secondary: metadataData.currencies.selected.secondary ?? null,
+          });
+        }
 
         if (Array.isArray(expensesData.expenses)) {
           setExpenses(expensesData.expenses);
@@ -432,7 +464,8 @@ function DashboardApp() {
           setGoalList(projectsData.goals);
         }
         if (Array.isArray(ledgerData.entries)) {
-          const mapped: LedgerTableRow[] = ledgerData.entries.map((entry: any) => {
+          const primaryCurrency = metadataData?.currencies?.selected?.primary ?? "INR";
+          const mapped: LedgerTableRow[] = ledgerData.entries.map((entry: LedgerEntryPayload) => {
             const parsedDate = new Date(entry.dateValue);
             const dateValue = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
             return {
@@ -441,11 +474,9 @@ function DashboardApp() {
               dateValue,
               description: entry.description,
               category: entry.category,
-              paidBy: entry.paidBy ?? "Common Pool",
+              paidBy: entry.paidBy ?? "Personal",
               amount: entry.amount,
-              sharedAmong: entry.sharedAmong ?? "Common Pool",
-              splitType: entry.splitType,
-              eachShare: entry.eachShare ?? 0,
+              currency: entry.currency ?? primaryCurrency,
               notes: entry.notes ?? undefined,
             };
           });
@@ -460,7 +491,7 @@ function DashboardApp() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [notifyError]);
   const handleAddExpense = async (data: ExpenseFormData) => {
     try {
       const response = await fetch("/api/expenses", {
@@ -487,11 +518,9 @@ function DashboardApp() {
             dateValue,
             description: payload.ledgerEntry.description,
             category: payload.ledgerEntry.category,
-            paidBy: payload.ledgerEntry.paidBy ?? "Common Pool",
+            paidBy: payload.ledgerEntry.paidBy ?? "Personal",
             amount: payload.ledgerEntry.amount,
-            sharedAmong: payload.ledgerEntry.sharedAmong ?? "Common Pool",
-            splitType: payload.ledgerEntry.splitType,
-            eachShare: payload.ledgerEntry.eachShare ?? 0,
+            currency: payload.ledgerEntry.currency ?? currencyPreferences.primary,
             notes: payload.ledgerEntry.notes ?? undefined,
           },
           ...prev,
@@ -715,7 +744,7 @@ function DashboardApp() {
       if (!response.ok) throw new Error("Failed to refresh transfers");
       const data = await response.json();
       if (Array.isArray(data.transfers)) {
-        const mapped: TransferRecord[] = data.transfers.map((transfer: any) => ({
+        const mapped: TransferRecord[] = data.transfers.map((transfer: TransferRecord) => ({
           id: transfer.id,
           date: transfer.date,
           from: transfer.from,
@@ -803,7 +832,6 @@ function DashboardApp() {
           key={goalEditing?.id ?? "new-project"}
           onClose={closeProjectForm}
           onSubmit={handleSaveGoal}
-          onUploadAttachment={uploadAttachment}
           goal={goalEditing}
         />
       )}
@@ -933,9 +961,7 @@ function DashboardSection({
   const [categoryFilter, setCategoryFilter] = useState<"all" | "top3">("all");
   const [transactionsFilter, setTransactionsFilter] = useState("all");
   const [alertsFilter, setAlertsFilter] = useState<"all" | "settlement" | "budget" | "reminder">("all");
-  const [projectsFilter, setGoalsFilter] = useState<"all" | "PLANNING" | "IN_PROGRESS" | "COMPLETE">(
-    "all",
-  );
+  const [projectsFilter, setGoalsFilter] = useState<"all" | GoalItem["status"]>("all");
   const [currentPeriod, previousPeriod] = useMemo(() => {
     if (!recentExpenses.length) return [0, 0];
     const sorted = [...recentExpenses].sort(
@@ -1339,27 +1365,39 @@ function DashboardSection({
               onChange={(event) => setGoalsFilter(event.target.value as typeof projectsFilter)}
             >
               <option value="all">All</option>
-              <option value="PLANNING">Planning</option>
-              <option value="IN_PROGRESS">In progress</option>
-              <option value="COMPLETE">Complete</option>
+              {GOAL_STATUS_OPTIONS.map((status) => (
+                <option key={status} value={status}>
+                  {formatGoalStatus(status)}
+                </option>
+              ))}
             </select>
           }
         >
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {prioritizedGoals.map((goal) => (
-            <div key={goal.id} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-100">
-            <div className="flex items-center justify-between gap-2">
-                <p className="text-base font-semibold text-white">{goal.name}</p>
-                <div className="-mt-2">
-                  <StatusBadge label={goal.status} />
+          {prioritizedGoals.map((goal) => {
+            const derivedProgress =
+              goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : goal.progress;
+            const progress = Number.isFinite(derivedProgress) ? derivedProgress : goal.progress;
+            return (
+              <div key={goal.id} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-100">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-base font-semibold text-white">{goal.name}</p>
+                  <div className="-mt-2">
+                    <StatusBadge label={goal.status} />
+                  </div>
+                </div>
+                <p className="mt-1 text-xs uppercase tracking-[0.3em] text-slate-400">{formatGoalType(goal.type)}</p>
+                <div className="mt-3 flex items-center gap-3">
+                  <GoalProgressChart progress={progress} size={56} />
+                  <div className="text-xs text-slate-300">
+                    <p>Target · {formatINR(goal.targetAmount)}</p>
+                    <p>Saved · {formatINR(goal.currentAmount)}</p>
+                    {goal.targetDate && <p>Due · {goal.targetDate}</p>}
+                  </div>
                 </div>
               </div>
-              <p className="mt-1 text-xs uppercase tracking-[0.3em] text-slate-400">{goal.type}</p>
-              <p className="mt-2 text-xs text-slate-300">Progress · {goal.progress.toFixed(0)}%</p>
-              <p className="text-xs text-slate-300">Target {formatINR(goal.targetAmount)}</p>
-              {goal.targetDate && <p className="text-xs text-slate-300">Due {goal.targetDate}</p>}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </GlassPanel>
     </div>
@@ -1952,10 +1990,8 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
     | "description"
     | "category"
     | "paidBy"
-    | "amount"
-    | "sharedAmong"
-    | "splitType"
-    | "eachShare";
+    | "currency"
+    | "amount";
   const [search, setSearch] = useState("");
   const [sortState, setSortState] = useState<SortState<LedgerSortKey>>({
     key: "dateValue",
@@ -1997,7 +2033,7 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
           ? a.dateValue.getTime() - b.dateValue.getTime()
           : b.dateValue.getTime() - a.dateValue.getTime();
       }
-      if (key === "amount" || key === "eachShare") {
+      if (key === "amount") {
         return sortState.direction === "asc" ? a[key] - b[key] : b[key] - a[key];
       }
       return sortState.direction === "asc"
@@ -2030,7 +2066,7 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
     <GlassPanel
       variant="midnight"
       title="Ledger"
-      subtitle="Transaction-level breakdown generated from expenses"
+      subtitle="Personal expense log with account and currency context"
       className="flex min-h-[70vh] flex-col"
     >
       <div className="flex h-full flex-col">
@@ -2053,7 +2089,7 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
             </select>
           </label>
           <label className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
-            <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Paid by</span>
+            <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Account</span>
             <select
               className="bg-transparent text-white focus:outline-none"
               value={paidByFilter}
@@ -2077,7 +2113,7 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
           totalPages={totalPages}
           onPrev={() => setPage((prev) => Math.max(1, prev - 1))}
           onNext={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-          placeholder="Search description, category, notes"
+          placeholder="Search description or category"
         />
         <div className="flex-1 min-h-0 overflow-auto rounded-2xl border border-white/5">
           <table className="w-full min-w-[840px] text-left text-sm text-slate-200">
@@ -2109,8 +2145,16 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
                 </th>
                 <th className="px-3 py-2">
                   <SortableHeader
-                    label="Paid by"
+                    label="Account"
                     sortKey="paidBy"
+                    sortState={sortState}
+                    onSort={(key) => handleSort(key as LedgerSortKey)}
+                  />
+                </th>
+                <th className="px-3 py-2">
+                  <SortableHeader
+                    label="Currency"
+                    sortKey="currency"
                     sortState={sortState}
                     onSort={(key) => handleSort(key as LedgerSortKey)}
                   />
@@ -2123,49 +2167,21 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
                     onSort={(key) => handleSort(key as LedgerSortKey)}
                   />
                 </th>
-                <th className="px-3 py-2">
-                  <SortableHeader
-                    label="Shared among"
-                    sortKey="sharedAmong"
-                    sortState={sortState}
-                    onSort={(key) => handleSort(key as LedgerSortKey)}
-                  />
-                </th>
-                <th className="px-3 py-2">
-                  <SortableHeader
-                    label="Split type"
-                    sortKey="splitType"
-                    sortState={sortState}
-                    onSort={(key) => handleSort(key as LedgerSortKey)}
-                  />
-                </th>
-                <th className="px-3 py-2 text-right">
-                  <SortableHeader
-                    label="Each share"
-                    sortKey="eachShare"
-                    sortState={sortState}
-                    onSort={(key) => handleSort(key as LedgerSortKey)}
-                  />
-                </th>
                 <th className="px-3 py-2">Notes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/60 dark:divide-white/5">
               {currentRows.map((entry) => (
-                <tr key={entry.id}>
-                  <td className="px-3 py-3 text-white">{entry.dateLabel}</td>
-                  <td className="px-3 py-3">{entry.description}</td>
-                  <td className="px-3 py-3 text-slate-100">{entry.category}</td>
-                  <td className="px-3 py-3">{entry.paidBy}</td>
-                  <td className="px-3 py-3 text-right">{formatINR(entry.amount)}</td>
-                  <td className="px-3 py-3 text-xs text-slate-300">{entry.sharedAmong}</td>
-                  <td className="px-3 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-200">
-                    {entry.splitType}
-                  </td>
-                  <td className="px-3 py-3 text-right">{formatINR(entry.eachShare)}</td>
-                  <td className="px-3 py-3 text-xs text-slate-300">{entry.notes}</td>
-                </tr>
-              ))}
+              <tr key={entry.id}>
+                <td className="px-3 py-3 text-white">{entry.dateLabel}</td>
+                <td className="px-3 py-3">{entry.description}</td>
+                <td className="px-3 py-3 text-slate-100">{entry.category}</td>
+                <td className="px-3 py-3">{entry.paidBy}</td>
+                <td className="px-3 py-3 text-xs font-semibold text-slate-200">{entry.currency}</td>
+                <td className="px-3 py-3 text-right">{formatCurrency(entry.amount, entry.currency)}</td>
+                <td className="px-3 py-3 text-xs text-slate-300">{entry.notes}</td>
+              </tr>
+            ))}
             </tbody>
           </table>
         </div>
@@ -2198,37 +2214,88 @@ function GoalsSection({
       }),
     [goals, statusFilter, categoryFilter],
   );
+  const totalTargetAmount = useMemo(
+    () => (goals || []).reduce((sum, goal) => sum + goal.targetAmount, 0),
+    [goals],
+  );
+  const totalCurrentAmount = useMemo(
+    () => (goals || []).reduce((sum, goal) => sum + goal.currentAmount, 0),
+    [goals],
+  );
+  const achievedCount = useMemo(
+    () => (goals || []).filter((goal) => goal.status === "ACHIEVED").length,
+    [goals],
+  );
+  const activeCount = useMemo(
+    () => (goals || []).filter((goal) => goal.status === "IN_PROGRESS").length,
+    [goals],
+  );
+  const upcomingCount = useMemo(
+    () => (goals || []).filter((goal) => goal.status === "NOT_STARTED").length,
+    [goals],
+  );
+  const averageProgress = totalTargetAmount > 0 ? (totalCurrentAmount / totalTargetAmount) * 100 : 0;
+
   return (
     <GlassPanel
       variant="aurora"
-      title="Building Goals"
-      subtitle="Linked to the Building Renovation tab"
+      title="Financial goals"
+      subtitle="Plan savings milestones, pay down debt, and celebrate each win"
       actions={
         <button
           type="button"
           onClick={onAddGoalClick}
           className="rounded-full border border-white/30 px-4 py-1 text-xs uppercase tracking-[0.3em] text-white"
         >
-          Add Project
+          Add goal
         </button>
       }
     >
+      <div className="mb-4 grid gap-3 md:grid-cols-3">
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-sm text-slate-200">
+          <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Overall funding</p>
+          <p className="text-2xl font-semibold text-white">{formatINR(totalCurrentAmount)}</p>
+          <GoalFundingBar current={totalCurrentAmount} target={totalTargetAmount || totalCurrentAmount || 1} />
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-sm text-slate-200">
+          <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Average progress</p>
+          <div className="mt-2 flex items-center gap-3">
+            <GoalProgressChart progress={averageProgress} size={72} />
+            <div>
+              <p className="text-lg font-semibold text-white">{averageProgress.toFixed(0)}%</p>
+              <p className="text-xs text-slate-400">
+                {achievedCount} achieved · {activeCount} in progress
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-sm text-slate-200">
+          <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Pipeline</p>
+          <div className="mt-2 space-y-1 text-xs text-slate-300">
+            <GoalPipelineRow label="Upcoming" value={upcomingCount} tone="muted" />
+            <GoalPipelineRow label="Active" value={activeCount} tone="accent" />
+            <GoalPipelineRow label="Achieved" value={achievedCount} tone="positive" />
+          </div>
+        </div>
+      </div>
       <div className="mb-4 flex flex-wrap gap-3 text-xs text-slate-200">
         <label className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
-          <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Status</span>
+          <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Goal status</span>
           <select
             className="bg-transparent text-white focus:outline-none"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
           >
             <option value="all">All</option>
-            <option value="PLANNING">Planning</option>
-            <option value="IN_PROGRESS">In progress</option>
-            <option value="COMPLETE">Complete</option>
+            {GOAL_STATUS_OPTIONS.map((status) => (
+              <option key={status} value={status}>
+                {formatGoalStatus(status)}
+              </option>
+            ))}
           </select>
         </label>
         <label className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
-          <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Category</span>
+          <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Goal type</span>
           <select
             className="bg-transparent text-white focus:outline-none"
             value={categoryFilter}
@@ -2236,44 +2303,168 @@ function GoalsSection({
           >
             {categoryOptions.map((option) => (
               <option key={option} value={option}>
-                {option === "all" ? "All" : option}
+                {option === "all" ? "All" : formatGoalType(option as GoalItem["type"])}
               </option>
             ))}
           </select>
         </label>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        {filteredGoals.map((goal) => (
-          <div key={goal.id} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-4 text-sm text-slate-100">
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-2">
-                <p className="text-base font-semibold text-white">{goal.name}</p>
-                <div className="-mt-2 inline-flex">
-                  <StatusBadge label={goal.status} />
+      {filteredGoals.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-white/15 bg-white/5 px-4 py-6 text-center text-xs uppercase tracking-[0.3em] text-slate-400">
+          No goals match the selected filters
+        </p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {filteredGoals.map((goal) => {
+            const derivedProgress =
+              goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : goal.progress;
+            const progress = Number.isFinite(derivedProgress) ? derivedProgress : goal.progress;
+            const remaining = Math.max(goal.targetAmount - goal.currentAmount, 0);
+            return (
+              <div key={goal.id} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-4 text-sm text-slate-100">
+                <div className="flex flex-wrap items-center gap-4">
+                  <GoalProgressChart progress={progress} />
+                  <div className="flex-1 space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-base font-semibold text-white">{goal.name}</p>
+                        <p className="text-xs uppercase tracking-[0.3em] text-slate-400">
+                          {formatGoalType(goal.type)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onEditProject(goal)}
+                        className="rounded-full border border-white/30 px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-white hover:border-white/60"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                    <div className="-mt-1 inline-flex">
+                      <StatusBadge label={goal.status} />
+                    </div>
+                    {goal.notes && <p className="text-xs text-slate-300">{goal.notes}</p>}
+                  </div>
+                </div>
+                <div className="mt-4 space-y-3">
+                  <GoalFundingBar current={goal.currentAmount} target={goal.targetAmount || 1} />
+                  <div className="grid gap-3 text-xs text-slate-300 sm:grid-cols-2">
+                    <div>
+                      <p className="text-slate-400">Target amount</p>
+                      <p className="text-white">{formatINR(goal.targetAmount)}</p>
+                    </div>
+                    <div>
+                      <p className="text-slate-400">Remaining</p>
+                      <p className="text-white">{formatINR(remaining)}</p>
+                    </div>
+                    {goal.targetDate && (
+                      <div>
+                        <p className="text-slate-400">Target date</p>
+                        <p className="text-white">{goal.targetDate}</p>
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-slate-400">Priority</p>
+                      <p className="text-white">{formatGoalPriority(goal.priority)}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
-            <button
-              type="button"
-              onClick={() => onEditProject(goal)}
-              className="mt-1 rounded-full border border-white/30 px-3 py-1 text-xs uppercase tracking-[0.3em] text-white hover:border-white/60"
-            >
-              Edit
-            </button>
-          </div>
-            <p className="text-xs uppercase tracking-[0.3em] text-slate-400">{goal.type}</p>
-            <div className="mt-3 space-y-1 text-xs text-slate-300">
-              <p>Target · {formatINR(goal.targetAmount)}</p>
-              <p>Current · {formatINR(goal.currentAmount)}</p>
-              <p>Progress · {goal.progress.toFixed(0)}%</p>
-              {goal.targetDate && <p>Due · {goal.targetDate}</p>}
-            </div>
-            <p className="mt-2 text-[10px] uppercase tracking-[0.3em] text-slate-500">
-              Attachments: {goal.attachments.join(", ")}
-            </p>
-          </div>
-        ))}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </GlassPanel>
+  );
+}
+
+function GoalPipelineRow({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: number;
+  tone: "muted" | "accent" | "positive";
+}) {
+  const toneClass =
+    tone === "positive"
+      ? "text-emerald-200"
+      : tone === "accent"
+        ? "text-cyan-200"
+        : "text-slate-300";
+  return (
+    <div className={`flex items-center justify-between rounded-xl border border-white/5 bg-white/5 px-3 py-2 ${toneClass}`}>
+      <span className="text-[11px] uppercase tracking-[0.3em]">{label}</span>
+      <span className="text-sm font-semibold text-white">{value}</span>
+    </div>
+  );
+}
+
+function GoalProgressChart({ progress, size = 80 }: { progress: number; size?: number }) {
+  const gradientId = useId();
+  const normalized = Math.max(0, Math.min(progress, 100));
+  const stroke = 8;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference * (1 - normalized / 100);
+
+  return (
+    <svg width={size} height={size} className="text-slate-600">
+      <g transform={`translate(${size / 2}, ${size / 2})`}>
+        <circle
+          r={radius}
+          stroke="currentColor"
+          strokeWidth={stroke}
+          fill="none"
+          className="text-white/10"
+        />
+        <circle
+          r={radius}
+          strokeWidth={stroke}
+          fill="none"
+          strokeDasharray={`${circumference} ${circumference}`}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          transform="rotate(-90)"
+          className="text-emerald-400"
+          stroke={`url(#${gradientId})`}
+        />
+        <text
+          textAnchor="middle"
+          dy="6"
+          className="fill-white text-sm font-semibold"
+        >
+          {normalized.toFixed(0)}%
+        </text>
+      </g>
+      <defs>
+        <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#34d399" />
+          <stop offset="100%" stopColor="#22d3ee" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+function GoalFundingBar({ current, target }: { current: number; target: number }) {
+  const safeTarget = target <= 0 ? current || 1 : target;
+  const ratio = Math.max(0, Math.min(current / safeTarget, 1));
+  return (
+    <div>
+      <div className="flex items-center justify-between text-[11px] text-slate-300">
+        <span>Saved</span>
+        <span className="font-semibold text-white">{formatINR(current)}</span>
+      </div>
+      <div className="mt-1 h-2 rounded-full bg-white/10">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-cyan-400"
+          style={{ width: `${ratio * 100}%` }}
+        />
+      </div>
+      <p className="mt-1 text-[11px] text-slate-400">Target · {formatINR(target)}</p>
+    </div>
   );
 }
 
@@ -2472,25 +2663,40 @@ function AddPaymentForm({ floors, vendors, onSubmit, onSubmitted }: AddPaymentFo
     status: "DUE",
   });
   useEffect(() => {
-    setPeerData((prev) => {
-      if (!floors.length) return prev;
-      const fallbackTo = floors[1] ?? floors[0];
-      return {
+    if (!floors.length) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setPeerData((prev) => {
+        const fallbackTo = floors[1] ?? floors[0];
+        return {
+          ...prev,
+          from: floors.includes(prev.from) ? prev.from : floors[0],
+          to: floors.includes(prev.to) ? prev.to : fallbackTo,
+        };
+      });
+      setVendorData((prev) => ({
         ...prev,
         from: floors.includes(prev.from) ? prev.from : floors[0],
-        to: floors.includes(prev.to) ? prev.to : fallbackTo,
-      };
+      }));
     });
-    setVendorData((prev) => {
-      if (!floors.length) return prev;
-      return { ...prev, from: floors.includes(prev.from) ? prev.from : floors[0] };
-    });
+    return () => {
+      cancelled = true;
+    };
   }, [floors]);
   useEffect(() => {
-    setVendorData((prev) => {
-      if (!vendors.length) return prev;
-      return { ...prev, vendor: vendors.includes(prev.vendor) ? prev.vendor : vendors[0] };
+    if (!vendors.length) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setVendorData((prev) => ({
+        ...prev,
+        vendor: vendors.includes(prev.vendor) ? prev.vendor : vendors[0],
+      }));
     });
+    return () => {
+      cancelled = true;
+    };
   }, [vendors]);
 
   const peerDisabled =
@@ -2752,12 +2958,10 @@ function AddPaymentForm({ floors, vendors, onSubmit, onSubmitted }: AddPaymentFo
 function GoalDialog({
   onClose,
   onSubmit,
-  onUploadAttachment,
   goal,
 }: {
   onClose: () => void;
   onSubmit: (goal: GoalFormValues) => void;
-  onUploadAttachment: (file: File) => Promise<UploadedAttachment>;
   goal: GoalItem | null;
 }) {
   const [form, setForm] = useState({
@@ -2769,30 +2973,11 @@ function GoalDialog({
     targetDate: goal?.targetDate ?? "",
     priority: goal ? String(goal.priority) : "3",
     notes: goal?.notes ?? "",
-    attachments: goal?.attachments.join(", ") ?? "",
   });
-  const [uploading, setUploading] = useState(false);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleAttachmentUpload = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    try {
-      setUploading(true);
-      const uploaded = await onUploadAttachment(file);
-      setForm((prev) => ({
-        ...prev,
-        attachments: prev.attachments ? `${prev.attachments}, ${uploaded.name}` : uploaded.name,
-      }));
-    } catch (error) {
-      // Toast handled upstream
-    } finally {
-      setUploading(false);
-    }
   };
 
   const handleSubmit = (event: FormEvent) => {
@@ -2811,10 +2996,7 @@ function GoalDialog({
       priority: Number(form.priority) || 3,
       progress: 0, // Will be calculated on backend
       notes: form.notes || undefined,
-      attachments: form.attachments
-        .split(",")
-        .map((value) => value.trim())
-        .filter(Boolean),
+      attachments: goal?.attachments ?? [],
     });
     onClose();
   };
@@ -2948,26 +3130,8 @@ function GoalDialog({
               rows={3}
             />
           </label>
-          <label className="flex flex-col gap-1">
-            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Attachments (comma separated)</span>
-            <textarea
-              name="attachments"
-              value={form.attachments}
-              onChange={handleChange}
-              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
-              rows={2}
-              placeholder="e.g. plan.pdf, budget.xlsx"
-            />
-            <input
-              type="file"
-              onChange={handleAttachmentUpload}
-              className="mt-2 rounded-2xl border border-dashed border-white/30 bg-white/5 px-3 py-2 text-white file:text-white"
-            />
-            {uploading && <span className="text-[10px] uppercase tracking-[0.3em] text-slate-400">Uploading…</span>}
-          </label>
           <button
             type="submit"
-            disabled={uploading}
             className="inline-flex items-center justify-center rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-slate-900 shadow-lg shadow-indigo-500/20 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             {goal ? "Save changes" : "Save goal"}
@@ -3023,7 +3187,7 @@ function AddExpenseForm({
       const uploaded = await onUploadAttachment(file);
       setAttachment(uploaded);
     } catch (error) {
-      // Toast handled upstream
+      console.error("Failed to upload attachment", error);
     } finally {
       setUploading(false);
     }
@@ -3353,8 +3517,15 @@ function SortableHeader<K extends string>({ label, sortKey, sortState, onSort }:
 }
 
 function buildLedgerSummaryData(expenses: ExpenseEntry[], floors: FloorBalance[]): LedgerSummaryRow[] {
-  // No longer needed for user-centric app - floors removed
-  return [];
+  if (!floors.length) return [];
+  const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+  const equalShare = floors.length ? total / floors.length : 0;
+  return floors.map((floor) => ({
+    id: floor.id,
+    floor: floor.floor,
+    totalShare: equalShare,
+    balance: floor.balance,
+  }));
 }
 
 function formatDate(dateString: string) {
@@ -3402,13 +3573,6 @@ function groupExpensesByMonth(expenses: ExpenseEntry[]): MonthlyTrendRow[] {
       label: formatMonthLabel(new Date(bucket.timestamp).toISOString()),
       total: bucket.total,
     }));
-}
-
-function monthLabelToISO(label: string) {
-  const [rawMonth, rawYear] = label.split("-");
-  const monthIndex = monthLookup[rawMonth.toLowerCase()] ?? 0;
-  const year = Number(rawYear.length === 2 ? `20${rawYear}` : rawYear);
-  return new Date(Date.UTC(year, monthIndex, 1)).toISOString().slice(0, 10);
 }
 
 function formatMonthLabel(dateString: string) {

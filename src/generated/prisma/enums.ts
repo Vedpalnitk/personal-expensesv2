@@ -28,6 +28,16 @@ export const CategoryKind = {
 export type CategoryKind = (typeof CategoryKind)[keyof typeof CategoryKind]
 
 
+export const AccountCategory = {
+  SAVINGS: 'SAVINGS',
+  DEPOSIT: 'DEPOSIT',
+  INVESTMENT: 'INVESTMENT',
+  CREDIT_CARD: 'CREDIT_CARD'
+} as const
+
+export type AccountCategory = (typeof AccountCategory)[keyof typeof AccountCategory]
+
+
 export const ExpenseType = {
   MAINTENANCE: 'MAINTENANCE',
   UTILITY: 'UTILITY',
