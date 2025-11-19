@@ -2,386 +2,251 @@ import {
   PrismaClient,
   Prisma,
   ExpenseType,
-  ShareStrategy,
-  Role,
-  ProjectStatus,
+  GoalStatus,
+  GoalType,
   VendorPaymentStatus,
 } from "../src/generated/prisma/client";
-import { floorBalances, expenseRecords, projectItems, transfers, vendorPayments } from "../src/data/mock";
-import { defaultResidents } from "../src/data/residents";
+import { goalItems } from "../src/data/mock";
 
 const prisma = new PrismaClient();
 
-const monthLookup: Record<string, number> = {
-  jan: 0,
-  feb: 1,
-  mar: 2,
-  apr: 3,
-  may: 4,
-  jun: 5,
-  jul: 6,
-  aug: 7,
-  sep: 8,
-  oct: 9,
-  nov: 10,
-  dec: 11,
-};
+async function resetDatabase() {
+  console.log("Resetting database...");
 
-const categorySeeds: Array<{
-  name: string;
-  type: ExpenseType;
-  description: string;
-}> = [
-  {
-    name: "Maintenance Pool",
-    type: ExpenseType.MAINTENANCE,
-    description: "Recurring housekeeping, retainers, and civic dues.",
-  },
-  {
-    name: "Security & Ops",
-    type: ExpenseType.MAINTENANCE,
-    description: "Watchman salaries, CCTV storage, and access control.",
-  },
-  {
-    name: "Lift & AMC",
-    type: ExpenseType.REPAIR,
-    description: "Lift upkeep, AMC visits, modernization tasks.",
-  },
-  {
-    name: "Water Systems",
-    type: ExpenseType.UTILITY,
-    description: "Tank cleaning, sensors, plumbing, and consumables.",
-  },
-  {
-    name: "Capital Upgrades",
-    type: ExpenseType.CAPITAL,
-    description: "Solar, automation, and other long-term improvements.",
-  },
-];
-
-const categoryRules = [
-  { test: /watchman|security|ops|guard/i, category: "Security & Ops" },
-  { test: /lift|elevator|amc/i, category: "Lift & AMC" },
-  { test: /water|tank|plumb|hydro/i, category: "Water Systems" },
-  { test: /solar|upgrade|sensor|cctv|automation|modernization|energy/i, category: "Capital Upgrades" },
-];
-
-const toDecimal = (value: number) => new Prisma.Decimal(value.toFixed(2));
-
-const parseMonthLabel = (label: string) => {
-  const [rawMonth, rawYear] = label.split("-");
-  const month = monthLookup[rawMonth.trim().toLowerCase()];
-  const year = parseInt(rawYear, 10) + 2000;
-  return new Date(Date.UTC(year, month ?? 0, 1));
-};
-
-const parseDisplayDate = (value: string) => {
-  const segments = value.trim().split(/\s+/);
-  const day = parseInt(segments[0], 10) || 1;
-  const month = segments[1] ? monthLookup[segments[1].slice(0, 3).toLowerCase()] : 0;
-  const year = parseInt(segments[2], 10) || new Date().getUTCFullYear();
-  return new Date(Date.UTC(year, month ?? 0, day));
-};
-
-const parseDueLabel = (label?: string) => {
-  if (!label) return null;
-  const [rawMonth, rawYear] = label.split(" ");
-  const month = monthLookup[rawMonth.trim().slice(0, 3).toLowerCase()];
-  const year = parseInt(rawYear, 10);
-  if (Number.isNaN(year)) return null;
-  return new Date(Date.UTC(year, month ?? 0, 1));
-};
-
-const pickCategoryName = (description: string) => {
-  for (const rule of categoryRules) {
-    if (rule.test.test(description)) {
-      return rule.category;
-    }
+  // Delete in correct order to avoid foreign key violations
+  try {
+    await prisma.ledgerEntry.deleteMany();
+  } catch (e) {
+    console.log("  ledgerEntry table not found, skipping");
   }
-  return "Maintenance Pool";
-};
-
-const normalizeAttachmentKey = (value?: string | null) => {
-  if (!value) return null;
-  return value.startsWith("/") ? value : `/${value}`;
-};
-
-const resetDatabase = async () => {
-  await prisma.$transaction([
-    prisma.expenseShare.deleteMany(),
-    prisma.ledgerEntry.deleteMany(),
-    prisma.vendorPayment.deleteMany(),
-    prisma.payment.deleteMany(),
-    prisma.expense.deleteMany(),
-    prisma.floorBalanceSnapshot.deleteMany(),
-    prisma.project.deleteMany(),
-    prisma.userFloor.deleteMany(),
-    prisma.user.deleteMany(),
-    prisma.resident.deleteMany(),
-    prisma.floor.deleteMany(),
-    prisma.expenseCategory.deleteMany(),
-    prisma.house.deleteMany(),
-  ]);
-};
-
-const seedHouse = () =>
-  prisma.house.create({
-    data: {
-      name: "B-175 Residency",
-      address: "B-175 Residency, Indiranagar, Bengaluru",
-      description: "Historical import from the building spreadsheets.",
-    },
-  });
-
-const seedFloors = async (houseId: string) => {
-  const floorMap = new Map<string, string>();
-  for (const [index, floor] of floorBalances.entries()) {
-    const record = await prisma.floor.create({
-      data: {
-        houseId,
-        label: floor.floor,
-        occupants: floor.note ?? null,
-        shareWeight: toDecimal(25),
-        meterNumber: `MTR-${index + 1}`,
-        archived: false,
-      },
-    });
-    floorMap.set(record.label, record.id);
-    await prisma.floorBalanceSnapshot.create({
-      data: {
-        floorId: record.id,
-        balance: toDecimal(floor.balance),
-        note: floor.note,
-        recordedAt: parseDisplayDate(floor.updated),
-      },
-    });
+  try {
+    await prisma.expense.deleteMany();
+  } catch (e) {
+    console.log("  expense table not found, skipping");
   }
-  return floorMap;
-};
-
-const seedCategories = async (houseId: string) => {
-  const lookup = new Map<string, string>();
-  for (const category of categorySeeds) {
-    const record = await prisma.expenseCategory.create({
-      data: {
-        houseId,
-        name: category.name,
-        description: category.description,
-        type: category.type,
-        defaultStrategy: ShareStrategy.EQUAL,
-      },
-    });
-    lookup.set(record.name.toLowerCase(), record.id);
+  try {
+    await prisma.vendorPayment.deleteMany();
+  } catch (e) {
+    console.log("  vendorPayment table not found, skipping");
   }
-  return lookup;
-};
-
-const ensureCategory = async (
-  name: string,
-  houseId: string,
-  lookup: Map<string, string>,
-  type: ExpenseType = ExpenseType.MAINTENANCE,
-) => {
-  const key = name.trim().toLowerCase();
-  if (lookup.has(key)) return lookup.get(key)!;
-  const record = await prisma.expenseCategory.create({
-    data: {
-      houseId,
-      name,
-      description: `${name} (auto-created during seed)`,
-      type,
-      defaultStrategy: ShareStrategy.CUSTOM,
-    },
-  });
-  lookup.set(key, record.id);
-  return record.id;
-};
-
-const seedResidents = async (houseId: string, floorMap: Map<string, string>) => {
-  for (const resident of defaultResidents) {
-    const floorId = floorMap.get(resident.floor);
-    if (!floorId) continue;
-    await prisma.resident.create({
-      data: {
-        houseId,
-        floorId,
-        name: resident.name,
-        role: resident.role,
-        contact: resident.contact,
-        avatarUrl: resident.avatarUrl,
-      },
-    });
+  try {
+    await prisma.goal.deleteMany();
+  } catch (e) {
+    console.log("  goal table not found, skipping");
   }
-};
+  try {
+    await prisma.expenseCategory.deleteMany();
+  } catch (e) {
+    console.log("  expenseCategory table not found, skipping");
+  }
+  try {
+    await prisma.transactionCategory.deleteMany();
+  } catch (e) {
+    console.log("  transactionCategory table not found, skipping");
+  }
+  try {
+    await prisma.userSettings.deleteMany();
+  } catch (e) {
+    console.log("  userSettings table not found, skipping");
+  }
+  try {
+    await prisma.user.deleteMany();
+  } catch (e) {
+    console.log("  user table not found, skipping");
+  }
 
-const seedUsers = async (houseId: string, floorMap: Map<string, string>) => {
-  for (const resident of defaultResidents) {
-    const floorId = floorMap.get(resident.floor);
-    if (!floorId) continue;
+  console.log("✓ Database cleared");
+}
+
+async function seed() {
+  try {
+    await resetDatabase();
+
+    // Create default user
+    console.log("Creating default user...");
     const user = await prisma.user.create({
       data: {
-        name: resident.name,
-        email: resident.contact,
-        avatarUrl: resident.avatarUrl,
-        role: Role.RESIDENT,
-        houseId,
+        email: "user@example.com",
+        name: "Default User",
       },
     });
-    await prisma.userFloor.create({
+    console.log(`✓ Created user: ${user.email}`);
+
+    // Create user settings
+    console.log("Creating user settings...");
+    await prisma.userSettings.create({
       data: {
         userId: user.id,
-        floorId,
-        role: Role.RESIDENT,
+        primaryCurrency: "INR",
+        secondaryCurrency: "USD",
       },
     });
-  }
-};
+    console.log("✓ Created user settings");
 
-const seedProjects = async (houseId: string) => {
-  const projectMap = new Map<string, string>();
-  for (const project of projectItems) {
-    const record = await prisma.project.create({
-      data: {
-        houseId,
-        name: project.name,
-        category: project.category,
-        status: project.status as ProjectStatus,
-        estimate: toDecimal(project.estimate),
-        allocated: toDecimal(project.allocated),
-        dueDate: parseDueLabel(project.due),
-        attachments: project.attachments.map((attachment) => normalizeAttachmentKey(attachment) ?? attachment),
-        notes: project.status === "COMPLETE" ? "Project delivered" : null,
-      },
-    });
-    projectMap.set(project.name, record.id);
-  }
-  return projectMap;
-};
-
-const seedExpenses = async (
-  houseId: string,
-  floorMap: Map<string, string>,
-  categoryLookup: Map<string, string>,
-) => {
-  for (const record of expenseRecords) {
-    const categoryName = pickCategoryName(record.description);
-    const categoryId = await ensureCategory(categoryName, houseId, categoryLookup, ExpenseType.MAINTENANCE);
-    const totalAmount = record.electricity + record.maid + record.misc;
-    const paidByFloorId = record.allocations[0]?.floor ? floorMap.get(record.allocations[0].floor) : undefined;
-
-    const attachmentKey = normalizeAttachmentKey(record.sheetRef);
-    const expense = await prisma.expense.create({
-      data: {
-        houseId,
-        categoryId,
-        paidByFloorId,
-        date: parseMonthLabel(record.month),
-        description: record.description,
-        amount: toDecimal(totalAmount),
-        type: ExpenseType.MAINTENANCE,
-        shareStrategy: ShareStrategy.CUSTOM,
-        sharePayload: record.allocations,
-        notes: "Imported from ledger spreadsheet",
-        attachmentKeys: attachmentKey ? [attachmentKey] : [],
-      },
-    });
-
-    for (const allocation of record.allocations) {
-      const floorId = floorMap.get(allocation.floor);
-      if (!floorId) continue;
-      await prisma.expenseShare.create({
+    // Create expense categories
+    console.log("Creating expense categories...");
+    const categories = await Promise.all([
+      prisma.expenseCategory.create({
         data: {
-          expenseId: expense.id,
-          floorId,
-          amount: toDecimal(allocation.value),
-          note: "Spreadsheet allocation",
+          userId: user.id,
+          name: "Groceries",
+          type: ExpenseType.MAINTENANCE,
+          description: "Food and household supplies",
         },
-      });
-    }
+      }),
+      prisma.expenseCategory.create({
+        data: {
+          userId: user.id,
+          name: "Utilities",
+          type: ExpenseType.UTILITY,
+          description: "Electricity, water, internet",
+        },
+      }),
+      prisma.expenseCategory.create({
+        data: {
+          userId: user.id,
+          name: "Repairs",
+          type: ExpenseType.REPAIR,
+          description: "Home maintenance and repairs",
+        },
+      }),
+      prisma.expenseCategory.create({
+        data: {
+          userId: user.id,
+          name: "Miscellaneous",
+          type: ExpenseType.OTHER,
+          description: "Other expenses",
+        },
+      }),
+    ]);
+    console.log(`✓ Created ${categories.length} expense categories`);
 
-    await prisma.ledgerEntry.create({
-      data: {
-        houseId,
-        expenseId: expense.id,
-        date: parseMonthLabel(record.month),
-        description: record.description,
-        category: categoryName,
-        paidBy: record.allocations[0]?.floor ?? null,
-        amount: toDecimal(totalAmount),
-        sharedAmong: record.allocations.map((allocation) => allocation.floor).join(", "),
-        splitType: ShareStrategy.CUSTOM,
-        notes: "Ledger snapshot entry",
-      },
-    });
-  }
-};
+    // Create goals from mock data
+    console.log("Creating goals...");
+    const goals = await Promise.all(
+      goalItems.map((goal) =>
+        prisma.goal.create({
+          data: {
+            userId: user.id,
+            name: goal.name,
+            description: goal.description,
+            type: goal.type as GoalType,
+            status: goal.status as GoalStatus,
+            targetAmount: new Prisma.Decimal(goal.targetAmount),
+            currentAmount: new Prisma.Decimal(goal.currentAmount),
+            targetDate: goal.targetDate ? new Date(goal.targetDate) : null,
+            priority: goal.priority,
+            notes: goal.notes,
+            attachments: goal.attachments,
+          },
+        })
+      )
+    );
+    console.log(`✓ Created ${goals.length} goals`);
 
-const seedVendorPayments = async (houseId: string, floorMap: Map<string, string>) => {
-  for (const vendor of vendorPayments) {
-    const floorId = floorMap.get(vendor.from);
-    if (!floorId) continue;
-    await prisma.vendorPayment.create({
-      data: {
-        houseId,
-        floorId,
-        vendor: vendor.vendor,
-        service: vendor.service,
-        amount: toDecimal(vendor.amount),
-        status: vendor.status as VendorPaymentStatus,
-        method: vendor.method,
-        reference: vendor.reference,
-        invoiceDate: new Date(vendor.invoiceDate),
-        dueDate: vendor.dueDate ? new Date(vendor.dueDate) : null,
-      },
-    });
-  }
-};
+    // Create sample expenses
+    console.log("Creating sample expenses...");
+    const miscCategory = categories.find((c) => c.name === "Miscellaneous");
+    const expenses = await Promise.all([
+      prisma.expense.create({
+        data: {
+          userId: user.id,
+          categoryId: miscCategory?.id,
+          date: new Date("2025-01-01"),
+          description: "Inverter and generator service, foyer fixtures",
+          amount: new Prisma.Decimal(12750),
+          type: ExpenseType.MAINTENANCE,
+          notes: "Imported from ledger spreadsheet",
+          attachmentKeys: ["/docs/expenses-1.jpeg"],
+        },
+      }),
+      prisma.expense.create({
+        data: {
+          userId: user.id,
+          categoryId: categories.find((c) => c.name === "Utilities")?.id,
+          date: new Date("2024-12-15"),
+          description: "Electricity bill - December",
+          amount: new Prisma.Decimal(3250),
+          type: ExpenseType.UTILITY,
+        },
+      }),
+      prisma.expense.create({
+        data: {
+          userId: user.id,
+          categoryId: categories.find((c) => c.name === "Groceries")?.id,
+          date: new Date("2025-01-05"),
+          description: "Monthly grocery shopping",
+          amount: new Prisma.Decimal(8500),
+          type: ExpenseType.MAINTENANCE,
+        },
+      }),
+    ]);
+    console.log(`✓ Created ${expenses.length} sample expenses`);
 
-const seedTransfers = async (houseId: string, floorMap: Map<string, string>) => {
-  for (const transfer of transfers) {
-    const fromFloorId = floorMap.get(transfer.from);
-    const toFloorId = floorMap.get(transfer.to);
-    if (!fromFloorId || !toFloorId) continue;
-    await prisma.payment.create({
-      data: {
-        houseId,
-        fromFloorId,
-        toFloorId,
-        date: parseMonthLabel(transfer.date),
-        recordedOn: transfer.recordedOn ? parseDisplayDate(transfer.recordedOn) : new Date(),
-        amount: toDecimal(transfer.amount),
-        note: `Peer transfer for ${transfer.date}`,
-        reference: transfer.reference ?? null,
-      },
-    });
-  }
-};
+    // Create ledger entries
+    console.log("Creating ledger entries...");
+    await Promise.all(
+      expenses.map((expense) =>
+        prisma.ledgerEntry.create({
+          data: {
+            userId: user.id,
+            expenseId: expense.id,
+            date: expense.date,
+            description: expense.description,
+            category: miscCategory?.name || "Miscellaneous",
+            amount: expense.amount,
+            notes: expense.notes,
+          },
+        })
+      )
+    );
+    console.log("✓ Created ledger entries");
 
-const seed = async () => {
-  console.log("Resetting database...");
-  await resetDatabase();
+    // Create sample vendor payments
+    console.log("Creating vendor payments...");
+    await Promise.all([
+      prisma.vendorPayment.create({
+        data: {
+          userId: user.id,
+          vendor: "Crystal Clean Services",
+          service: "Monthly cleaning",
+          amount: new Prisma.Decimal(2500),
+          status: VendorPaymentStatus.PAID,
+          method: "UPI",
+          reference: "UPI-CCS-1125",
+          invoiceDate: new Date("2025-01-01"),
+          dueDate: new Date("2025-01-10"),
+        },
+      }),
+      prisma.vendorPayment.create({
+        data: {
+          userId: user.id,
+          vendor: "ApplianceCare AMC",
+          service: "Annual maintenance contract",
+          amount: new Prisma.Decimal(5000),
+          status: VendorPaymentStatus.DUE,
+          method: "Bank transfer",
+          reference: "NEFT-AC-2231",
+          invoiceDate: new Date("2025-01-15"),
+          dueDate: new Date("2025-01-25"),
+        },
+      }),
+    ]);
+    console.log("✓ Created vendor payments");
 
-  console.log("Seeding core entities...");
-  const house = await seedHouse();
-  const floorMap = await seedFloors(house.id);
-  const categoryLookup = await seedCategories(house.id);
-  await seedResidents(house.id, floorMap);
-  await seedUsers(house.id, floorMap);
-  await seedProjects(house.id);
-
-  console.log("Seeding financial records...");
-  await seedExpenses(house.id, floorMap, categoryLookup);
-  await seedVendorPayments(house.id, floorMap);
-  await seedTransfers(house.id, floorMap);
-
-  console.log("Seed complete.");
-};
-
-seed()
-  .catch((error) => {
-    console.error("Failed to seed database", error);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
+    console.log("\n✅ Seed completed successfully!");
+    console.log(`\n📊 Summary:`);
+    console.log(`   Users: 1`);
+    console.log(`   Goals: ${goals.length}`);
+    console.log(`   Expenses: ${expenses.length}`);
+    console.log(`   Categories: ${categories.length}`);
+    console.log(`   Vendor Payments: 2`);
+  } catch (error) {
+    console.error("❌ Seed failed:", error);
+    throw error;
+  } finally {
     await prisma.$disconnect();
-  });
+  }
+}
+
+seed();

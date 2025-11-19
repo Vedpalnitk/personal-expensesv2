@@ -1,14 +1,15 @@
 {
-  "name": "expenses-portal",
+  "name": "home-expenses-console",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "cross-env PORT=5003 next dev",
+    "dev": "cross-env PORT=5112 next dev",
     "build": "next build",
-    "start": "cross-env PORT=5003 next start",
+    "start": "cross-env PORT=5112 next start",
     "lint": "eslint",
     "test": "playwright test",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "sync:categories": "python3 scripts/extract_categories.py"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",

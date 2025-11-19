@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { VendorPaymentStatus } from "@prisma/client";
+import { Prisma, VendorPaymentStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getPrimaryHouseId } from "@/lib/house";
+import { getPrimaryUserId } from "@/lib/user";
 
 const mapVendorPayment = (payment: Awaited<ReturnType<typeof prisma.vendorPayment.findFirst>>) => {
   if (!payment) return null;
@@ -10,7 +10,6 @@ const mapVendorPayment = (payment: Awaited<ReturnType<typeof prisma.vendorPaymen
     vendor: payment.vendor,
     service: payment.service,
     amount: Number(payment.amount),
-    from: payment.floor.label,
     invoiceDate: payment.invoiceDate.toISOString(),
     dueDate: payment.dueDate ? payment.dueDate.toISOString() : undefined,
     status: payment.status,
@@ -23,7 +22,6 @@ export async function GET() {
   try {
     const vendorPayments = await prisma.vendorPayment.findMany({
       orderBy: { invoiceDate: "desc" },
-      include: { floor: true },
     });
     return NextResponse.json({ vendorPayments: vendorPayments.map((payment) => mapVendorPayment(payment)) });
   } catch (error) {
@@ -39,7 +37,6 @@ export async function POST(request: Request) {
     if (
       !body.vendor ||
       !body.service ||
-      !body.from ||
       !body.invoiceDate ||
       Number.isNaN(amount) ||
       amount <= 0 ||
@@ -47,18 +44,13 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
-    const houseId = await getPrimaryHouseId();
-    const floor = await prisma.floor.findFirst({ where: { houseId, label: body.from }, select: { id: true } });
-    if (!floor) {
-      return NextResponse.json({ error: "Unknown floor" }, { status: 400 });
-    }
+    const userId = await getPrimaryUserId();
     const vendorPayment = await prisma.vendorPayment.create({
       data: {
-        houseId,
-        floorId: floor.id,
+        userId,
         vendor: body.vendor,
         service: body.service,
-        amount,
+        amount: new Prisma.Decimal(amount.toFixed(2)),
         status: (body.status ?? "DUE") as VendorPaymentStatus,
         method: body.method,
         reference: body.reference ?? null,
@@ -68,7 +60,6 @@ export async function POST(request: Request) {
     });
     const fullPayment = await prisma.vendorPayment.findUnique({
       where: { id: vendorPayment.id },
-      include: { floor: true },
     });
     return NextResponse.json({ vendorPayment: mapVendorPayment(fullPayment) });
   } catch (error) {

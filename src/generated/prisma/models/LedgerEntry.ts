@@ -28,58 +28,44 @@ export type AggregateLedgerEntry = {
 
 export type LedgerEntryAvgAggregateOutputType = {
   amount: runtime.Decimal | null
-  eachShare: runtime.Decimal | null
 }
 
 export type LedgerEntrySumAggregateOutputType = {
   amount: runtime.Decimal | null
-  eachShare: runtime.Decimal | null
 }
 
 export type LedgerEntryMinAggregateOutputType = {
   id: string | null
-  houseId: string | null
+  userId: string | null
   expenseId: string | null
   date: Date | null
   description: string | null
   category: string | null
-  paidBy: string | null
   amount: runtime.Decimal | null
-  sharedAmong: string | null
-  splitType: $Enums.ShareStrategy | null
-  eachShare: runtime.Decimal | null
   notes: string | null
   createdAt: Date | null
 }
 
 export type LedgerEntryMaxAggregateOutputType = {
   id: string | null
-  houseId: string | null
+  userId: string | null
   expenseId: string | null
   date: Date | null
   description: string | null
   category: string | null
-  paidBy: string | null
   amount: runtime.Decimal | null
-  sharedAmong: string | null
-  splitType: $Enums.ShareStrategy | null
-  eachShare: runtime.Decimal | null
   notes: string | null
   createdAt: Date | null
 }
 
 export type LedgerEntryCountAggregateOutputType = {
   id: number
-  houseId: number
+  userId: number
   expenseId: number
   date: number
   description: number
   category: number
-  paidBy: number
   amount: number
-  sharedAmong: number
-  splitType: number
-  eachShare: number
   notes: number
   createdAt: number
   _all: number
@@ -88,58 +74,44 @@ export type LedgerEntryCountAggregateOutputType = {
 
 export type LedgerEntryAvgAggregateInputType = {
   amount?: true
-  eachShare?: true
 }
 
 export type LedgerEntrySumAggregateInputType = {
   amount?: true
-  eachShare?: true
 }
 
 export type LedgerEntryMinAggregateInputType = {
   id?: true
-  houseId?: true
+  userId?: true
   expenseId?: true
   date?: true
   description?: true
   category?: true
-  paidBy?: true
   amount?: true
-  sharedAmong?: true
-  splitType?: true
-  eachShare?: true
   notes?: true
   createdAt?: true
 }
 
 export type LedgerEntryMaxAggregateInputType = {
   id?: true
-  houseId?: true
+  userId?: true
   expenseId?: true
   date?: true
   description?: true
   category?: true
-  paidBy?: true
   amount?: true
-  sharedAmong?: true
-  splitType?: true
-  eachShare?: true
   notes?: true
   createdAt?: true
 }
 
 export type LedgerEntryCountAggregateInputType = {
   id?: true
-  houseId?: true
+  userId?: true
   expenseId?: true
   date?: true
   description?: true
   category?: true
-  paidBy?: true
   amount?: true
-  sharedAmong?: true
-  splitType?: true
-  eachShare?: true
   notes?: true
   createdAt?: true
   _all?: true
@@ -233,16 +205,12 @@ export type LedgerEntryGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type LedgerEntryGroupByOutputType = {
   id: string
-  houseId: string
+  userId: string
   expenseId: string | null
   date: Date
   description: string
   category: string
-  paidBy: string | null
   amount: runtime.Decimal
-  sharedAmong: string | null
-  splitType: $Enums.ShareStrategy
-  eachShare: runtime.Decimal | null
   notes: string | null
   createdAt: Date
   _count: LedgerEntryCountAggregateOutputType | null
@@ -272,37 +240,29 @@ export type LedgerEntryWhereInput = {
   OR?: Prisma.LedgerEntryWhereInput[]
   NOT?: Prisma.LedgerEntryWhereInput | Prisma.LedgerEntryWhereInput[]
   id?: Prisma.StringFilter<"LedgerEntry"> | string
-  houseId?: Prisma.StringFilter<"LedgerEntry"> | string
+  userId?: Prisma.StringFilter<"LedgerEntry"> | string
   expenseId?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
   date?: Prisma.DateTimeFilter<"LedgerEntry"> | Date | string
   description?: Prisma.StringFilter<"LedgerEntry"> | string
   category?: Prisma.StringFilter<"LedgerEntry"> | string
-  paidBy?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
   amount?: Prisma.DecimalFilter<"LedgerEntry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
-  splitType?: Prisma.EnumShareStrategyFilter<"LedgerEntry"> | $Enums.ShareStrategy
-  eachShare?: Prisma.DecimalNullableFilter<"LedgerEntry"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LedgerEntry"> | Date | string
-  house?: Prisma.XOR<Prisma.HouseScalarRelationFilter, Prisma.HouseWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   expense?: Prisma.XOR<Prisma.ExpenseNullableScalarRelationFilter, Prisma.ExpenseWhereInput> | null
 }
 
 export type LedgerEntryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   expenseId?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  paidBy?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrder
-  sharedAmong?: Prisma.SortOrderInput | Prisma.SortOrder
-  splitType?: Prisma.SortOrder
-  eachShare?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  house?: Prisma.HouseOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
   expense?: Prisma.ExpenseOrderByWithRelationInput
 }
 
@@ -311,34 +271,26 @@ export type LedgerEntryWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.LedgerEntryWhereInput | Prisma.LedgerEntryWhereInput[]
   OR?: Prisma.LedgerEntryWhereInput[]
   NOT?: Prisma.LedgerEntryWhereInput | Prisma.LedgerEntryWhereInput[]
-  houseId?: Prisma.StringFilter<"LedgerEntry"> | string
+  userId?: Prisma.StringFilter<"LedgerEntry"> | string
   expenseId?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
   date?: Prisma.DateTimeFilter<"LedgerEntry"> | Date | string
   description?: Prisma.StringFilter<"LedgerEntry"> | string
   category?: Prisma.StringFilter<"LedgerEntry"> | string
-  paidBy?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
   amount?: Prisma.DecimalFilter<"LedgerEntry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
-  splitType?: Prisma.EnumShareStrategyFilter<"LedgerEntry"> | $Enums.ShareStrategy
-  eachShare?: Prisma.DecimalNullableFilter<"LedgerEntry"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LedgerEntry"> | Date | string
-  house?: Prisma.XOR<Prisma.HouseScalarRelationFilter, Prisma.HouseWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   expense?: Prisma.XOR<Prisma.ExpenseNullableScalarRelationFilter, Prisma.ExpenseWhereInput> | null
 }, "id">
 
 export type LedgerEntryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   expenseId?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  paidBy?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrder
-  sharedAmong?: Prisma.SortOrderInput | Prisma.SortOrder
-  splitType?: Prisma.SortOrder
-  eachShare?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.LedgerEntryCountOrderByAggregateInput
@@ -353,16 +305,12 @@ export type LedgerEntryScalarWhereWithAggregatesInput = {
   OR?: Prisma.LedgerEntryScalarWhereWithAggregatesInput[]
   NOT?: Prisma.LedgerEntryScalarWhereWithAggregatesInput | Prisma.LedgerEntryScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"LedgerEntry"> | string
-  houseId?: Prisma.StringWithAggregatesFilter<"LedgerEntry"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"LedgerEntry"> | string
   expenseId?: Prisma.StringNullableWithAggregatesFilter<"LedgerEntry"> | string | null
   date?: Prisma.DateTimeWithAggregatesFilter<"LedgerEntry"> | Date | string
   description?: Prisma.StringWithAggregatesFilter<"LedgerEntry"> | string
   category?: Prisma.StringWithAggregatesFilter<"LedgerEntry"> | string
-  paidBy?: Prisma.StringNullableWithAggregatesFilter<"LedgerEntry"> | string | null
   amount?: Prisma.DecimalWithAggregatesFilter<"LedgerEntry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.StringNullableWithAggregatesFilter<"LedgerEntry"> | string | null
-  splitType?: Prisma.EnumShareStrategyWithAggregatesFilter<"LedgerEntry"> | $Enums.ShareStrategy
-  eachShare?: Prisma.DecimalNullableWithAggregatesFilter<"LedgerEntry"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"LedgerEntry"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LedgerEntry"> | Date | string
 }
@@ -372,29 +320,21 @@ export type LedgerEntryCreateInput = {
   date: Date | string
   description: string
   category: string
-  paidBy?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: string | null
-  splitType?: $Enums.ShareStrategy
-  eachShare?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
-  house: Prisma.HouseCreateNestedOneWithoutLedgerEntriesInput
+  user: Prisma.UserCreateNestedOneWithoutLedgerEntriesInput
   expense?: Prisma.ExpenseCreateNestedOneWithoutLedgerEntriesInput
 }
 
 export type LedgerEntryUncheckedCreateInput = {
   id?: string
-  houseId: string
+  userId: string
   expenseId?: string | null
   date: Date | string
   description: string
   category: string
-  paidBy?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: string | null
-  splitType?: $Enums.ShareStrategy
-  eachShare?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
 }
@@ -404,45 +344,33 @@ export type LedgerEntryUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
-  paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  splitType?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  eachShare?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  house?: Prisma.HouseUpdateOneRequiredWithoutLedgerEntriesNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutLedgerEntriesNestedInput
   expense?: Prisma.ExpenseUpdateOneWithoutLedgerEntriesNestedInput
 }
 
 export type LedgerEntryUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
-  paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  splitType?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  eachShare?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LedgerEntryCreateManyInput = {
   id?: string
-  houseId: string
+  userId: string
   expenseId?: string | null
   date: Date | string
   description: string
   category: string
-  paidBy?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: string | null
-  splitType?: $Enums.ShareStrategy
-  eachShare?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
 }
@@ -452,27 +380,19 @@ export type LedgerEntryUpdateManyMutationInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
-  paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  splitType?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  eachShare?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LedgerEntryUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
-  paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  splitType?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  eachShare?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -489,101 +409,87 @@ export type LedgerEntryOrderByRelationAggregateInput = {
 
 export type LedgerEntryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   expenseId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  paidBy?: Prisma.SortOrder
   amount?: Prisma.SortOrder
-  sharedAmong?: Prisma.SortOrder
-  splitType?: Prisma.SortOrder
-  eachShare?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type LedgerEntryAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
-  eachShare?: Prisma.SortOrder
 }
 
 export type LedgerEntryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   expenseId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  paidBy?: Prisma.SortOrder
   amount?: Prisma.SortOrder
-  sharedAmong?: Prisma.SortOrder
-  splitType?: Prisma.SortOrder
-  eachShare?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type LedgerEntryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   expenseId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
-  paidBy?: Prisma.SortOrder
   amount?: Prisma.SortOrder
-  sharedAmong?: Prisma.SortOrder
-  splitType?: Prisma.SortOrder
-  eachShare?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type LedgerEntrySumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
-  eachShare?: Prisma.SortOrder
 }
 
-export type LedgerEntryCreateNestedManyWithoutHouseInput = {
-  create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutHouseInput, Prisma.LedgerEntryUncheckedCreateWithoutHouseInput> | Prisma.LedgerEntryCreateWithoutHouseInput[] | Prisma.LedgerEntryUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutHouseInput | Prisma.LedgerEntryCreateOrConnectWithoutHouseInput[]
-  createMany?: Prisma.LedgerEntryCreateManyHouseInputEnvelope
+export type LedgerEntryCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutUserInput, Prisma.LedgerEntryUncheckedCreateWithoutUserInput> | Prisma.LedgerEntryCreateWithoutUserInput[] | Prisma.LedgerEntryUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutUserInput | Prisma.LedgerEntryCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.LedgerEntryCreateManyUserInputEnvelope
   connect?: Prisma.LedgerEntryWhereUniqueInput | Prisma.LedgerEntryWhereUniqueInput[]
 }
 
-export type LedgerEntryUncheckedCreateNestedManyWithoutHouseInput = {
-  create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutHouseInput, Prisma.LedgerEntryUncheckedCreateWithoutHouseInput> | Prisma.LedgerEntryCreateWithoutHouseInput[] | Prisma.LedgerEntryUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutHouseInput | Prisma.LedgerEntryCreateOrConnectWithoutHouseInput[]
-  createMany?: Prisma.LedgerEntryCreateManyHouseInputEnvelope
+export type LedgerEntryUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutUserInput, Prisma.LedgerEntryUncheckedCreateWithoutUserInput> | Prisma.LedgerEntryCreateWithoutUserInput[] | Prisma.LedgerEntryUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutUserInput | Prisma.LedgerEntryCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.LedgerEntryCreateManyUserInputEnvelope
   connect?: Prisma.LedgerEntryWhereUniqueInput | Prisma.LedgerEntryWhereUniqueInput[]
 }
 
-export type LedgerEntryUpdateManyWithoutHouseNestedInput = {
-  create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutHouseInput, Prisma.LedgerEntryUncheckedCreateWithoutHouseInput> | Prisma.LedgerEntryCreateWithoutHouseInput[] | Prisma.LedgerEntryUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutHouseInput | Prisma.LedgerEntryCreateOrConnectWithoutHouseInput[]
-  upsert?: Prisma.LedgerEntryUpsertWithWhereUniqueWithoutHouseInput | Prisma.LedgerEntryUpsertWithWhereUniqueWithoutHouseInput[]
-  createMany?: Prisma.LedgerEntryCreateManyHouseInputEnvelope
+export type LedgerEntryUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutUserInput, Prisma.LedgerEntryUncheckedCreateWithoutUserInput> | Prisma.LedgerEntryCreateWithoutUserInput[] | Prisma.LedgerEntryUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutUserInput | Prisma.LedgerEntryCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.LedgerEntryUpsertWithWhereUniqueWithoutUserInput | Prisma.LedgerEntryUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.LedgerEntryCreateManyUserInputEnvelope
   set?: Prisma.LedgerEntryWhereUniqueInput | Prisma.LedgerEntryWhereUniqueInput[]
   disconnect?: Prisma.LedgerEntryWhereUniqueInput | Prisma.LedgerEntryWhereUniqueInput[]
   delete?: Prisma.LedgerEntryWhereUniqueInput | Prisma.LedgerEntryWhereUniqueInput[]
   connect?: Prisma.LedgerEntryWhereUniqueInput | Prisma.LedgerEntryWhereUniqueInput[]
-  update?: Prisma.LedgerEntryUpdateWithWhereUniqueWithoutHouseInput | Prisma.LedgerEntryUpdateWithWhereUniqueWithoutHouseInput[]
-  updateMany?: Prisma.LedgerEntryUpdateManyWithWhereWithoutHouseInput | Prisma.LedgerEntryUpdateManyWithWhereWithoutHouseInput[]
+  update?: Prisma.LedgerEntryUpdateWithWhereUniqueWithoutUserInput | Prisma.LedgerEntryUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.LedgerEntryUpdateManyWithWhereWithoutUserInput | Prisma.LedgerEntryUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.LedgerEntryScalarWhereInput | Prisma.LedgerEntryScalarWhereInput[]
 }
 
-export type LedgerEntryUncheckedUpdateManyWithoutHouseNestedInput = {
-  create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutHouseInput, Prisma.LedgerEntryUncheckedCreateWithoutHouseInput> | Prisma.LedgerEntryCreateWithoutHouseInput[] | Prisma.LedgerEntryUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutHouseInput | Prisma.LedgerEntryCreateOrConnectWithoutHouseInput[]
-  upsert?: Prisma.LedgerEntryUpsertWithWhereUniqueWithoutHouseInput | Prisma.LedgerEntryUpsertWithWhereUniqueWithoutHouseInput[]
-  createMany?: Prisma.LedgerEntryCreateManyHouseInputEnvelope
+export type LedgerEntryUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutUserInput, Prisma.LedgerEntryUncheckedCreateWithoutUserInput> | Prisma.LedgerEntryCreateWithoutUserInput[] | Prisma.LedgerEntryUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutUserInput | Prisma.LedgerEntryCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.LedgerEntryUpsertWithWhereUniqueWithoutUserInput | Prisma.LedgerEntryUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.LedgerEntryCreateManyUserInputEnvelope
   set?: Prisma.LedgerEntryWhereUniqueInput | Prisma.LedgerEntryWhereUniqueInput[]
   disconnect?: Prisma.LedgerEntryWhereUniqueInput | Prisma.LedgerEntryWhereUniqueInput[]
   delete?: Prisma.LedgerEntryWhereUniqueInput | Prisma.LedgerEntryWhereUniqueInput[]
   connect?: Prisma.LedgerEntryWhereUniqueInput | Prisma.LedgerEntryWhereUniqueInput[]
-  update?: Prisma.LedgerEntryUpdateWithWhereUniqueWithoutHouseInput | Prisma.LedgerEntryUpdateWithWhereUniqueWithoutHouseInput[]
-  updateMany?: Prisma.LedgerEntryUpdateManyWithWhereWithoutHouseInput | Prisma.LedgerEntryUpdateManyWithWhereWithoutHouseInput[]
+  update?: Prisma.LedgerEntryUpdateWithWhereUniqueWithoutUserInput | Prisma.LedgerEntryUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.LedgerEntryUpdateManyWithWhereWithoutUserInput | Prisma.LedgerEntryUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.LedgerEntryScalarWhereInput | Prisma.LedgerEntryScalarWhereInput[]
 }
 
@@ -629,60 +535,52 @@ export type LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput = {
   deleteMany?: Prisma.LedgerEntryScalarWhereInput | Prisma.LedgerEntryScalarWhereInput[]
 }
 
-export type LedgerEntryCreateWithoutHouseInput = {
+export type LedgerEntryCreateWithoutUserInput = {
   id?: string
   date: Date | string
   description: string
   category: string
-  paidBy?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: string | null
-  splitType?: $Enums.ShareStrategy
-  eachShare?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   expense?: Prisma.ExpenseCreateNestedOneWithoutLedgerEntriesInput
 }
 
-export type LedgerEntryUncheckedCreateWithoutHouseInput = {
+export type LedgerEntryUncheckedCreateWithoutUserInput = {
   id?: string
   expenseId?: string | null
   date: Date | string
   description: string
   category: string
-  paidBy?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: string | null
-  splitType?: $Enums.ShareStrategy
-  eachShare?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
 }
 
-export type LedgerEntryCreateOrConnectWithoutHouseInput = {
+export type LedgerEntryCreateOrConnectWithoutUserInput = {
   where: Prisma.LedgerEntryWhereUniqueInput
-  create: Prisma.XOR<Prisma.LedgerEntryCreateWithoutHouseInput, Prisma.LedgerEntryUncheckedCreateWithoutHouseInput>
+  create: Prisma.XOR<Prisma.LedgerEntryCreateWithoutUserInput, Prisma.LedgerEntryUncheckedCreateWithoutUserInput>
 }
 
-export type LedgerEntryCreateManyHouseInputEnvelope = {
-  data: Prisma.LedgerEntryCreateManyHouseInput | Prisma.LedgerEntryCreateManyHouseInput[]
+export type LedgerEntryCreateManyUserInputEnvelope = {
+  data: Prisma.LedgerEntryCreateManyUserInput | Prisma.LedgerEntryCreateManyUserInput[]
   skipDuplicates?: boolean
 }
 
-export type LedgerEntryUpsertWithWhereUniqueWithoutHouseInput = {
+export type LedgerEntryUpsertWithWhereUniqueWithoutUserInput = {
   where: Prisma.LedgerEntryWhereUniqueInput
-  update: Prisma.XOR<Prisma.LedgerEntryUpdateWithoutHouseInput, Prisma.LedgerEntryUncheckedUpdateWithoutHouseInput>
-  create: Prisma.XOR<Prisma.LedgerEntryCreateWithoutHouseInput, Prisma.LedgerEntryUncheckedCreateWithoutHouseInput>
+  update: Prisma.XOR<Prisma.LedgerEntryUpdateWithoutUserInput, Prisma.LedgerEntryUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.LedgerEntryCreateWithoutUserInput, Prisma.LedgerEntryUncheckedCreateWithoutUserInput>
 }
 
-export type LedgerEntryUpdateWithWhereUniqueWithoutHouseInput = {
+export type LedgerEntryUpdateWithWhereUniqueWithoutUserInput = {
   where: Prisma.LedgerEntryWhereUniqueInput
-  data: Prisma.XOR<Prisma.LedgerEntryUpdateWithoutHouseInput, Prisma.LedgerEntryUncheckedUpdateWithoutHouseInput>
+  data: Prisma.XOR<Prisma.LedgerEntryUpdateWithoutUserInput, Prisma.LedgerEntryUncheckedUpdateWithoutUserInput>
 }
 
-export type LedgerEntryUpdateManyWithWhereWithoutHouseInput = {
+export type LedgerEntryUpdateManyWithWhereWithoutUserInput = {
   where: Prisma.LedgerEntryScalarWhereInput
-  data: Prisma.XOR<Prisma.LedgerEntryUpdateManyMutationInput, Prisma.LedgerEntryUncheckedUpdateManyWithoutHouseInput>
+  data: Prisma.XOR<Prisma.LedgerEntryUpdateManyMutationInput, Prisma.LedgerEntryUncheckedUpdateManyWithoutUserInput>
 }
 
 export type LedgerEntryScalarWhereInput = {
@@ -690,16 +588,12 @@ export type LedgerEntryScalarWhereInput = {
   OR?: Prisma.LedgerEntryScalarWhereInput[]
   NOT?: Prisma.LedgerEntryScalarWhereInput | Prisma.LedgerEntryScalarWhereInput[]
   id?: Prisma.StringFilter<"LedgerEntry"> | string
-  houseId?: Prisma.StringFilter<"LedgerEntry"> | string
+  userId?: Prisma.StringFilter<"LedgerEntry"> | string
   expenseId?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
   date?: Prisma.DateTimeFilter<"LedgerEntry"> | Date | string
   description?: Prisma.StringFilter<"LedgerEntry"> | string
   category?: Prisma.StringFilter<"LedgerEntry"> | string
-  paidBy?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
   amount?: Prisma.DecimalFilter<"LedgerEntry"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
-  splitType?: Prisma.EnumShareStrategyFilter<"LedgerEntry"> | $Enums.ShareStrategy
-  eachShare?: Prisma.DecimalNullableFilter<"LedgerEntry"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.StringNullableFilter<"LedgerEntry"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LedgerEntry"> | Date | string
 }
@@ -709,27 +603,19 @@ export type LedgerEntryCreateWithoutExpenseInput = {
   date: Date | string
   description: string
   category: string
-  paidBy?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: string | null
-  splitType?: $Enums.ShareStrategy
-  eachShare?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
-  house: Prisma.HouseCreateNestedOneWithoutLedgerEntriesInput
+  user: Prisma.UserCreateNestedOneWithoutLedgerEntriesInput
 }
 
 export type LedgerEntryUncheckedCreateWithoutExpenseInput = {
   id?: string
-  houseId: string
+  userId: string
   date: Date | string
   description: string
   category: string
-  paidBy?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: string | null
-  splitType?: $Enums.ShareStrategy
-  eachShare?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
 }
@@ -760,77 +646,57 @@ export type LedgerEntryUpdateManyWithWhereWithoutExpenseInput = {
   data: Prisma.XOR<Prisma.LedgerEntryUpdateManyMutationInput, Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseInput>
 }
 
-export type LedgerEntryCreateManyHouseInput = {
+export type LedgerEntryCreateManyUserInput = {
   id?: string
   expenseId?: string | null
   date: Date | string
   description: string
   category: string
-  paidBy?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: string | null
-  splitType?: $Enums.ShareStrategy
-  eachShare?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
 }
 
-export type LedgerEntryUpdateWithoutHouseInput = {
+export type LedgerEntryUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
-  paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  splitType?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  eachShare?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expense?: Prisma.ExpenseUpdateOneWithoutLedgerEntriesNestedInput
 }
 
-export type LedgerEntryUncheckedUpdateWithoutHouseInput = {
+export type LedgerEntryUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
-  paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  splitType?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  eachShare?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type LedgerEntryUncheckedUpdateManyWithoutHouseInput = {
+export type LedgerEntryUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
-  paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  splitType?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  eachShare?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LedgerEntryCreateManyExpenseInput = {
   id?: string
-  houseId: string
+  userId: string
   date: Date | string
   description: string
   category: string
-  paidBy?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: string | null
-  splitType?: $Enums.ShareStrategy
-  eachShare?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
 }
@@ -840,42 +706,30 @@ export type LedgerEntryUpdateWithoutExpenseInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
-  paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  splitType?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  eachShare?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  house?: Prisma.HouseUpdateOneRequiredWithoutLedgerEntriesNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutLedgerEntriesNestedInput
 }
 
 export type LedgerEntryUncheckedUpdateWithoutExpenseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
-  paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  splitType?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  eachShare?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LedgerEntryUncheckedUpdateManyWithoutExpenseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
-  paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  sharedAmong?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  splitType?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  eachShare?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -884,106 +738,86 @@ export type LedgerEntryUncheckedUpdateManyWithoutExpenseInput = {
 
 export type LedgerEntrySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  houseId?: boolean
+  userId?: boolean
   expenseId?: boolean
   date?: boolean
   description?: boolean
   category?: boolean
-  paidBy?: boolean
   amount?: boolean
-  sharedAmong?: boolean
-  splitType?: boolean
-  eachShare?: boolean
   notes?: boolean
   createdAt?: boolean
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   expense?: boolean | Prisma.LedgerEntry$expenseArgs<ExtArgs>
 }, ExtArgs["result"]["ledgerEntry"]>
 
 export type LedgerEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  houseId?: boolean
+  userId?: boolean
   expenseId?: boolean
   date?: boolean
   description?: boolean
   category?: boolean
-  paidBy?: boolean
   amount?: boolean
-  sharedAmong?: boolean
-  splitType?: boolean
-  eachShare?: boolean
   notes?: boolean
   createdAt?: boolean
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   expense?: boolean | Prisma.LedgerEntry$expenseArgs<ExtArgs>
 }, ExtArgs["result"]["ledgerEntry"]>
 
 export type LedgerEntrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  houseId?: boolean
+  userId?: boolean
   expenseId?: boolean
   date?: boolean
   description?: boolean
   category?: boolean
-  paidBy?: boolean
   amount?: boolean
-  sharedAmong?: boolean
-  splitType?: boolean
-  eachShare?: boolean
   notes?: boolean
   createdAt?: boolean
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   expense?: boolean | Prisma.LedgerEntry$expenseArgs<ExtArgs>
 }, ExtArgs["result"]["ledgerEntry"]>
 
 export type LedgerEntrySelectScalar = {
   id?: boolean
-  houseId?: boolean
+  userId?: boolean
   expenseId?: boolean
   date?: boolean
   description?: boolean
   category?: boolean
-  paidBy?: boolean
   amount?: boolean
-  sharedAmong?: boolean
-  splitType?: boolean
-  eachShare?: boolean
   notes?: boolean
   createdAt?: boolean
 }
 
-export type LedgerEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "houseId" | "expenseId" | "date" | "description" | "category" | "paidBy" | "amount" | "sharedAmong" | "splitType" | "eachShare" | "notes" | "createdAt", ExtArgs["result"]["ledgerEntry"]>
+export type LedgerEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "expenseId" | "date" | "description" | "category" | "amount" | "notes" | "createdAt", ExtArgs["result"]["ledgerEntry"]>
 export type LedgerEntryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   expense?: boolean | Prisma.LedgerEntry$expenseArgs<ExtArgs>
 }
 export type LedgerEntryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   expense?: boolean | Prisma.LedgerEntry$expenseArgs<ExtArgs>
 }
 export type LedgerEntryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   expense?: boolean | Prisma.LedgerEntry$expenseArgs<ExtArgs>
 }
 
 export type $LedgerEntryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "LedgerEntry"
   objects: {
-    house: Prisma.$HousePayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs>
     expense: Prisma.$ExpensePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    houseId: string
+    userId: string
     expenseId: string | null
     date: Date
     description: string
     category: string
-    paidBy: string | null
     amount: runtime.Decimal
-    sharedAmong: string | null
-    splitType: $Enums.ShareStrategy
-    eachShare: runtime.Decimal | null
     notes: string | null
     createdAt: Date
   }, ExtArgs["result"]["ledgerEntry"]>
@@ -1380,7 +1214,7 @@ readonly fields: LedgerEntryFieldRefs;
  */
 export interface Prisma__LedgerEntryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  house<T extends Prisma.HouseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HouseDefaultArgs<ExtArgs>>): Prisma.Prisma__HouseClient<runtime.Types.Result.GetResult<Prisma.$HousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   expense<T extends Prisma.LedgerEntry$expenseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LedgerEntry$expenseArgs<ExtArgs>>): Prisma.Prisma__ExpenseClient<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1412,16 +1246,12 @@ export interface Prisma__LedgerEntryClient<T, Null = never, ExtArgs extends runt
  */
 export interface LedgerEntryFieldRefs {
   readonly id: Prisma.FieldRef<"LedgerEntry", 'String'>
-  readonly houseId: Prisma.FieldRef<"LedgerEntry", 'String'>
+  readonly userId: Prisma.FieldRef<"LedgerEntry", 'String'>
   readonly expenseId: Prisma.FieldRef<"LedgerEntry", 'String'>
   readonly date: Prisma.FieldRef<"LedgerEntry", 'DateTime'>
   readonly description: Prisma.FieldRef<"LedgerEntry", 'String'>
   readonly category: Prisma.FieldRef<"LedgerEntry", 'String'>
-  readonly paidBy: Prisma.FieldRef<"LedgerEntry", 'String'>
   readonly amount: Prisma.FieldRef<"LedgerEntry", 'Decimal'>
-  readonly sharedAmong: Prisma.FieldRef<"LedgerEntry", 'String'>
-  readonly splitType: Prisma.FieldRef<"LedgerEntry", 'ShareStrategy'>
-  readonly eachShare: Prisma.FieldRef<"LedgerEntry", 'Decimal'>
   readonly notes: Prisma.FieldRef<"LedgerEntry", 'String'>
   readonly createdAt: Prisma.FieldRef<"LedgerEntry", 'DateTime'>
 }

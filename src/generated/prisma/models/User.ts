@@ -28,36 +28,30 @@ export type UserMinAggregateOutputType = {
   id: string | null
   email: string | null
   name: string | null
-  role: $Enums.Role | null
   avatarUrl: string | null
   createdAt: Date | null
   updatedAt: Date | null
   lastSeen: Date | null
-  houseId: string | null
 }
 
 export type UserMaxAggregateOutputType = {
   id: string | null
   email: string | null
   name: string | null
-  role: $Enums.Role | null
   avatarUrl: string | null
   createdAt: Date | null
   updatedAt: Date | null
   lastSeen: Date | null
-  houseId: string | null
 }
 
 export type UserCountAggregateOutputType = {
   id: number
   email: number
   name: number
-  role: number
   avatarUrl: number
   createdAt: number
   updatedAt: number
   lastSeen: number
-  houseId: number
   _all: number
 }
 
@@ -66,36 +60,30 @@ export type UserMinAggregateInputType = {
   id?: true
   email?: true
   name?: true
-  role?: true
   avatarUrl?: true
   createdAt?: true
   updatedAt?: true
   lastSeen?: true
-  houseId?: true
 }
 
 export type UserMaxAggregateInputType = {
   id?: true
   email?: true
   name?: true
-  role?: true
   avatarUrl?: true
   createdAt?: true
   updatedAt?: true
   lastSeen?: true
-  houseId?: true
 }
 
 export type UserCountAggregateInputType = {
   id?: true
   email?: true
   name?: true
-  role?: true
   avatarUrl?: true
   createdAt?: true
   updatedAt?: true
   lastSeen?: true
-  houseId?: true
   _all?: true
 }
 
@@ -175,12 +163,10 @@ export type UserGroupByOutputType = {
   id: string
   email: string
   name: string | null
-  role: $Enums.Role
   avatarUrl: string | null
   createdAt: Date
   updatedAt: Date
   lastSeen: Date | null
-  houseId: string | null
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
@@ -208,28 +194,34 @@ export type UserWhereInput = {
   id?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
   name?: Prisma.StringNullableFilter<"User"> | string | null
-  role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   lastSeen?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  houseId?: Prisma.StringNullableFilter<"User"> | string | null
-  house?: Prisma.XOR<Prisma.HouseNullableScalarRelationFilter, Prisma.HouseWhereInput> | null
-  floors?: Prisma.UserFloorListRelationFilter
+  expenses?: Prisma.ExpenseListRelationFilter
+  goals?: Prisma.GoalListRelationFilter
+  vendorPayments?: Prisma.VendorPaymentListRelationFilter
+  ledgerEntries?: Prisma.LedgerEntryListRelationFilter
+  categories?: Prisma.ExpenseCategoryListRelationFilter
+  userSettings?: Prisma.XOR<Prisma.UserSettingsNullableScalarRelationFilter, Prisma.UserSettingsWhereInput> | null
+  transactionCategories?: Prisma.TransactionCategoryListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
-  role?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   lastSeen?: Prisma.SortOrderInput | Prisma.SortOrder
-  houseId?: Prisma.SortOrderInput | Prisma.SortOrder
-  house?: Prisma.HouseOrderByWithRelationInput
-  floors?: Prisma.UserFloorOrderByRelationAggregateInput
+  expenses?: Prisma.ExpenseOrderByRelationAggregateInput
+  goals?: Prisma.GoalOrderByRelationAggregateInput
+  vendorPayments?: Prisma.VendorPaymentOrderByRelationAggregateInput
+  ledgerEntries?: Prisma.LedgerEntryOrderByRelationAggregateInput
+  categories?: Prisma.ExpenseCategoryOrderByRelationAggregateInput
+  userSettings?: Prisma.UserSettingsOrderByWithRelationInput
+  transactionCategories?: Prisma.TransactionCategoryOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -239,26 +231,27 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   name?: Prisma.StringNullableFilter<"User"> | string | null
-  role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   lastSeen?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  houseId?: Prisma.StringNullableFilter<"User"> | string | null
-  house?: Prisma.XOR<Prisma.HouseNullableScalarRelationFilter, Prisma.HouseWhereInput> | null
-  floors?: Prisma.UserFloorListRelationFilter
+  expenses?: Prisma.ExpenseListRelationFilter
+  goals?: Prisma.GoalListRelationFilter
+  vendorPayments?: Prisma.VendorPaymentListRelationFilter
+  ledgerEntries?: Prisma.LedgerEntryListRelationFilter
+  categories?: Prisma.ExpenseCategoryListRelationFilter
+  userSettings?: Prisma.XOR<Prisma.UserSettingsNullableScalarRelationFilter, Prisma.UserSettingsWhereInput> | null
+  transactionCategories?: Prisma.TransactionCategoryListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
-  role?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   lastSeen?: Prisma.SortOrderInput | Prisma.SortOrder
-  houseId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
@@ -271,83 +264,94 @@ export type UserScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"User"> | string
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
   name?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   lastSeen?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
-  houseId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
 }
 
 export type UserCreateInput = {
   id?: string
   email: string
   name?: string | null
-  role?: $Enums.Role
   avatarUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lastSeen?: Date | string | null
-  house?: Prisma.HouseCreateNestedOneWithoutUsersInput
-  floors?: Prisma.UserFloorCreateNestedManyWithoutUserInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
   id?: string
   email: string
   name?: string | null
-  role?: $Enums.Role
   avatarUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lastSeen?: Date | string | null
-  houseId?: string | null
-  floors?: Prisma.UserFloorUncheckedCreateNestedManyWithoutUserInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  house?: Prisma.HouseUpdateOneWithoutUsersNestedInput
-  floors?: Prisma.UserFloorUpdateManyWithoutUserNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  houseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  floors?: Prisma.UserFloorUncheckedUpdateManyWithoutUserNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
   id?: string
   email: string
   name?: string | null
-  role?: $Enums.Role
   avatarUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lastSeen?: Date | string | null
-  houseId?: string | null
 }
 
 export type UserUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -358,58 +362,40 @@ export type UserUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  houseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-}
-
-export type UserListRelationFilter = {
-  every?: Prisma.UserWhereInput
-  some?: Prisma.UserWhereInput
-  none?: Prisma.UserWhereInput
-}
-
-export type UserOrderByRelationAggregateInput = {
-  _count?: Prisma.SortOrder
 }
 
 export type UserCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  role?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   lastSeen?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  role?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   lastSeen?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  role?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   lastSeen?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -417,239 +403,678 @@ export type UserScalarRelationFilter = {
   isNot?: Prisma.UserWhereInput
 }
 
-export type UserCreateNestedManyWithoutHouseInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutHouseInput, Prisma.UserUncheckedCreateWithoutHouseInput> | Prisma.UserCreateWithoutHouseInput[] | Prisma.UserUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHouseInput | Prisma.UserCreateOrConnectWithoutHouseInput[]
-  createMany?: Prisma.UserCreateManyHouseInputEnvelope
-  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+export type StringFieldUpdateOperationsInput = {
+  set?: string
 }
 
-export type UserUncheckedCreateNestedManyWithoutHouseInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutHouseInput, Prisma.UserUncheckedCreateWithoutHouseInput> | Prisma.UserCreateWithoutHouseInput[] | Prisma.UserUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHouseInput | Prisma.UserCreateOrConnectWithoutHouseInput[]
-  createMany?: Prisma.UserCreateManyHouseInputEnvelope
-  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
-export type UserUpdateManyWithoutHouseNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutHouseInput, Prisma.UserUncheckedCreateWithoutHouseInput> | Prisma.UserCreateWithoutHouseInput[] | Prisma.UserUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHouseInput | Prisma.UserCreateOrConnectWithoutHouseInput[]
-  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutHouseInput | Prisma.UserUpsertWithWhereUniqueWithoutHouseInput[]
-  createMany?: Prisma.UserCreateManyHouseInputEnvelope
-  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
-  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
-  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
-  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
-  update?: Prisma.UserUpdateWithWhereUniqueWithoutHouseInput | Prisma.UserUpdateWithWhereUniqueWithoutHouseInput[]
-  updateMany?: Prisma.UserUpdateManyWithWhereWithoutHouseInput | Prisma.UserUpdateManyWithWhereWithoutHouseInput[]
-  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+export type DateTimeFieldUpdateOperationsInput = {
+  set?: Date | string
 }
 
-export type UserUncheckedUpdateManyWithoutHouseNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutHouseInput, Prisma.UserUncheckedCreateWithoutHouseInput> | Prisma.UserCreateWithoutHouseInput[] | Prisma.UserUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHouseInput | Prisma.UserCreateOrConnectWithoutHouseInput[]
-  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutHouseInput | Prisma.UserUpsertWithWhereUniqueWithoutHouseInput[]
-  createMany?: Prisma.UserCreateManyHouseInputEnvelope
-  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
-  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
-  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
-  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
-  update?: Prisma.UserUpdateWithWhereUniqueWithoutHouseInput | Prisma.UserUpdateWithWhereUniqueWithoutHouseInput[]
-  updateMany?: Prisma.UserUpdateManyWithWhereWithoutHouseInput | Prisma.UserUpdateManyWithWhereWithoutHouseInput[]
-  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
-export type EnumRoleFieldUpdateOperationsInput = {
-  set?: $Enums.Role
-}
-
-export type UserCreateNestedOneWithoutFloorsInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutFloorsInput, Prisma.UserUncheckedCreateWithoutFloorsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFloorsInput
+export type UserCreateNestedOneWithoutCategoriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCategoriesInput, Prisma.UserUncheckedCreateWithoutCategoriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCategoriesInput
   connect?: Prisma.UserWhereUniqueInput
 }
 
-export type UserUpdateOneRequiredWithoutFloorsNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutFloorsInput, Prisma.UserUncheckedCreateWithoutFloorsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFloorsInput
-  upsert?: Prisma.UserUpsertWithoutFloorsInput
+export type UserUpdateOneRequiredWithoutCategoriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCategoriesInput, Prisma.UserUncheckedCreateWithoutCategoriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCategoriesInput
+  upsert?: Prisma.UserUpsertWithoutCategoriesInput
   connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFloorsInput, Prisma.UserUpdateWithoutFloorsInput>, Prisma.UserUncheckedUpdateWithoutFloorsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCategoriesInput, Prisma.UserUpdateWithoutCategoriesInput>, Prisma.UserUncheckedUpdateWithoutCategoriesInput>
 }
 
-export type UserCreateWithoutHouseInput = {
+export type UserCreateNestedOneWithoutExpensesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExpensesInput, Prisma.UserUncheckedCreateWithoutExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExpensesInput, Prisma.UserUncheckedCreateWithoutExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExpensesInput
+  upsert?: Prisma.UserUpsertWithoutExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutExpensesInput, Prisma.UserUpdateWithoutExpensesInput>, Prisma.UserUncheckedUpdateWithoutExpensesInput>
+}
+
+export type UserCreateNestedOneWithoutGoalsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGoalsInput, Prisma.UserUncheckedCreateWithoutGoalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGoalsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGoalsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGoalsInput, Prisma.UserUncheckedCreateWithoutGoalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGoalsInput
+  upsert?: Prisma.UserUpsertWithoutGoalsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGoalsInput, Prisma.UserUpdateWithoutGoalsInput>, Prisma.UserUncheckedUpdateWithoutGoalsInput>
+}
+
+export type UserCreateNestedOneWithoutVendorPaymentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutVendorPaymentsInput, Prisma.UserUncheckedCreateWithoutVendorPaymentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutVendorPaymentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutVendorPaymentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutVendorPaymentsInput, Prisma.UserUncheckedCreateWithoutVendorPaymentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutVendorPaymentsInput
+  upsert?: Prisma.UserUpsertWithoutVendorPaymentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutVendorPaymentsInput, Prisma.UserUpdateWithoutVendorPaymentsInput>, Prisma.UserUncheckedUpdateWithoutVendorPaymentsInput>
+}
+
+export type UserCreateNestedOneWithoutLedgerEntriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLedgerEntriesInput, Prisma.UserUncheckedCreateWithoutLedgerEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLedgerEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLedgerEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLedgerEntriesInput, Prisma.UserUncheckedCreateWithoutLedgerEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLedgerEntriesInput
+  upsert?: Prisma.UserUpsertWithoutLedgerEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLedgerEntriesInput, Prisma.UserUpdateWithoutLedgerEntriesInput>, Prisma.UserUncheckedUpdateWithoutLedgerEntriesInput>
+}
+
+export type UserCreateNestedOneWithoutUserSettingsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUserSettingsInput, Prisma.UserUncheckedCreateWithoutUserSettingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUserSettingsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutUserSettingsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUserSettingsInput, Prisma.UserUncheckedCreateWithoutUserSettingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUserSettingsInput
+  upsert?: Prisma.UserUpsertWithoutUserSettingsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUserSettingsInput, Prisma.UserUpdateWithoutUserSettingsInput>, Prisma.UserUncheckedUpdateWithoutUserSettingsInput>
+}
+
+export type UserCreateNestedOneWithoutTransactionCategoriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTransactionCategoriesInput, Prisma.UserUncheckedCreateWithoutTransactionCategoriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTransactionCategoriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutTransactionCategoriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTransactionCategoriesInput, Prisma.UserUncheckedCreateWithoutTransactionCategoriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTransactionCategoriesInput
+  upsert?: Prisma.UserUpsertWithoutTransactionCategoriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTransactionCategoriesInput, Prisma.UserUpdateWithoutTransactionCategoriesInput>, Prisma.UserUncheckedUpdateWithoutTransactionCategoriesInput>
+}
+
+export type UserCreateWithoutCategoriesInput = {
   id?: string
   email: string
   name?: string | null
-  role?: $Enums.Role
   avatarUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lastSeen?: Date | string | null
-  floors?: Prisma.UserFloorCreateNestedManyWithoutUserInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
 }
 
-export type UserUncheckedCreateWithoutHouseInput = {
+export type UserUncheckedCreateWithoutCategoriesInput = {
   id?: string
   email: string
   name?: string | null
-  role?: $Enums.Role
   avatarUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lastSeen?: Date | string | null
-  floors?: Prisma.UserFloorUncheckedCreateNestedManyWithoutUserInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
 }
 
-export type UserCreateOrConnectWithoutHouseInput = {
+export type UserCreateOrConnectWithoutCategoriesInput = {
   where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutHouseInput, Prisma.UserUncheckedCreateWithoutHouseInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCategoriesInput, Prisma.UserUncheckedCreateWithoutCategoriesInput>
 }
 
-export type UserCreateManyHouseInputEnvelope = {
-  data: Prisma.UserCreateManyHouseInput | Prisma.UserCreateManyHouseInput[]
-  skipDuplicates?: boolean
-}
-
-export type UserUpsertWithWhereUniqueWithoutHouseInput = {
-  where: Prisma.UserWhereUniqueInput
-  update: Prisma.XOR<Prisma.UserUpdateWithoutHouseInput, Prisma.UserUncheckedUpdateWithoutHouseInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutHouseInput, Prisma.UserUncheckedCreateWithoutHouseInput>
-}
-
-export type UserUpdateWithWhereUniqueWithoutHouseInput = {
-  where: Prisma.UserWhereUniqueInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutHouseInput, Prisma.UserUncheckedUpdateWithoutHouseInput>
-}
-
-export type UserUpdateManyWithWhereWithoutHouseInput = {
-  where: Prisma.UserScalarWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutHouseInput>
-}
-
-export type UserScalarWhereInput = {
-  AND?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
-  OR?: Prisma.UserScalarWhereInput[]
-  NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
-  id?: Prisma.StringFilter<"User"> | string
-  email?: Prisma.StringFilter<"User"> | string
-  name?: Prisma.StringNullableFilter<"User"> | string | null
-  role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
-  avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
-  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
-  lastSeen?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  houseId?: Prisma.StringNullableFilter<"User"> | string | null
-}
-
-export type UserCreateWithoutFloorsInput = {
-  id?: string
-  email: string
-  name?: string | null
-  role?: $Enums.Role
-  avatarUrl?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  lastSeen?: Date | string | null
-  house?: Prisma.HouseCreateNestedOneWithoutUsersInput
-}
-
-export type UserUncheckedCreateWithoutFloorsInput = {
-  id?: string
-  email: string
-  name?: string | null
-  role?: $Enums.Role
-  avatarUrl?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  lastSeen?: Date | string | null
-  houseId?: string | null
-}
-
-export type UserCreateOrConnectWithoutFloorsInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutFloorsInput, Prisma.UserUncheckedCreateWithoutFloorsInput>
-}
-
-export type UserUpsertWithoutFloorsInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutFloorsInput, Prisma.UserUncheckedUpdateWithoutFloorsInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutFloorsInput, Prisma.UserUncheckedCreateWithoutFloorsInput>
+export type UserUpsertWithoutCategoriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCategoriesInput, Prisma.UserUncheckedUpdateWithoutCategoriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCategoriesInput, Prisma.UserUncheckedCreateWithoutCategoriesInput>
   where?: Prisma.UserWhereInput
 }
 
-export type UserUpdateToOneWithWhereWithoutFloorsInput = {
+export type UserUpdateToOneWithWhereWithoutCategoriesInput = {
   where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutFloorsInput, Prisma.UserUncheckedUpdateWithoutFloorsInput>
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCategoriesInput, Prisma.UserUncheckedUpdateWithoutCategoriesInput>
 }
 
-export type UserUpdateWithoutFloorsInput = {
+export type UserUpdateWithoutCategoriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  house?: Prisma.HouseUpdateOneWithoutUsersNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
 }
 
-export type UserUncheckedUpdateWithoutFloorsInput = {
+export type UserUncheckedUpdateWithoutCategoriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  houseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateManyHouseInput = {
+export type UserCreateWithoutExpensesInput = {
   id?: string
   email: string
   name?: string | null
-  role?: $Enums.Role
   avatarUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lastSeen?: Date | string | null
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
 }
 
-export type UserUpdateWithoutHouseInput = {
+export type UserUncheckedCreateWithoutExpensesInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutExpensesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutExpensesInput, Prisma.UserUncheckedCreateWithoutExpensesInput>
+}
+
+export type UserUpsertWithoutExpensesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutExpensesInput, Prisma.UserUncheckedUpdateWithoutExpensesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutExpensesInput, Prisma.UserUncheckedCreateWithoutExpensesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutExpensesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutExpensesInput, Prisma.UserUncheckedUpdateWithoutExpensesInput>
+}
+
+export type UserUpdateWithoutExpensesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  floors?: Prisma.UserFloorUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
 }
 
-export type UserUncheckedUpdateWithoutHouseInput = {
+export type UserUncheckedUpdateWithoutExpensesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  floors?: Prisma.UserFloorUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserUncheckedUpdateManyWithoutHouseInput = {
+export type UserCreateWithoutGoalsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutGoalsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutGoalsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGoalsInput, Prisma.UserUncheckedCreateWithoutGoalsInput>
+}
+
+export type UserUpsertWithoutGoalsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGoalsInput, Prisma.UserUncheckedUpdateWithoutGoalsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGoalsInput, Prisma.UserUncheckedCreateWithoutGoalsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGoalsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGoalsInput, Prisma.UserUncheckedUpdateWithoutGoalsInput>
+}
+
+export type UserUpdateWithoutGoalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGoalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutVendorPaymentsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutVendorPaymentsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutVendorPaymentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutVendorPaymentsInput, Prisma.UserUncheckedCreateWithoutVendorPaymentsInput>
+}
+
+export type UserUpsertWithoutVendorPaymentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutVendorPaymentsInput, Prisma.UserUncheckedUpdateWithoutVendorPaymentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutVendorPaymentsInput, Prisma.UserUncheckedCreateWithoutVendorPaymentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutVendorPaymentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutVendorPaymentsInput, Prisma.UserUncheckedUpdateWithoutVendorPaymentsInput>
+}
+
+export type UserUpdateWithoutVendorPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutVendorPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutLedgerEntriesInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutLedgerEntriesInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLedgerEntriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLedgerEntriesInput, Prisma.UserUncheckedCreateWithoutLedgerEntriesInput>
+}
+
+export type UserUpsertWithoutLedgerEntriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLedgerEntriesInput, Prisma.UserUncheckedUpdateWithoutLedgerEntriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLedgerEntriesInput, Prisma.UserUncheckedCreateWithoutLedgerEntriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLedgerEntriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLedgerEntriesInput, Prisma.UserUncheckedUpdateWithoutLedgerEntriesInput>
+}
+
+export type UserUpdateWithoutLedgerEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLedgerEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutUserSettingsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutUserSettingsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutUserSettingsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutUserSettingsInput, Prisma.UserUncheckedCreateWithoutUserSettingsInput>
+}
+
+export type UserUpsertWithoutUserSettingsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutUserSettingsInput, Prisma.UserUncheckedUpdateWithoutUserSettingsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutUserSettingsInput, Prisma.UserUncheckedCreateWithoutUserSettingsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutUserSettingsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutUserSettingsInput, Prisma.UserUncheckedUpdateWithoutUserSettingsInput>
+}
+
+export type UserUpdateWithoutUserSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutUserSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutTransactionCategoriesInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutTransactionCategoriesInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutTransactionCategoriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTransactionCategoriesInput, Prisma.UserUncheckedCreateWithoutTransactionCategoriesInput>
+}
+
+export type UserUpsertWithoutTransactionCategoriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTransactionCategoriesInput, Prisma.UserUncheckedUpdateWithoutTransactionCategoriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTransactionCategoriesInput, Prisma.UserUncheckedCreateWithoutTransactionCategoriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTransactionCategoriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTransactionCategoriesInput, Prisma.UserUncheckedUpdateWithoutTransactionCategoriesInput>
+}
+
+export type UserUpdateWithoutTransactionCategoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTransactionCategoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
 }
 
 
@@ -658,11 +1083,21 @@ export type UserUncheckedUpdateManyWithoutHouseInput = {
  */
 
 export type UserCountOutputType = {
-  floors: number
+  expenses: number
+  goals: number
+  vendorPayments: number
+  ledgerEntries: number
+  categories: number
+  transactionCategories: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  floors?: boolean | UserCountOutputTypeCountFloorsArgs
+  expenses?: boolean | UserCountOutputTypeCountExpensesArgs
+  goals?: boolean | UserCountOutputTypeCountGoalsArgs
+  vendorPayments?: boolean | UserCountOutputTypeCountVendorPaymentsArgs
+  ledgerEntries?: boolean | UserCountOutputTypeCountLedgerEntriesArgs
+  categories?: boolean | UserCountOutputTypeCountCategoriesArgs
+  transactionCategories?: boolean | UserCountOutputTypeCountTransactionCategoriesArgs
 }
 
 /**
@@ -678,8 +1113,43 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
 /**
  * UserCountOutputType without action
  */
-export type UserCountOutputTypeCountFloorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.UserFloorWhereInput
+export type UserCountOutputTypeCountExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGoalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GoalWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountVendorPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.VendorPaymentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLedgerEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LedgerEntryWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseCategoryWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTransactionCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TransactionCategoryWhereInput
 }
 
 
@@ -687,14 +1157,17 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   id?: boolean
   email?: boolean
   name?: boolean
-  role?: boolean
   avatarUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   lastSeen?: boolean
-  houseId?: boolean
-  house?: boolean | Prisma.User$houseArgs<ExtArgs>
-  floors?: boolean | Prisma.User$floorsArgs<ExtArgs>
+  expenses?: boolean | Prisma.User$expensesArgs<ExtArgs>
+  goals?: boolean | Prisma.User$goalsArgs<ExtArgs>
+  vendorPayments?: boolean | Prisma.User$vendorPaymentsArgs<ExtArgs>
+  ledgerEntries?: boolean | Prisma.User$ledgerEntriesArgs<ExtArgs>
+  categories?: boolean | Prisma.User$categoriesArgs<ExtArgs>
+  userSettings?: boolean | Prisma.User$userSettingsArgs<ExtArgs>
+  transactionCategories?: boolean | Prisma.User$transactionCategoriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -702,69 +1175,65 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   email?: boolean
   name?: boolean
-  role?: boolean
   avatarUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   lastSeen?: boolean
-  houseId?: boolean
-  house?: boolean | Prisma.User$houseArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   email?: boolean
   name?: boolean
-  role?: boolean
   avatarUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   lastSeen?: boolean
-  houseId?: boolean
-  house?: boolean | Prisma.User$houseArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
   id?: boolean
   email?: boolean
   name?: boolean
-  role?: boolean
   avatarUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   lastSeen?: boolean
-  houseId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "role" | "avatarUrl" | "createdAt" | "updatedAt" | "lastSeen" | "houseId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "avatarUrl" | "createdAt" | "updatedAt" | "lastSeen", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  house?: boolean | Prisma.User$houseArgs<ExtArgs>
-  floors?: boolean | Prisma.User$floorsArgs<ExtArgs>
+  expenses?: boolean | Prisma.User$expensesArgs<ExtArgs>
+  goals?: boolean | Prisma.User$goalsArgs<ExtArgs>
+  vendorPayments?: boolean | Prisma.User$vendorPaymentsArgs<ExtArgs>
+  ledgerEntries?: boolean | Prisma.User$ledgerEntriesArgs<ExtArgs>
+  categories?: boolean | Prisma.User$categoriesArgs<ExtArgs>
+  userSettings?: boolean | Prisma.User$userSettingsArgs<ExtArgs>
+  transactionCategories?: boolean | Prisma.User$transactionCategoriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  house?: boolean | Prisma.User$houseArgs<ExtArgs>
-}
-export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  house?: boolean | Prisma.User$houseArgs<ExtArgs>
-}
+export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
-    house: Prisma.$HousePayload<ExtArgs> | null
-    floors: Prisma.$UserFloorPayload<ExtArgs>[]
+    expenses: Prisma.$ExpensePayload<ExtArgs>[]
+    goals: Prisma.$GoalPayload<ExtArgs>[]
+    vendorPayments: Prisma.$VendorPaymentPayload<ExtArgs>[]
+    ledgerEntries: Prisma.$LedgerEntryPayload<ExtArgs>[]
+    categories: Prisma.$ExpenseCategoryPayload<ExtArgs>[]
+    userSettings: Prisma.$UserSettingsPayload<ExtArgs> | null
+    transactionCategories: Prisma.$TransactionCategoryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     email: string
     name: string | null
-    role: $Enums.Role
     avatarUrl: string | null
     createdAt: Date
     updatedAt: Date
     lastSeen: Date | null
-    houseId: string | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -1159,8 +1628,13 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  house<T extends Prisma.User$houseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$houseArgs<ExtArgs>>): Prisma.Prisma__HouseClient<runtime.Types.Result.GetResult<Prisma.$HousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  floors<T extends Prisma.User$floorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$floorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserFloorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenses<T extends Prisma.User$expensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  goals<T extends Prisma.User$goalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$goalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  vendorPayments<T extends Prisma.User$vendorPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$vendorPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VendorPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ledgerEntries<T extends Prisma.User$ledgerEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ledgerEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LedgerEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  categories<T extends Prisma.User$categoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  userSettings<T extends Prisma.User$userSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userSettingsArgs<ExtArgs>>): Prisma.Prisma__UserSettingsClient<runtime.Types.Result.GetResult<Prisma.$UserSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  transactionCategories<T extends Prisma.User$transactionCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$transactionCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1193,12 +1667,10 @@ export interface UserFieldRefs {
   readonly id: Prisma.FieldRef<"User", 'String'>
   readonly email: Prisma.FieldRef<"User", 'String'>
   readonly name: Prisma.FieldRef<"User", 'String'>
-  readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly lastSeen: Prisma.FieldRef<"User", 'DateTime'>
-  readonly houseId: Prisma.FieldRef<"User", 'String'>
 }
     
 
@@ -1448,10 +1920,6 @@ export type UserCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    */
   data: Prisma.UserCreateManyInput | Prisma.UserCreateManyInput[]
   skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.UserIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1522,10 +1990,6 @@ export type UserUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many Users to update.
    */
   limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.UserIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1595,46 +2059,166 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
- * User.house
+ * User.expenses
  */
-export type User$houseArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$expensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the House
+   * Select specific fields to fetch from the Expense
    */
-  select?: Prisma.HouseSelect<ExtArgs> | null
+  select?: Prisma.ExpenseSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the House
+   * Omit specific fields from the Expense
    */
-  omit?: Prisma.HouseOmit<ExtArgs> | null
+  omit?: Prisma.ExpenseOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.HouseInclude<ExtArgs> | null
-  where?: Prisma.HouseWhereInput
+  include?: Prisma.ExpenseInclude<ExtArgs> | null
+  where?: Prisma.ExpenseWhereInput
+  orderBy?: Prisma.ExpenseOrderByWithRelationInput | Prisma.ExpenseOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseScalarFieldEnum | Prisma.ExpenseScalarFieldEnum[]
 }
 
 /**
- * User.floors
+ * User.goals
  */
-export type User$floorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$goalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the UserFloor
+   * Select specific fields to fetch from the Goal
    */
-  select?: Prisma.UserFloorSelect<ExtArgs> | null
+  select?: Prisma.GoalSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the UserFloor
+   * Omit specific fields from the Goal
    */
-  omit?: Prisma.UserFloorOmit<ExtArgs> | null
+  omit?: Prisma.GoalOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.UserFloorInclude<ExtArgs> | null
-  where?: Prisma.UserFloorWhereInput
-  orderBy?: Prisma.UserFloorOrderByWithRelationInput | Prisma.UserFloorOrderByWithRelationInput[]
-  cursor?: Prisma.UserFloorWhereUniqueInput
+  include?: Prisma.GoalInclude<ExtArgs> | null
+  where?: Prisma.GoalWhereInput
+  orderBy?: Prisma.GoalOrderByWithRelationInput | Prisma.GoalOrderByWithRelationInput[]
+  cursor?: Prisma.GoalWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.UserFloorScalarFieldEnum | Prisma.UserFloorScalarFieldEnum[]
+  distinct?: Prisma.GoalScalarFieldEnum | Prisma.GoalScalarFieldEnum[]
+}
+
+/**
+ * User.vendorPayments
+ */
+export type User$vendorPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the VendorPayment
+   */
+  select?: Prisma.VendorPaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the VendorPayment
+   */
+  omit?: Prisma.VendorPaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VendorPaymentInclude<ExtArgs> | null
+  where?: Prisma.VendorPaymentWhereInput
+  orderBy?: Prisma.VendorPaymentOrderByWithRelationInput | Prisma.VendorPaymentOrderByWithRelationInput[]
+  cursor?: Prisma.VendorPaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.VendorPaymentScalarFieldEnum | Prisma.VendorPaymentScalarFieldEnum[]
+}
+
+/**
+ * User.ledgerEntries
+ */
+export type User$ledgerEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LedgerEntry
+   */
+  select?: Prisma.LedgerEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LedgerEntry
+   */
+  omit?: Prisma.LedgerEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LedgerEntryInclude<ExtArgs> | null
+  where?: Prisma.LedgerEntryWhereInput
+  orderBy?: Prisma.LedgerEntryOrderByWithRelationInput | Prisma.LedgerEntryOrderByWithRelationInput[]
+  cursor?: Prisma.LedgerEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LedgerEntryScalarFieldEnum | Prisma.LedgerEntryScalarFieldEnum[]
+}
+
+/**
+ * User.categories
+ */
+export type User$categoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseCategory
+   */
+  select?: Prisma.ExpenseCategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseCategory
+   */
+  omit?: Prisma.ExpenseCategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseCategoryInclude<ExtArgs> | null
+  where?: Prisma.ExpenseCategoryWhereInput
+  orderBy?: Prisma.ExpenseCategoryOrderByWithRelationInput | Prisma.ExpenseCategoryOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseCategoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseCategoryScalarFieldEnum | Prisma.ExpenseCategoryScalarFieldEnum[]
+}
+
+/**
+ * User.userSettings
+ */
+export type User$userSettingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserSettings
+   */
+  select?: Prisma.UserSettingsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserSettings
+   */
+  omit?: Prisma.UserSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
+  where?: Prisma.UserSettingsWhereInput
+}
+
+/**
+ * User.transactionCategories
+ */
+export type User$transactionCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TransactionCategory
+   */
+  select?: Prisma.TransactionCategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TransactionCategory
+   */
+  omit?: Prisma.TransactionCategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionCategoryInclude<ExtArgs> | null
+  where?: Prisma.TransactionCategoryWhereInput
+  orderBy?: Prisma.TransactionCategoryOrderByWithRelationInput | Prisma.TransactionCategoryOrderByWithRelationInput[]
+  cursor?: Prisma.TransactionCategoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TransactionCategoryScalarFieldEnum | Prisma.TransactionCategoryScalarFieldEnum[]
 }
 
 /**

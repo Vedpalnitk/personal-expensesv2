@@ -36,8 +36,8 @@ test.describe("Payments flows", () => {
     await page.getByPlaceholder("Search date, payer or receiver").fill(label);
     const transferRow = page.getByRole("row", { name: new RegExp(escapeRegExp(label)) });
     await expect(transferRow.first()).toContainText(formattedAmount);
-    await expect(transferRow.first()).toContainText("Floor-1");
-    await expect(transferRow.first()).toContainText("Floor-2");
+    await expect(transferRow.first()).toContainText("Household Pool");
+    await expect(transferRow.first()).toContainText("Parents Suite");
   });
 
   test("records a vendor payment", async ({ page }) => {

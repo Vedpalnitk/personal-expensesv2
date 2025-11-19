@@ -9,13 +9,23 @@
 * 🟢 You can import this file directly.
 */
 
-export const Role = {
-  ADMIN: 'ADMIN',
-  RESIDENT: 'RESIDENT',
-  VIEWER: 'VIEWER'
+export const Currency = {
+  USD: 'USD',
+  INR: 'INR',
+  EUR: 'EUR',
+  GBP: 'GBP',
+  SGD: 'SGD'
 } as const
 
-export type Role = (typeof Role)[keyof typeof Role]
+export type Currency = (typeof Currency)[keyof typeof Currency]
+
+
+export const CategoryKind = {
+  INCOME: 'INCOME',
+  EXPENSE: 'EXPENSE'
+} as const
+
+export type CategoryKind = (typeof CategoryKind)[keyof typeof CategoryKind]
 
 
 export const ExpenseType = {
@@ -29,22 +39,27 @@ export const ExpenseType = {
 export type ExpenseType = (typeof ExpenseType)[keyof typeof ExpenseType]
 
 
-export const ShareStrategy = {
-  EQUAL: 'EQUAL',
-  WEIGHTED: 'WEIGHTED',
-  CUSTOM: 'CUSTOM'
-} as const
-
-export type ShareStrategy = (typeof ShareStrategy)[keyof typeof ShareStrategy]
-
-
-export const ProjectStatus = {
-  PLANNING: 'PLANNING',
+export const GoalStatus = {
+  NOT_STARTED: 'NOT_STARTED',
   IN_PROGRESS: 'IN_PROGRESS',
-  COMPLETE: 'COMPLETE'
+  ACHIEVED: 'ACHIEVED',
+  ABANDONED: 'ABANDONED'
 } as const
 
-export type ProjectStatus = (typeof ProjectStatus)[keyof typeof ProjectStatus]
+export type GoalStatus = (typeof GoalStatus)[keyof typeof GoalStatus]
+
+
+export const GoalType = {
+  SAVINGS: 'SAVINGS',
+  DEBT_PAYOFF: 'DEBT_PAYOFF',
+  INVESTMENT: 'INVESTMENT',
+  EXPENSE_REDUCTION: 'EXPENSE_REDUCTION',
+  INCOME_INCREASE: 'INCOME_INCREASE',
+  EMERGENCY_FUND: 'EMERGENCY_FUND',
+  OTHER: 'OTHER'
+} as const
+
+export type GoalType = (typeof GoalType)[keyof typeof GoalType]
 
 
 export const VendorPaymentStatus = {

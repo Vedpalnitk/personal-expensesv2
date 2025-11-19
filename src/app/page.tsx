@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -20,7 +21,7 @@ import {
 import { GlassPanel } from "@/components/glass-panel";
 import { StatusBadge } from "@/components/status-badge";
 import { ToastProvider, useToast } from "@/components/toast-provider";
-import type { FloorBalance, ProjectItem, VendorPaymentRecord } from "@/data/mock";
+import type { FloorBalance, GoalItem, VendorPaymentRecord } from "@/data/mock";
 import { formatINR } from "@/lib/format";
 
 const navItems = [
@@ -28,7 +29,7 @@ const navItems = [
   { id: "expenses", label: "Expenses", icon: ClipboardList },
   { id: "payments", label: "Payments", icon: Wallet2 },
   { id: "ledger", label: "Ledger", icon: BarChart2 },
-  { id: "projects", label: "Projects", icon: Settings },
+  { id: "goals", label: "Goals", icon: Settings },
 ] as const;
 
 type SectionId = (typeof navItems)[number]["id"];
@@ -59,21 +60,18 @@ type ExpenseEntry = {
   description: string;
   category: string;
   amount: number;
-  paidBy: string;
   notes?: string;
   attachment?: UploadedAttachment;
-  project?: string;
-  allocations: { floor: string; value: number }[];
+  goal?: string;
 };
 type ExpenseFormData = {
   date: string;
   description: string;
   category: string;
   amount: number;
-  paidBy: string;
   notes?: string;
   attachment?: UploadedAttachment;
-  project?: string;
+  goal?: string;
 };
 type UploadedAttachment = {
   key: string;
@@ -126,7 +124,7 @@ type SortState<K extends string = string> = {
 };
 
 const CUSTOM_CATEGORY_VALUE = "__custom-category";
-const CUSTOM_PROJECT_VALUE = "__custom-project";
+const CUSTOM_GOAL_VALUE = "__custom-project";
 const getInitials = (name: string) =>
   name
     .split(" ")
@@ -138,10 +136,10 @@ const getInitials = (name: string) =>
 
 type AddExpenseFormProps = {
   categories: string[];
-  projects: string[];
+  goals: string[];
   floors: string[];
   onAddCategory: (label: string) => void;
-  onAddProject: (label: string) => void;
+  onAddGoal: (label: string) => void;
   onUploadAttachment: (file: File) => Promise<UploadedAttachment>;
   onSubmit: (expense: ExpenseFormData) => void;
 };
@@ -151,13 +149,13 @@ const defaultCategories = [
   "Electricity",
   "Lift",
   "Water",
-  "Advance (Building Pool)",
+  "Advance (Home Pool)",
   "Cleaning Services",
   "Repair",
   "Renovation",
   "Miscellaneous",
 ];
-type ProjectFormValues = Omit<ProjectItem, "id">;
+type GoalFormValues = Omit<GoalItem, "id">;
 
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const monthLookup: Record<string, number> = {
@@ -217,21 +215,23 @@ function DashboardApp() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [expenses, setExpenses] = useState<ExpenseEntry[]>([]);
   const [categories, setCategories] = useState<string[]>(defaultCategories);
-  const [projects, setProjects] = useState<string[]>([]);
-  const [projectList, setProjectList] = useState<ProjectItem[]>([]);
+  const [goals, setGoals] = useState<string[]>([]);
+  const [goalList, setGoalList] = useState<GoalItem[]>([]);
   const [floorBalances, setFloorBalances] = useState<FloorBalance[]>([]);
   const [ledgerEntries, setLedgerEntries] = useState<LedgerTableRow[]>([]);
   const [addExpenseOpen, setAddExpenseOpen] = useState(false);
   const [addPaymentOpen, setAddPaymentOpen] = useState(false);
-  const [projectModalOpen, setProjectModalOpen] = useState(false);
-  const [projectEditing, setProjectEditing] = useState<ProjectItem | null>(null);
-  const [residents, setResidents] = useState<ResidentProfile[]>([]);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [goalModalOpen, setGoalModalOpen] = useState(false);
+  const [goalEditing, setGoalEditing] = useState<GoalItem | null>(null);
   const [profileEditOpen, setProfileEditOpen] = useState(false);
-  const currentUser = useMemo(() => {
-    if (!currentUserId) return null;
-    return residents.find((profile) => profile.id === currentUserId) ?? null;
-  }, [currentUserId, residents]);
+  // Single user app - hardcoded default user
+  const currentUser = useMemo(() => ({
+    id: "default-user",
+    name: "Default User",
+    role: "User",
+    floor: "",
+    contact: ""
+  }), []);
   const [transferRecords, setTransferRecords] = useState<TransferRecord[]>([]);
   const [vendorPaymentRecords, setVendorPaymentRecords] = useState<VendorPaymentRecord[]>([]);
   const vendorNameOptions = useMemo(
@@ -249,12 +249,12 @@ function DashboardApp() {
   );
   const totalOutstanding = useMemo(() => totalReceivable + totalPayable, [totalReceivable, totalPayable]);
   useEffect(() => {
-    setProjects((prev) => {
-      const names = projectList.map((project) => project.name);
+    setGoals((prev) => {
+      const names = goalList.map((goal) => goal.name);
       const combined = new Set([...prev, ...names]);
       return Array.from(combined);
     });
-  }, [projectList]);
+  }, [goalList]);
   const sortedExpenses = useMemo(
     () =>
       [...expenses].sort(
@@ -330,74 +330,51 @@ function DashboardApp() {
     );
   };
   const handleAddProject = (label: string) => {
-    setProjects((prev) => (prev.includes(label) ? prev : [...prev, label]));
+    setGoals((prev) => (prev.includes(label) ? prev : [...prev, label]));
   };
-  const handleSaveProject = async (project: ProjectFormValues) => {
+  const handleSaveGoal = async (goal: GoalFormValues) => {
     try {
-      if (projectEditing) {
-        const response = await fetch(`/api/projects/${projectEditing.id}`, {
+      if (goalEditing) {
+        const response = await fetch(`/api/goals/${goalEditing.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(project),
+          body: JSON.stringify(goal),
         });
         if (!response.ok) throw new Error("Failed to update project");
         const data = await response.json();
-        if (data?.project) {
-          setProjectList((prev) =>
-            prev.map((existing) => (existing.id === data.project.id ? data.project : existing)),
+        if (data?.goal) {
+          setGoalList((prev) =>
+            prev.map((existing) => (existing.id === data.goal.id ? data.project : existing)),
           );
         }
       } else {
-        const response = await fetch("/api/projects", {
+        const response = await fetch("/api/goals", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(project),
+          body: JSON.stringify(goal),
         });
         if (!response.ok) throw new Error("Failed to create project");
         const data = await response.json();
-        if (data?.project) {
-          setProjectList((prev) => [data.project, ...prev]);
+        if (data?.goal) {
+          setGoalList((prev) => [data.goal, ...prev]);
         }
       }
-      setProjects((prev) => (prev.includes(project.name) ? prev : [...prev, project.name]));
-      notifySuccess(projectEditing ? "Project updated" : "Project added", project.name);
+      setGoals((prev) => (prev.includes(goal.name) ? prev : [...prev, goal.name]));
+      notifySuccess(goalEditing ? "Project updated" : "Project added", goal.name);
     } catch (error) {
       console.error("Failed to save project", error);
       notifyError("Failed to save project", error);
     } finally {
-      setProjectEditing(null);
-      setProjectModalOpen(false);
+      setGoalEditing(null);
+      setGoalModalOpen(false);
     }
   };
   const handleUserChange = (userId: string) => {
-    setCurrentUserId(userId);
+    // No-op for single user app
   };
   const handleSaveProfile = async (updated: ResidentProfile) => {
-    try {
-      const response = await fetch("/api/residents", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: updated.id,
-          name: updated.name,
-          role: updated.role,
-          contact: updated.contact,
-          floor: updated.floor,
-        }),
-      });
-      if (!response.ok) throw new Error("Failed to update resident");
-      const data = await response.json();
-      setResidents((prev) => prev.map((profile) => (profile.id === data.resident.id ? data.resident : profile)));
-      if (!currentUserId || data.resident.id === currentUserId) {
-        setCurrentUserId(data.resident.id);
-      }
-      notifySuccess("Profile updated", updated.name);
-    } catch (error) {
-      console.error("Failed to update resident profile", error);
-      notifyError("Failed to update resident", error);
-    } finally {
-      setProfileEditOpen(false);
-    }
+    // No-op for single user app - profile updates not supported
+    setProfileEditOpen(false);
   };
 
   useEffect(() => {
@@ -405,59 +382,34 @@ function DashboardApp() {
     const bootstrap = async () => {
       try {
         const [
-          residentsRes,
-          floorsRes,
           expensesRes,
-          transfersRes,
           vendorRes,
           projectsRes,
           ledgerRes,
         ] = await Promise.all([
-          fetch("/api/residents", { cache: "no-store" }),
-          fetch("/api/floors", { cache: "no-store" }),
           fetch("/api/expenses", { cache: "no-store" }),
-          fetch("/api/payments", { cache: "no-store" }),
           fetch("/api/vendor-payments", { cache: "no-store" }),
-          fetch("/api/projects", { cache: "no-store" }),
+          fetch("/api/goals", { cache: "no-store" }),
           fetch("/api/ledger", { cache: "no-store" }),
         ]);
-        if (!residentsRes.ok) throw new Error("Failed to load residents");
-        if (!floorsRes.ok) throw new Error("Failed to load floors");
         if (!expensesRes.ok) throw new Error("Failed to load expenses");
-        if (!transfersRes.ok) throw new Error("Failed to load payments");
         if (!vendorRes.ok) throw new Error("Failed to load vendor payments");
-        if (!projectsRes.ok) throw new Error("Failed to load projects");
+        if (!projectsRes.ok) throw new Error("Failed to load goals");
         if (!ledgerRes.ok) throw new Error("Failed to load ledger");
 
         const [
-          residentsData,
-          floorsData,
           expensesData,
-          transfersData,
           vendorData,
           projectsData,
           ledgerData,
         ] = await Promise.all([
-          residentsRes.json(),
-          floorsRes.json(),
           expensesRes.json(),
-          transfersRes.json(),
           vendorRes.json(),
           projectsRes.json(),
           ledgerRes.json(),
         ]);
         if (ignore) return;
 
-        if (Array.isArray(residentsData.residents)) {
-          setResidents(residentsData.residents);
-          setCurrentUserId((prev) => {
-            if (prev && residentsData.residents.some((profile: ResidentProfile) => profile.id === prev)) return prev;
-            return residentsData.residents[0]?.id ?? null;
-          });
-        }
-        if (Array.isArray(floorsData.floors)) {
-          setFloorBalances(floorsData.floors);
-        }
         if (Array.isArray(expensesData.expenses)) {
           setExpenses(expensesData.expenses);
         }
@@ -466,18 +418,6 @@ function DashboardApp() {
             const merged = new Set([...prev, ...expensesData.categories]);
             return Array.from(merged);
           });
-        }
-        if (Array.isArray(transfersData.transfers)) {
-          const mapped: TransferRecord[] = transfersData.transfers.map((transfer: any) => ({
-            id: transfer.id,
-            date: transfer.date,
-            from: transfer.from,
-            to: transfer.to,
-            amount: transfer.amount,
-            recordedOn: transfer.recordedOn,
-            reference: transfer.reference ?? undefined,
-          }));
-          setTransferRecords(mapped);
         }
         if (Array.isArray(vendorData.vendorPayments)) {
           setVendorPaymentRecords(
@@ -488,8 +428,8 @@ function DashboardApp() {
             })),
           );
         }
-        if (Array.isArray(projectsData.projects)) {
-          setProjectList(projectsData.projects);
+        if (Array.isArray(projectsData.goals)) {
+          setGoalList(projectsData.goals);
         }
         if (Array.isArray(ledgerData.entries)) {
           const mapped: LedgerTableRow[] = ledgerData.entries.map((entry: any) => {
@@ -673,7 +613,7 @@ function DashboardApp() {
         <Sparkles className="h-5 w-5 text-cyan-300" />
         <div>
           <p className="text-xs uppercase tracking-[0.4em] text-slate-300">Console</p>
-          <p className="text-base font-semibold text-white">B-175 Portal</p>
+          <p className="text-base font-semibold text-white">Aurora Home</p>
         </div>
       </div>
       <button
@@ -715,8 +655,15 @@ function DashboardApp() {
           </button>
         ))}
       </nav>
+      <Link
+        href="/metadata"
+        className="mt-auto mb-4 flex items-center justify-between rounded-3xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:border-white/40"
+      >
+        <span>Metadata settings</span>
+        <Settings className="h-4 w-4" />
+      </Link>
       {currentUser && (
-        <div className="mt-auto rounded-3xl border border-white/10 bg-white/5 p-4 text-sm text-white">
+        <div className="rounded-3xl border border-white/10 bg-white/5 p-4 text-sm text-white">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Logged in as</p>
@@ -728,29 +675,7 @@ function DashboardApp() {
               {getInitials(currentUser.name)}
             </div>
           </div>
-          <div className="mt-3 flex flex-col gap-2 text-xs text-slate-300">
-            <label className="flex flex-col gap-1">
-              <span className="uppercase tracking-[0.3em]">Switch user</span>
-              <select
-                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
-                value={currentUserId}
-                onChange={(event) => handleUserChange(event.target.value)}
-              >
-                {residents.map((profile) => (
-                  <option key={profile.id} value={profile.id}>
-                    {profile.name} · {profile.floor}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              onClick={() => setProfileEditOpen(true)}
-              className="inline-flex items-center justify-center rounded-full border border-white/30 px-3 py-1 text-xs font-semibold text-white hover:border-white/60"
-            >
-              Edit profile
-            </button>
-          </div>
+          {/* User switcher removed - single user app */}
         </div>
       )}
     </div>
@@ -825,10 +750,10 @@ function DashboardApp() {
   };
   const addExpenseProps = {
     categories,
-    projects,
+    goals,
     floors: floorOptions,
     onAddCategory: handleAddCategory,
-    onAddProject: handleAddProject,
+    onAddGoal: handleAddProject,
     onUploadAttachment: uploadAttachment,
     onSubmit: handleAddExpense,
   };
@@ -837,29 +762,16 @@ function DashboardApp() {
   const openAddPaymentForm = () => setAddPaymentOpen(true);
   const closeAddPaymentForm = () => setAddPaymentOpen(false);
   const openAddProjectForm = () => {
-    setProjectEditing(null);
-    setProjectModalOpen(true);
+    setGoalEditing(null);
+    setGoalModalOpen(true);
   };
-  const openEditProjectForm = (project: ProjectItem) => {
-    setProjectEditing(project);
-    setProjectModalOpen(true);
+  const openEditProjectForm = (goal: GoalItem) => {
+    setGoalEditing(goal);
+    setGoalModalOpen(true);
   };
   const closeProjectForm = () => {
-    setProjectModalOpen(false);
-    setProjectEditing(null);
-  };
-  const handleAttachmentChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    try {
-      setUploading(true);
-      const uploaded = await onUploadAttachment(file);
-      setAttachment(uploaded);
-    } catch (error) {
-      // Toast handled upstream in onUploadAttachment.
-    } finally {
-      setUploading(false);
-    }
+    setGoalModalOpen(false);
+    setGoalEditing(null);
   };
 
   return (
@@ -886,13 +798,13 @@ function DashboardApp() {
           onSave={handleSaveProfile}
         />
       )}
-      {projectModalOpen && (
-        <ProjectDialog
-          key={projectEditing?.id ?? "new-project"}
+      {goalModalOpen && (
+        <GoalDialog
+          key={goalEditing?.id ?? "new-project"}
           onClose={closeProjectForm}
-          onSubmit={handleSaveProject}
+          onSubmit={handleSaveGoal}
           onUploadAttachment={uploadAttachment}
-          project={projectEditing}
+          goal={goalEditing}
         />
       )}
       <div className="mx-auto flex max-w-7xl flex-col gap-6 pb-6 lg:flex-row lg:pb-0">
@@ -940,13 +852,13 @@ function DashboardApp() {
               ledgerSummary={ledgerSummaryRows}
               categoryBreakdown={categoryBreakdown}
               recentExpenses={recentExpensesList}
-              projectsData={projectList}
+              projectsData={goalList}
               onAddExpenseClick={openAddExpenseForm}
               onAddPaymentClick={openAddPaymentForm}
               currentUser={currentUser}
               onUserChange={handleUserChange}
-              userProfiles={residents}
-              floorBalances={floorBalances}
+              userProfiles={[]}
+              floorBalances={[]}
               totalPayable={totalPayable}
               alerts={alerts}
             />
@@ -965,10 +877,10 @@ function DashboardApp() {
             />
           )}
           {activeSection === "ledger" && <LedgerSection entries={ledgerTableEntries} />}
-          {activeSection === "projects" && (
-            <ProjectsSection
-              projects={projectList}
-              onAddProjectClick={openAddProjectForm}
+          {activeSection === "goals" && (
+            <GoalsSection
+              goals={goalList}
+              onAddGoalClick={openAddProjectForm}
               onEditProject={openEditProjectForm}
             />
           )}
@@ -1001,7 +913,7 @@ function DashboardSection({
   ledgerSummary: LedgerSummaryRow[];
   categoryBreakdown: Record<string, number>;
   recentExpenses: ExpenseEntry[];
-  projectsData: ProjectItem[];
+  projectsData: GoalItem[];
   onAddExpenseClick: () => void;
   onAddPaymentClick: () => void;
   currentUser: ResidentProfile;
@@ -1021,7 +933,7 @@ function DashboardSection({
   const [categoryFilter, setCategoryFilter] = useState<"all" | "top3">("all");
   const [transactionsFilter, setTransactionsFilter] = useState("all");
   const [alertsFilter, setAlertsFilter] = useState<"all" | "settlement" | "budget" | "reminder">("all");
-  const [projectsFilter, setProjectsFilter] = useState<"all" | "PLANNING" | "IN_PROGRESS" | "COMPLETE">(
+  const [projectsFilter, setGoalsFilter] = useState<"all" | "PLANNING" | "IN_PROGRESS" | "COMPLETE">(
     "all",
   );
   const [currentPeriod, previousPeriod] = useMemo(() => {
@@ -1086,17 +998,18 @@ function DashboardSection({
         );
   const filteredAlerts =
     alertsFilter === "all" ? alerts : alerts.filter((alert) => alert.type === alertsFilter);
-  const filteredProjects =
+  const filteredGoals =
     projectsFilter === "all"
       ? projectsData
-      : projectsData.filter((project) => project.status === projectsFilter);
-  const prioritizedProjects = useMemo(() => {
-    const statusPriority: Record<ProjectItem["status"], number> = {
-      PLANNING: 0,
+      : projectsData.filter((goal) => goal.status === projectsFilter);
+  const prioritizedGoals = useMemo(() => {
+    const statusPriority: Record<GoalItem["status"], number> = {
+      NOT_STARTED: 0,
       IN_PROGRESS: 1,
-      COMPLETE: 2,
+      ACHIEVED: 2,
+      ABANDONED: 3,
     };
-    return [...filteredProjects]
+    return [...filteredGoals]
       .sort((a, b) => {
         const statusDiff = statusPriority[a.status] - statusPriority[b.status];
         if (statusDiff !== 0) return statusDiff;
@@ -1104,7 +1017,7 @@ function DashboardSection({
           projectsData.findIndex((proj) => proj.id === b.id);
       })
       .slice(0, 3);
-  }, [filteredProjects, projectsData]);
+  }, [filteredGoals, projectsData]);
 
   return (
     <div className="space-y-4">
@@ -1377,10 +1290,10 @@ function DashboardSection({
               <div key={expense.id} className="flex items-start justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
                 <div>
                   <p className="text-white">{expense.description}</p>
-                  <p className="text-xs text-slate-300">{expense.month}</p>
+                  <p className="text-xs text-slate-300">{expense.category} · {new Date(expense.date).toLocaleDateString()}</p>
                 </div>
                 <p className="text-sm font-semibold text-white">
-                  {formatINR(expense.electricity + expense.maid + expense.misc)}
+                  {formatINR(expense.amount)}
                 </p>
               </div>
             ))}
@@ -1417,13 +1330,13 @@ function DashboardSection({
 
         <GlassPanel
           variant="aurora"
-          title="Projects overview"
+          title="Goals overview"
           subtitle="High level progress"
           actions={
             <select
               className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white"
               value={projectsFilter}
-              onChange={(event) => setProjectsFilter(event.target.value as typeof projectsFilter)}
+              onChange={(event) => setGoalsFilter(event.target.value as typeof projectsFilter)}
             >
               <option value="all">All</option>
               <option value="PLANNING">Planning</option>
@@ -1433,18 +1346,18 @@ function DashboardSection({
           }
         >
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {prioritizedProjects.map((project) => (
-            <div key={project.id} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-100">
+          {prioritizedGoals.map((goal) => (
+            <div key={goal.id} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-100">
             <div className="flex items-center justify-between gap-2">
-                <p className="text-base font-semibold text-white">{project.name}</p>
+                <p className="text-base font-semibold text-white">{goal.name}</p>
                 <div className="-mt-2">
-                  <StatusBadge label={project.status} />
+                  <StatusBadge label={goal.status} />
                 </div>
               </div>
-              <p className="mt-1 text-xs uppercase tracking-[0.3em] text-slate-400">{project.category}</p>
-              <p className="mt-2 text-xs text-slate-300">Status · {project.status.replace("_", " ")}</p>
-              <p className="text-xs text-slate-300">Budget {formatINR(project.estimate)}</p>
-              {project.due && <p className="text-xs text-slate-300">Due {formatDate(project.due)}</p>}
+              <p className="mt-1 text-xs uppercase tracking-[0.3em] text-slate-400">{goal.type}</p>
+              <p className="mt-2 text-xs text-slate-300">Progress · {goal.progress.toFixed(0)}%</p>
+              <p className="text-xs text-slate-300">Target {formatINR(goal.targetAmount)}</p>
+              {goal.targetDate && <p className="text-xs text-slate-300">Due {goal.targetDate}</p>}
             </div>
           ))}
         </div>
@@ -1463,14 +1376,12 @@ function ExpensesSection({
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const [payerFilter, setPayerFilter] = useState("all");
   type ExpenseSortKey =
     | "date"
     | "description"
     | "category"
     | "amount"
-    | "paidBy"
-    | "project"
+    | "goal"
     | "notes"
     | "attachment";
   const [sortState, setSortState] = useState<SortState<ExpenseSortKey>>({
@@ -1483,25 +1394,18 @@ function ExpensesSection({
     () => ["all", ...new Set(expenses.map((expense) => expense.category))],
     [expenses],
   );
-  const payerOptions = useMemo(
-    () => ["all", ...new Set(expenses.map((expense) => expense.paidBy))],
-    [expenses],
-  );
-
   const filtered = useMemo(() => {
     const term = search.toLowerCase().trim();
     return expenses.filter((expense) => {
       if (categoryFilter !== "all" && expense.category !== categoryFilter) return false;
-      if (payerFilter !== "all" && expense.paidBy !== payerFilter) return false;
       if (!term) return true;
       return (
         expense.description.toLowerCase().includes(term) ||
         expense.category.toLowerCase().includes(term) ||
-        expense.paidBy.toLowerCase().includes(term) ||
-        expense.project?.toLowerCase().includes(term)
+        expense.goal?.toLowerCase().includes(term)
       );
     });
-  }, [expenses, search, categoryFilter, payerFilter]);
+  }, [expenses, search, categoryFilter]);
 
   const sorted = useMemo(() => {
     const data = [...filtered];
@@ -1576,23 +1480,6 @@ function ExpensesSection({
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
-          <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Paid by</span>
-          <select
-            className="bg-transparent text-white focus:outline-none"
-            value={payerFilter}
-            onChange={(event) => {
-              setPayerFilter(event.target.value);
-              setPage(1);
-            }}
-          >
-            {payerOptions.map((payer) => (
-              <option key={payer} value={payer}>
-                {payer === "all" ? "All" : payer}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
       <TableToolbar
         search={search}
@@ -1630,10 +1517,7 @@ function ExpensesSection({
                 <SortableHeader label="Amount" sortKey="amount" sortState={sortState} onSort={handleSort} />
               </th>
               <th className="px-3 py-2">
-                <SortableHeader label="Paid by" sortKey="paidBy" sortState={sortState} onSort={handleSort} />
-              </th>
-              <th className="px-3 py-2">
-                <SortableHeader label="Project" sortKey="project" sortState={sortState} onSort={handleSort} />
+                <SortableHeader label="Goal" sortKey="goal" sortState={sortState} onSort={handleSort} />
               </th>
               <th className="px-3 py-2">
                 <SortableHeader label="Notes" sortKey="notes" sortState={sortState} onSort={handleSort} />
@@ -1650,8 +1534,7 @@ function ExpensesSection({
                 <td className="px-3 py-3 font-medium text-white">{expense.description}</td>
                 <td className="px-3 py-3">{expense.category}</td>
                 <td className="px-3 py-3 text-right">{formatINR(expense.amount)}</td>
-                <td className="px-3 py-3">{expense.paidBy}</td>
-                <td className="px-3 py-3 text-xs text-slate-300">{expense.project ?? "—"}</td>
+                <td className="px-3 py-3 text-xs text-slate-300">{expense.goal ?? "—"}</td>
                 <td className="px-3 py-3 text-xs text-slate-300">{expense.notes ?? "—"}</td>
                 <td className="px-3 py-3 text-xs text-slate-300">
                   {expense.attachment ? (
@@ -2291,39 +2174,39 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
   );
 }
 
-function ProjectsSection({
-  projects,
-  onAddProjectClick,
+function GoalsSection({
+  goals,
+  onAddGoalClick,
   onEditProject,
 }: {
-  projects: ProjectItem[];
-  onAddProjectClick: () => void;
-  onEditProject: (project: ProjectItem) => void;
+  goals: GoalItem[];
+  onAddGoalClick: () => void;
+  onEditProject: (goal: GoalItem) => void;
 }) {
-  const [statusFilter, setStatusFilter] = useState<ProjectItem["status"] | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<GoalItem["status"] | "all">("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const categoryOptions = useMemo(
-    () => ["all", ...new Set(projects.map((project) => project.category))],
-    [projects],
+    () => ["all", ...new Set((goals || []).map((goal) => goal.type))],
+    [goals],
   );
-  const filteredProjects = useMemo(
+  const filteredGoals = useMemo(
     () =>
-      projects.filter((project) => {
-        if (statusFilter !== "all" && project.status !== statusFilter) return false;
-        if (categoryFilter !== "all" && project.category !== categoryFilter) return false;
+      (goals || []).filter((goal) => {
+        if (statusFilter !== "all" && goal.status !== statusFilter) return false;
+        if (categoryFilter !== "all" && goal.type !== categoryFilter) return false;
         return true;
       }),
-    [projects, statusFilter, categoryFilter],
+    [goals, statusFilter, categoryFilter],
   );
   return (
     <GlassPanel
       variant="aurora"
-      title="Building Projects"
+      title="Building Goals"
       subtitle="Linked to the Building Renovation tab"
       actions={
         <button
           type="button"
-          onClick={onAddProjectClick}
+          onClick={onAddGoalClick}
           className="rounded-full border border-white/30 px-4 py-1 text-xs uppercase tracking-[0.3em] text-white"
         >
           Add Project
@@ -2360,31 +2243,32 @@ function ProjectsSection({
         </label>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        {filteredProjects.map((project) => (
-          <div key={project.id} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-4 text-sm text-slate-100">
+        {filteredGoals.map((goal) => (
+          <div key={goal.id} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-4 text-sm text-slate-100">
             <div className="flex items-start justify-between gap-2">
               <div className="space-y-2">
-                <p className="text-base font-semibold text-white">{project.name}</p>
+                <p className="text-base font-semibold text-white">{goal.name}</p>
                 <div className="-mt-2 inline-flex">
-                  <StatusBadge label={project.status} />
+                  <StatusBadge label={goal.status} />
                 </div>
               </div>
             <button
               type="button"
-              onClick={() => onEditProject(project)}
+              onClick={() => onEditProject(goal)}
               className="mt-1 rounded-full border border-white/30 px-3 py-1 text-xs uppercase tracking-[0.3em] text-white hover:border-white/60"
             >
               Edit
             </button>
           </div>
-            <p className="text-xs uppercase tracking-[0.3em] text-slate-400">{project.category}</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-slate-400">{goal.type}</p>
             <div className="mt-3 space-y-1 text-xs text-slate-300">
-              <p>Estimate · {formatINR(project.estimate)}</p>
-              <p>Allocated · {formatINR(project.allocated)}</p>
-              {project.due && <p>Due · {formatDate(project.due)}</p>}
+              <p>Target · {formatINR(goal.targetAmount)}</p>
+              <p>Current · {formatINR(goal.currentAmount)}</p>
+              <p>Progress · {goal.progress.toFixed(0)}%</p>
+              {goal.targetDate && <p>Due · {goal.targetDate}</p>}
             </div>
             <p className="mt-2 text-[10px] uppercase tracking-[0.3em] text-slate-500">
-              Attachments: {project.attachments.join(", ")}
+              Attachments: {goal.attachments.join(", ")}
             </p>
           </div>
         ))}
@@ -2865,25 +2749,27 @@ function AddPaymentForm({ floors, vendors, onSubmit, onSubmitted }: AddPaymentFo
   );
 }
 
-function ProjectDialog({
+function GoalDialog({
   onClose,
   onSubmit,
   onUploadAttachment,
-  project,
+  goal,
 }: {
   onClose: () => void;
-  onSubmit: (project: ProjectFormValues) => void;
+  onSubmit: (goal: GoalFormValues) => void;
   onUploadAttachment: (file: File) => Promise<UploadedAttachment>;
-  project: ProjectItem | null;
+  goal: GoalItem | null;
 }) {
   const [form, setForm] = useState({
-    name: project?.name ?? "",
-    category: project?.category ?? "",
-    status: project?.status ?? ("PLANNING" as ProjectItem["status"]),
-    estimate: project ? String(project.estimate) : "",
-    allocated: project ? String(project.allocated) : "",
-    due: project?.due ?? "",
-    attachments: project?.attachments.join(", ") ?? "",
+    name: goal?.name ?? "",
+    type: goal?.type ?? ("OTHER" as GoalItem["type"]),
+    status: goal?.status ?? ("NOT_STARTED" as GoalItem["status"]),
+    targetAmount: goal ? String(goal.targetAmount) : "",
+    currentAmount: goal ? String(goal.currentAmount) : "",
+    targetDate: goal?.targetDate ?? "",
+    priority: goal ? String(goal.priority) : "3",
+    notes: goal?.notes ?? "",
+    attachments: goal?.attachments.join(", ") ?? "",
   });
   const [uploading, setUploading] = useState(false);
 
@@ -2892,16 +2778,39 @@ function ProjectDialog({
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleAttachmentUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploading(true);
+      const uploaded = await onUploadAttachment(file);
+      setForm((prev) => ({
+        ...prev,
+        attachments: prev.attachments ? `${prev.attachments}, ${uploaded.name}` : uploaded.name,
+      }));
+    } catch (error) {
+      // Toast handled upstream
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!form.name.trim()) return;
     onSubmit({
       name: form.name.trim(),
-      category: form.category.trim() || "General",
+      description: undefined,
+      type: form.type,
       status: form.status,
-      estimate: Number(form.estimate) || 0,
-      allocated: Number(form.allocated) || 0,
-      due: form.due || undefined,
+      targetAmount: Number(form.targetAmount) || 0,
+      currentAmount: Number(form.currentAmount) || 0,
+      targetDate: form.targetDate || undefined,
+      startDate: goal?.startDate,
+      completedDate: goal?.completedDate,
+      priority: Number(form.priority) || 3,
+      progress: 0, // Will be calculated on backend
+      notes: form.notes || undefined,
       attachments: form.attachments
         .split(",")
         .map((value) => value.trim())
@@ -2916,10 +2825,10 @@ function ProjectDialog({
         <div className="mb-4 flex items-center justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.4em] text-slate-300">
-              {project ? "Edit project" : "New project"}
+              {goal ? "Edit goal" : "New goal"}
             </p>
             <p className="text-2xl font-semibold text-white">
-              {project ? "Update building initiative" : "Add building initiative"}
+              {goal ? "Update financial goal" : "Add financial goal"}
             </p>
           </div>
           <button
@@ -2932,7 +2841,7 @@ function ProjectDialog({
         </div>
         <form className="grid gap-4 text-sm text-white" onSubmit={handleSubmit}>
           <label className="flex flex-col gap-1">
-            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Project name</span>
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Goal name</span>
             <input
               type="text"
               name="name"
@@ -2944,15 +2853,21 @@ function ProjectDialog({
           </label>
           <div className="grid gap-3 md:grid-cols-2">
             <label className="flex flex-col gap-1">
-              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Category</span>
-              <input
-                type="text"
-                name="category"
-                value={form.category}
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Type</span>
+              <select
+                name="type"
+                value={form.type}
                 onChange={handleChange}
                 className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
-                placeholder="e.g. Renovation"
-              />
+              >
+                <option value="SAVINGS">Savings</option>
+                <option value="DEBT_PAYOFF">Debt Payoff</option>
+                <option value="INVESTMENT">Investment</option>
+                <option value="EXPENSE_REDUCTION">Expense Reduction</option>
+                <option value="INCOME_INCREASE">Income Increase</option>
+                <option value="EMERGENCY_FUND">Emergency Fund</option>
+                <option value="OTHER">Other</option>
+              </select>
             </label>
             <label className="flex flex-col gap-1">
               <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Status</span>
@@ -2962,19 +2877,20 @@ function ProjectDialog({
                 onChange={handleChange}
                 className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
               >
-                <option value="PLANNING">Planning</option>
-                <option value="IN_PROGRESS">In progress</option>
-                <option value="COMPLETE">Complete</option>
+                <option value="NOT_STARTED">Not Started</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="ACHIEVED">Achieved</option>
+                <option value="ABANDONED">Abandoned</option>
               </select>
             </label>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             <label className="flex flex-col gap-1">
-              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Estimate</span>
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Target Amount</span>
               <input
                 type="number"
-                name="estimate"
-                value={form.estimate}
+                name="targetAmount"
+                value={form.targetAmount}
                 onChange={handleChange}
                 min="0"
                 step="1"
@@ -2984,28 +2900,52 @@ function ProjectDialog({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Allocated</span>
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Current Amount</span>
               <input
                 type="number"
-                name="allocated"
-                value={form.allocated}
+                name="currentAmount"
+                value={form.currentAmount}
                 onChange={handleChange}
                 min="0"
                 step="1"
                 inputMode="decimal"
                 className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
-                required
               />
             </label>
           </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Target Date</span>
+              <input
+                type="date"
+                name="targetDate"
+                value={form.targetDate}
+                onChange={handleChange}
+                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Priority</span>
+              <select
+                name="priority"
+                value={form.priority}
+                onChange={handleChange}
+                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+              >
+                <option value="1">High</option>
+                <option value="2">Medium</option>
+                <option value="3">Low</option>
+              </select>
+            </label>
+          </div>
           <label className="flex flex-col gap-1">
-            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Due date</span>
-            <input
-              type="date"
-              name="due"
-              value={form.due}
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Notes</span>
+            <textarea
+              name="notes"
+              value={form.notes}
               onChange={handleChange}
               className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+              rows={3}
             />
           </label>
           <label className="flex flex-col gap-1">
@@ -3030,7 +2970,7 @@ function ProjectDialog({
             disabled={uploading}
             className="inline-flex items-center justify-center rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-slate-900 shadow-lg shadow-indigo-500/20 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {project ? "Save changes" : "Save project"}
+            {goal ? "Save changes" : "Save goal"}
           </button>
         </form>
       </div>
@@ -3040,10 +2980,10 @@ function ProjectDialog({
 
 function AddExpenseForm({
   categories,
-  projects,
+  goals,
   floors,
   onAddCategory,
-  onAddProject,
+  onAddGoal,
   onUploadAttachment,
   onSubmit,
   onSubmitted,
@@ -3055,7 +2995,7 @@ function AddExpenseForm({
     amount: "",
     paidBy: floors[0] ?? "",
     notes: "",
-    project: "",
+    goal: "",
   });
   const [customCategory, setCustomCategory] = useState("");
   const [customProject, setCustomProject] = useState("");
@@ -3075,6 +3015,20 @@ function AddExpenseForm({
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleAttachmentChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploading(true);
+      const uploaded = await onUploadAttachment(file);
+      setAttachment(uploaded);
+    } catch (error) {
+      // Toast handled upstream
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     let finalCategory = form.category;
@@ -3085,14 +3039,14 @@ function AddExpenseForm({
       finalCategory = normalized;
     }
 
-    let finalProject = form.project;
-    if (finalProject === CUSTOM_PROJECT_VALUE) {
+    let finalGoal = form.goal;
+    if (finalGoal === CUSTOM_GOAL_VALUE) {
       const normalized = customProject.trim();
       if (normalized) {
-        onAddProject(normalized);
-        finalProject = normalized;
+        onAddGoal(normalized);
+        finalGoal = normalized;
       } else {
-        finalProject = "";
+        finalGoal = "";
       }
     }
 
@@ -3101,9 +3055,8 @@ function AddExpenseForm({
       description: form.description,
       category: finalCategory,
       amount: Number(form.amount),
-      paidBy: form.paidBy,
       notes: form.notes,
-      project: finalProject || undefined,
+      goal: finalGoal || undefined,
       attachment: attachment ?? undefined,
     });
 
@@ -3113,7 +3066,7 @@ function AddExpenseForm({
       amount: "",
       paidBy: floors[0] ?? "",
       notes: "",
-      project: "",
+      goal: "",
       category: categories[0] ?? "Miscellaneous",
     }));
     setCustomCategory("");
@@ -3208,25 +3161,25 @@ function AddExpenseForm({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Project (optional)</span>
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Goal (optional)</span>
           <select
-            name="project"
-            value={form.project}
+            name="goal"
+            value={form.goal}
             onChange={handleChange}
             className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
           >
             <option value="">None</option>
-            {projects.map((project) => (
-              <option key={project} value={project}>
-                {project}
+            {goals.map((goal) => (
+              <option key={goal} value={goal}>
+                {goal}
               </option>
             ))}
-            <option value={CUSTOM_PROJECT_VALUE}>New project…</option>
+            <option value={CUSTOM_GOAL_VALUE}>New goal…</option>
           </select>
         </label>
-        {form.project === CUSTOM_PROJECT_VALUE && (
+        {form.goal === CUSTOM_GOAL_VALUE && (
           <label className="flex flex-col gap-1">
-            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Project name</span>
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Goal name</span>
             <input
               type="text"
               value={customProject}
@@ -3400,20 +3353,8 @@ function SortableHeader<K extends string>({ label, sortKey, sortState, onSort }:
 }
 
 function buildLedgerSummaryData(expenses: ExpenseEntry[], floors: FloorBalance[]): LedgerSummaryRow[] {
-  const shareTotals: Record<string, number> = {};
-
-  expenses.forEach((expense) => {
-    expense.allocations.forEach((allocation) => {
-      shareTotals[allocation.floor] = (shareTotals[allocation.floor] ?? 0) + allocation.value;
-    });
-  });
-
-  return floors.map((floor) => ({
-    id: floor.id,
-    floor: floor.floor,
-    totalShare: shareTotals[floor.floor] ?? 0,
-    balance: floor.balance,
-  }));
+  // No longer needed for user-centric app - floors removed
+  return [];
 }
 
 function formatDate(dateString: string) {

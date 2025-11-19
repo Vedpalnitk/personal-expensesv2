@@ -1,4 +1,4 @@
-# Expenses Portal UI/UX Guidelines
+# Home Expenses Console UI/UX Guidelines
 
 ## Visual Identity
 - **Palette:** Pair deep navy gradients with electric cyan/pink accents in dark mode. Mirror vibrancy in light mode using luminous pastel gradients, not flat whites. Share accent colors across modes for consistency.

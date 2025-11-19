@@ -49,19 +49,14 @@ export const AnyNull = runtime.objectEnumValues.instances.AnyNull
 
 
 export const ModelName = {
-  House: 'House',
-  Floor: 'Floor',
+  User: 'User',
   ExpenseCategory: 'ExpenseCategory',
   Expense: 'Expense',
-  ExpenseShare: 'ExpenseShare',
-  Payment: 'Payment',
-  Project: 'Project',
-  FloorBalanceSnapshot: 'FloorBalanceSnapshot',
+  Goal: 'Goal',
   VendorPayment: 'VendorPayment',
   LedgerEntry: 'LedgerEntry',
-  User: 'User',
-  UserFloor: 'UserFloor',
-  Resident: 'Resident'
+  UserSettings: 'UserSettings',
+  TransactionCategory: 'TransactionCategory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -80,41 +75,26 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
-export const HouseScalarFieldEnum = {
+export const UserScalarFieldEnum = {
   id: 'id',
+  email: 'email',
   name: 'name',
-  address: 'address',
-  description: 'description',
+  avatarUrl: 'avatarUrl',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  lastSeen: 'lastSeen'
 } as const
 
-export type HouseScalarFieldEnum = (typeof HouseScalarFieldEnum)[keyof typeof HouseScalarFieldEnum]
-
-
-export const FloorScalarFieldEnum = {
-  id: 'id',
-  houseId: 'houseId',
-  label: 'label',
-  occupants: 'occupants',
-  shareWeight: 'shareWeight',
-  meterNumber: 'meterNumber',
-  archived: 'archived',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type FloorScalarFieldEnum = (typeof FloorScalarFieldEnum)[keyof typeof FloorScalarFieldEnum]
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
 export const ExpenseCategoryScalarFieldEnum = {
   id: 'id',
-  houseId: 'houseId',
+  userId: 'userId',
   name: 'name',
   description: 'description',
   type: 'type',
-  defaultStrategy: 'defaultStrategy',
-  defaultPayload: 'defaultPayload',
+  isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -124,19 +104,16 @@ export type ExpenseCategoryScalarFieldEnum = (typeof ExpenseCategoryScalarFieldE
 
 export const ExpenseScalarFieldEnum = {
   id: 'id',
-  houseId: 'houseId',
+  userId: 'userId',
   categoryId: 'categoryId',
-  paidByFloorId: 'paidByFloorId',
   date: 'date',
   description: 'description',
   vendor: 'vendor',
   amount: 'amount',
   type: 'type',
-  shareStrategy: 'shareStrategy',
-  sharePayload: 'sharePayload',
   notes: 'notes',
   attachmentKeys: 'attachmentKeys',
-  projectId: 'projectId',
+  goalId: 'goalId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -144,67 +121,31 @@ export const ExpenseScalarFieldEnum = {
 export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
 
 
-export const ExpenseShareScalarFieldEnum = {
+export const GoalScalarFieldEnum = {
   id: 'id',
-  expenseId: 'expenseId',
-  floorId: 'floorId',
-  amount: 'amount',
-  percentage: 'percentage',
-  note: 'note'
-} as const
-
-export type ExpenseShareScalarFieldEnum = (typeof ExpenseShareScalarFieldEnum)[keyof typeof ExpenseShareScalarFieldEnum]
-
-
-export const PaymentScalarFieldEnum = {
-  id: 'id',
-  houseId: 'houseId',
-  fromFloorId: 'fromFloorId',
-  toFloorId: 'toFloorId',
-  date: 'date',
-  amount: 'amount',
-  note: 'note',
-  reference: 'reference',
-  createdAt: 'createdAt',
-  recordedOn: 'recordedOn'
-} as const
-
-export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
-
-
-export const ProjectScalarFieldEnum = {
-  id: 'id',
-  houseId: 'houseId',
+  userId: 'userId',
   name: 'name',
-  category: 'category',
+  description: 'description',
+  type: 'type',
   status: 'status',
-  estimate: 'estimate',
-  allocated: 'allocated',
-  dueDate: 'dueDate',
-  attachments: 'attachments',
+  targetAmount: 'targetAmount',
+  currentAmount: 'currentAmount',
+  targetDate: 'targetDate',
+  startDate: 'startDate',
+  completedDate: 'completedDate',
+  priority: 'priority',
   notes: 'notes',
+  attachments: 'attachments',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
-export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
-
-
-export const FloorBalanceSnapshotScalarFieldEnum = {
-  id: 'id',
-  floorId: 'floorId',
-  balance: 'balance',
-  note: 'note',
-  recordedAt: 'recordedAt'
-} as const
-
-export type FloorBalanceSnapshotScalarFieldEnum = (typeof FloorBalanceSnapshotScalarFieldEnum)[keyof typeof FloorBalanceSnapshotScalarFieldEnum]
+export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof GoalScalarFieldEnum]
 
 
 export const VendorPaymentScalarFieldEnum = {
   id: 'id',
-  houseId: 'houseId',
-  floorId: 'floorId',
+  userId: 'userId',
   vendor: 'vendor',
   service: 'service',
   amount: 'amount',
@@ -222,16 +163,12 @@ export type VendorPaymentScalarFieldEnum = (typeof VendorPaymentScalarFieldEnum)
 
 export const LedgerEntryScalarFieldEnum = {
   id: 'id',
-  houseId: 'houseId',
+  userId: 'userId',
   expenseId: 'expenseId',
   date: 'date',
   description: 'description',
   category: 'category',
-  paidBy: 'paidBy',
   amount: 'amount',
-  sharedAmong: 'sharedAmong',
-  splitType: 'splitType',
-  eachShare: 'eachShare',
   notes: 'notes',
   createdAt: 'createdAt'
 } as const
@@ -239,44 +176,30 @@ export const LedgerEntryScalarFieldEnum = {
 export type LedgerEntryScalarFieldEnum = (typeof LedgerEntryScalarFieldEnum)[keyof typeof LedgerEntryScalarFieldEnum]
 
 
-export const UserScalarFieldEnum = {
-  id: 'id',
-  email: 'email',
-  name: 'name',
-  role: 'role',
-  avatarUrl: 'avatarUrl',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  lastSeen: 'lastSeen',
-  houseId: 'houseId'
-} as const
-
-export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
-
-
-export const UserFloorScalarFieldEnum = {
+export const UserSettingsScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
-  floorId: 'floorId',
-  role: 'role'
-} as const
-
-export type UserFloorScalarFieldEnum = (typeof UserFloorScalarFieldEnum)[keyof typeof UserFloorScalarFieldEnum]
-
-
-export const ResidentScalarFieldEnum = {
-  id: 'id',
-  houseId: 'houseId',
-  floorId: 'floorId',
-  name: 'name',
-  role: 'role',
-  contact: 'contact',
-  avatarUrl: 'avatarUrl',
+  primaryCurrency: 'primaryCurrency',
+  secondaryCurrency: 'secondaryCurrency',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
-export type ResidentScalarFieldEnum = (typeof ResidentScalarFieldEnum)[keyof typeof ResidentScalarFieldEnum]
+export type UserSettingsScalarFieldEnum = (typeof UserSettingsScalarFieldEnum)[keyof typeof UserSettingsScalarFieldEnum]
+
+
+export const TransactionCategoryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  name: 'name',
+  slug: 'slug',
+  isSystem: 'isSystem',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TransactionCategoryScalarFieldEnum = (typeof TransactionCategoryScalarFieldEnum)[keyof typeof TransactionCategoryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -285,14 +208,6 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
-
-
-export const NullableJsonNullValueInput = {
-  DbNull: DbNull,
-  JsonNull: JsonNull
-} as const
-
-export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -309,13 +224,4 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
-
-
-export const JsonNullValueFilter = {
-  DbNull: DbNull,
-  JsonNull: JsonNull,
-  AnyNull: AnyNull
-} as const
-
-export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

@@ -29,8 +29,8 @@ export * from "./enums"
  * @example
  * ```
  * const prisma = new PrismaClient()
- * // Fetch zero or more Houses
- * const houses = await prisma.house.findMany()
+ * // Fetch zero or more Users
+ * const users = await prisma.user.findMany()
  * ```
  * 
  * Read more in our [docs](https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-client).
@@ -45,15 +45,10 @@ path.join(__dirname, "libquery_engine-darwin-arm64.dylib.node")
 path.join(process.cwd(), "src/generated/prisma/libquery_engine-darwin-arm64.dylib.node")
 
 /**
- * Model House
+ * Model User
  * 
  */
-export type House = Prisma.HouseModel
-/**
- * Model Floor
- * 
- */
-export type Floor = Prisma.FloorModel
+export type User = Prisma.UserModel
 /**
  * Model ExpenseCategory
  * 
@@ -65,25 +60,10 @@ export type ExpenseCategory = Prisma.ExpenseCategoryModel
  */
 export type Expense = Prisma.ExpenseModel
 /**
- * Model ExpenseShare
+ * Model Goal
  * 
  */
-export type ExpenseShare = Prisma.ExpenseShareModel
-/**
- * Model Payment
- * 
- */
-export type Payment = Prisma.PaymentModel
-/**
- * Model Project
- * 
- */
-export type Project = Prisma.ProjectModel
-/**
- * Model FloorBalanceSnapshot
- * 
- */
-export type FloorBalanceSnapshot = Prisma.FloorBalanceSnapshotModel
+export type Goal = Prisma.GoalModel
 /**
  * Model VendorPayment
  * 
@@ -95,17 +75,12 @@ export type VendorPayment = Prisma.VendorPaymentModel
  */
 export type LedgerEntry = Prisma.LedgerEntryModel
 /**
- * Model User
+ * Model UserSettings
  * 
  */
-export type User = Prisma.UserModel
+export type UserSettings = Prisma.UserSettingsModel
 /**
- * Model UserFloor
+ * Model TransactionCategory
  * 
  */
-export type UserFloor = Prisma.UserFloorModel
-/**
- * Model Resident
- * 
- */
-export type Resident = Prisma.ResidentModel
+export type TransactionCategory = Prisma.TransactionCategoryModel

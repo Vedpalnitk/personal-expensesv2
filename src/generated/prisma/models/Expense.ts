@@ -36,53 +36,46 @@ export type ExpenseSumAggregateOutputType = {
 
 export type ExpenseMinAggregateOutputType = {
   id: string | null
-  houseId: string | null
+  userId: string | null
   categoryId: string | null
-  paidByFloorId: string | null
   date: Date | null
   description: string | null
   vendor: string | null
   amount: runtime.Decimal | null
   type: $Enums.ExpenseType | null
-  shareStrategy: $Enums.ShareStrategy | null
   notes: string | null
-  projectId: string | null
+  goalId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type ExpenseMaxAggregateOutputType = {
   id: string | null
-  houseId: string | null
+  userId: string | null
   categoryId: string | null
-  paidByFloorId: string | null
   date: Date | null
   description: string | null
   vendor: string | null
   amount: runtime.Decimal | null
   type: $Enums.ExpenseType | null
-  shareStrategy: $Enums.ShareStrategy | null
   notes: string | null
-  projectId: string | null
+  goalId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type ExpenseCountAggregateOutputType = {
   id: number
-  houseId: number
+  userId: number
   categoryId: number
-  paidByFloorId: number
   date: number
   description: number
   vendor: number
   amount: number
   type: number
-  shareStrategy: number
-  sharePayload: number
   notes: number
   attachmentKeys: number
-  projectId: number
+  goalId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -99,53 +92,46 @@ export type ExpenseSumAggregateInputType = {
 
 export type ExpenseMinAggregateInputType = {
   id?: true
-  houseId?: true
+  userId?: true
   categoryId?: true
-  paidByFloorId?: true
   date?: true
   description?: true
   vendor?: true
   amount?: true
   type?: true
-  shareStrategy?: true
   notes?: true
-  projectId?: true
+  goalId?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type ExpenseMaxAggregateInputType = {
   id?: true
-  houseId?: true
+  userId?: true
   categoryId?: true
-  paidByFloorId?: true
   date?: true
   description?: true
   vendor?: true
   amount?: true
   type?: true
-  shareStrategy?: true
   notes?: true
-  projectId?: true
+  goalId?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type ExpenseCountAggregateInputType = {
   id?: true
-  houseId?: true
+  userId?: true
   categoryId?: true
-  paidByFloorId?: true
   date?: true
   description?: true
   vendor?: true
   amount?: true
   type?: true
-  shareStrategy?: true
-  sharePayload?: true
   notes?: true
   attachmentKeys?: true
-  projectId?: true
+  goalId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -239,19 +225,16 @@ export type ExpenseGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type ExpenseGroupByOutputType = {
   id: string
-  houseId: string
+  userId: string
   categoryId: string | null
-  paidByFloorId: string | null
   date: Date
   description: string
   vendor: string | null
   amount: runtime.Decimal
   type: $Enums.ExpenseType
-  shareStrategy: $Enums.ShareStrategy
-  sharePayload: runtime.JsonValue | null
   notes: string | null
   attachmentKeys: string[]
-  projectId: string | null
+  goalId: string | null
   createdAt: Date
   updatedAt: Date
   _count: ExpenseCountAggregateOutputType | null
@@ -281,51 +264,41 @@ export type ExpenseWhereInput = {
   OR?: Prisma.ExpenseWhereInput[]
   NOT?: Prisma.ExpenseWhereInput | Prisma.ExpenseWhereInput[]
   id?: Prisma.StringFilter<"Expense"> | string
-  houseId?: Prisma.StringFilter<"Expense"> | string
+  userId?: Prisma.StringFilter<"Expense"> | string
   categoryId?: Prisma.StringNullableFilter<"Expense"> | string | null
-  paidByFloorId?: Prisma.StringNullableFilter<"Expense"> | string | null
   date?: Prisma.DateTimeFilter<"Expense"> | Date | string
   description?: Prisma.StringFilter<"Expense"> | string
   vendor?: Prisma.StringNullableFilter<"Expense"> | string | null
   amount?: Prisma.DecimalFilter<"Expense"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFilter<"Expense"> | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFilter<"Expense"> | $Enums.ShareStrategy
-  sharePayload?: Prisma.JsonNullableFilter<"Expense">
   notes?: Prisma.StringNullableFilter<"Expense"> | string | null
   attachmentKeys?: Prisma.StringNullableListFilter<"Expense">
-  projectId?: Prisma.StringNullableFilter<"Expense"> | string | null
+  goalId?: Prisma.StringNullableFilter<"Expense"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
-  house?: Prisma.XOR<Prisma.HouseScalarRelationFilter, Prisma.HouseWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   category?: Prisma.XOR<Prisma.ExpenseCategoryNullableScalarRelationFilter, Prisma.ExpenseCategoryWhereInput> | null
-  paidByFloor?: Prisma.XOR<Prisma.FloorNullableScalarRelationFilter, Prisma.FloorWhereInput> | null
-  shares?: Prisma.ExpenseShareListRelationFilter
-  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
+  goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
   ledgerEntries?: Prisma.LedgerEntryListRelationFilter
 }
 
 export type ExpenseOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
-  paidByFloorId?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   vendor?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  shareStrategy?: Prisma.SortOrder
-  sharePayload?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   attachmentKeys?: Prisma.SortOrder
-  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  goalId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  house?: Prisma.HouseOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
   category?: Prisma.ExpenseCategoryOrderByWithRelationInput
-  paidByFloor?: Prisma.FloorOrderByWithRelationInput
-  shares?: Prisma.ExpenseShareOrderByRelationAggregateInput
-  project?: Prisma.ProjectOrderByWithRelationInput
+  goal?: Prisma.GoalOrderByWithRelationInput
   ledgerEntries?: Prisma.LedgerEntryOrderByRelationAggregateInput
 }
 
@@ -334,44 +307,36 @@ export type ExpenseWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ExpenseWhereInput | Prisma.ExpenseWhereInput[]
   OR?: Prisma.ExpenseWhereInput[]
   NOT?: Prisma.ExpenseWhereInput | Prisma.ExpenseWhereInput[]
-  houseId?: Prisma.StringFilter<"Expense"> | string
+  userId?: Prisma.StringFilter<"Expense"> | string
   categoryId?: Prisma.StringNullableFilter<"Expense"> | string | null
-  paidByFloorId?: Prisma.StringNullableFilter<"Expense"> | string | null
   date?: Prisma.DateTimeFilter<"Expense"> | Date | string
   description?: Prisma.StringFilter<"Expense"> | string
   vendor?: Prisma.StringNullableFilter<"Expense"> | string | null
   amount?: Prisma.DecimalFilter<"Expense"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFilter<"Expense"> | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFilter<"Expense"> | $Enums.ShareStrategy
-  sharePayload?: Prisma.JsonNullableFilter<"Expense">
   notes?: Prisma.StringNullableFilter<"Expense"> | string | null
   attachmentKeys?: Prisma.StringNullableListFilter<"Expense">
-  projectId?: Prisma.StringNullableFilter<"Expense"> | string | null
+  goalId?: Prisma.StringNullableFilter<"Expense"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
-  house?: Prisma.XOR<Prisma.HouseScalarRelationFilter, Prisma.HouseWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   category?: Prisma.XOR<Prisma.ExpenseCategoryNullableScalarRelationFilter, Prisma.ExpenseCategoryWhereInput> | null
-  paidByFloor?: Prisma.XOR<Prisma.FloorNullableScalarRelationFilter, Prisma.FloorWhereInput> | null
-  shares?: Prisma.ExpenseShareListRelationFilter
-  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
+  goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
   ledgerEntries?: Prisma.LedgerEntryListRelationFilter
 }, "id">
 
 export type ExpenseOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
-  paidByFloorId?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   vendor?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  shareStrategy?: Prisma.SortOrder
-  sharePayload?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   attachmentKeys?: Prisma.SortOrder
-  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  goalId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ExpenseCountOrderByAggregateInput
@@ -386,19 +351,16 @@ export type ExpenseScalarWhereWithAggregatesInput = {
   OR?: Prisma.ExpenseScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ExpenseScalarWhereWithAggregatesInput | Prisma.ExpenseScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Expense"> | string
-  houseId?: Prisma.StringWithAggregatesFilter<"Expense"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"Expense"> | string
   categoryId?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
-  paidByFloorId?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
   date?: Prisma.DateTimeWithAggregatesFilter<"Expense"> | Date | string
   description?: Prisma.StringWithAggregatesFilter<"Expense"> | string
   vendor?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
   amount?: Prisma.DecimalWithAggregatesFilter<"Expense"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeWithAggregatesFilter<"Expense"> | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyWithAggregatesFilter<"Expense"> | $Enums.ShareStrategy
-  sharePayload?: Prisma.JsonNullableWithAggregatesFilter<"Expense">
   notes?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
   attachmentKeys?: Prisma.StringNullableListFilter<"Expense">
-  projectId?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
+  goalId?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Expense"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Expense"> | Date | string
 }
@@ -410,38 +372,30 @@ export type ExpenseCreateInput = {
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  house: Prisma.HouseCreateNestedOneWithoutExpensesInput
+  user: Prisma.UserCreateNestedOneWithoutExpensesInput
   category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
-  paidByFloor?: Prisma.FloorCreateNestedOneWithoutPaidExpensesInput
-  shares?: Prisma.ExpenseShareCreateNestedManyWithoutExpenseInput
-  project?: Prisma.ProjectCreateNestedOneWithoutExpensesInput
+  goal?: Prisma.GoalCreateNestedOneWithoutExpensesInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseUncheckedCreateInput = {
   id?: string
-  houseId: string
+  userId: string
   categoryId?: string | null
-  paidByFloorId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  projectId?: string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  shares?: Prisma.ExpenseShareUncheckedCreateNestedManyWithoutExpenseInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
 }
 
@@ -452,56 +406,45 @@ export type ExpenseUpdateInput = {
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  house?: Prisma.HouseUpdateOneRequiredWithoutExpensesNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
   category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
-  paidByFloor?: Prisma.FloorUpdateOneWithoutPaidExpensesNestedInput
-  shares?: Prisma.ExpenseShareUpdateManyWithoutExpenseNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutExpensesNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutExpensesNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paidByFloorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  shares?: Prisma.ExpenseShareUncheckedUpdateManyWithoutExpenseNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseCreateManyInput = {
   id?: string
-  houseId: string
+  userId: string
   categoryId?: string | null
-  paidByFloorId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  projectId?: string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -513,8 +456,6 @@ export type ExpenseUpdateManyMutationInput = {
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -523,19 +464,16 @@ export type ExpenseUpdateManyMutationInput = {
 
 export type ExpenseUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paidByFloorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -560,19 +498,16 @@ export type StringNullableListFilter<$PrismaModel = never> = {
 
 export type ExpenseCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
-  paidByFloorId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  shareStrategy?: Prisma.SortOrder
-  sharePayload?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   attachmentKeys?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
+  goalId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -583,34 +518,30 @@ export type ExpenseAvgOrderByAggregateInput = {
 
 export type ExpenseMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
-  paidByFloorId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  shareStrategy?: Prisma.SortOrder
   notes?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
+  goalId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ExpenseMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  houseId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
-  paidByFloorId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  shareStrategy?: Prisma.SortOrder
   notes?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
+  goalId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -619,97 +550,50 @@ export type ExpenseSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
 }
 
-export type ExpenseScalarRelationFilter = {
-  is?: Prisma.ExpenseWhereInput
-  isNot?: Prisma.ExpenseWhereInput
-}
-
 export type ExpenseNullableScalarRelationFilter = {
   is?: Prisma.ExpenseWhereInput | null
   isNot?: Prisma.ExpenseWhereInput | null
 }
 
-export type ExpenseCreateNestedManyWithoutHouseInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutHouseInput, Prisma.ExpenseUncheckedCreateWithoutHouseInput> | Prisma.ExpenseCreateWithoutHouseInput[] | Prisma.ExpenseUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutHouseInput | Prisma.ExpenseCreateOrConnectWithoutHouseInput[]
-  createMany?: Prisma.ExpenseCreateManyHouseInputEnvelope
+export type ExpenseCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutUserInput, Prisma.ExpenseUncheckedCreateWithoutUserInput> | Prisma.ExpenseCreateWithoutUserInput[] | Prisma.ExpenseUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutUserInput | Prisma.ExpenseCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.ExpenseCreateManyUserInputEnvelope
   connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
 }
 
-export type ExpenseUncheckedCreateNestedManyWithoutHouseInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutHouseInput, Prisma.ExpenseUncheckedCreateWithoutHouseInput> | Prisma.ExpenseCreateWithoutHouseInput[] | Prisma.ExpenseUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutHouseInput | Prisma.ExpenseCreateOrConnectWithoutHouseInput[]
-  createMany?: Prisma.ExpenseCreateManyHouseInputEnvelope
+export type ExpenseUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutUserInput, Prisma.ExpenseUncheckedCreateWithoutUserInput> | Prisma.ExpenseCreateWithoutUserInput[] | Prisma.ExpenseUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutUserInput | Prisma.ExpenseCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.ExpenseCreateManyUserInputEnvelope
   connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
 }
 
-export type ExpenseUpdateManyWithoutHouseNestedInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutHouseInput, Prisma.ExpenseUncheckedCreateWithoutHouseInput> | Prisma.ExpenseCreateWithoutHouseInput[] | Prisma.ExpenseUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutHouseInput | Prisma.ExpenseCreateOrConnectWithoutHouseInput[]
-  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutHouseInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutHouseInput[]
-  createMany?: Prisma.ExpenseCreateManyHouseInputEnvelope
+export type ExpenseUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutUserInput, Prisma.ExpenseUncheckedCreateWithoutUserInput> | Prisma.ExpenseCreateWithoutUserInput[] | Prisma.ExpenseUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutUserInput | Prisma.ExpenseCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutUserInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.ExpenseCreateManyUserInputEnvelope
   set?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   disconnect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   delete?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutHouseInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutHouseInput[]
-  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutHouseInput | Prisma.ExpenseUpdateManyWithWhereWithoutHouseInput[]
+  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutUserInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutUserInput | Prisma.ExpenseUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
 }
 
-export type ExpenseUncheckedUpdateManyWithoutHouseNestedInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutHouseInput, Prisma.ExpenseUncheckedCreateWithoutHouseInput> | Prisma.ExpenseCreateWithoutHouseInput[] | Prisma.ExpenseUncheckedCreateWithoutHouseInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutHouseInput | Prisma.ExpenseCreateOrConnectWithoutHouseInput[]
-  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutHouseInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutHouseInput[]
-  createMany?: Prisma.ExpenseCreateManyHouseInputEnvelope
+export type ExpenseUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutUserInput, Prisma.ExpenseUncheckedCreateWithoutUserInput> | Prisma.ExpenseCreateWithoutUserInput[] | Prisma.ExpenseUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutUserInput | Prisma.ExpenseCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutUserInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.ExpenseCreateManyUserInputEnvelope
   set?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   disconnect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   delete?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutHouseInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutHouseInput[]
-  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutHouseInput | Prisma.ExpenseUpdateManyWithWhereWithoutHouseInput[]
-  deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
-}
-
-export type ExpenseCreateNestedManyWithoutPaidByFloorInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutPaidByFloorInput, Prisma.ExpenseUncheckedCreateWithoutPaidByFloorInput> | Prisma.ExpenseCreateWithoutPaidByFloorInput[] | Prisma.ExpenseUncheckedCreateWithoutPaidByFloorInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutPaidByFloorInput | Prisma.ExpenseCreateOrConnectWithoutPaidByFloorInput[]
-  createMany?: Prisma.ExpenseCreateManyPaidByFloorInputEnvelope
-  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-}
-
-export type ExpenseUncheckedCreateNestedManyWithoutPaidByFloorInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutPaidByFloorInput, Prisma.ExpenseUncheckedCreateWithoutPaidByFloorInput> | Prisma.ExpenseCreateWithoutPaidByFloorInput[] | Prisma.ExpenseUncheckedCreateWithoutPaidByFloorInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutPaidByFloorInput | Prisma.ExpenseCreateOrConnectWithoutPaidByFloorInput[]
-  createMany?: Prisma.ExpenseCreateManyPaidByFloorInputEnvelope
-  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-}
-
-export type ExpenseUpdateManyWithoutPaidByFloorNestedInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutPaidByFloorInput, Prisma.ExpenseUncheckedCreateWithoutPaidByFloorInput> | Prisma.ExpenseCreateWithoutPaidByFloorInput[] | Prisma.ExpenseUncheckedCreateWithoutPaidByFloorInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutPaidByFloorInput | Prisma.ExpenseCreateOrConnectWithoutPaidByFloorInput[]
-  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutPaidByFloorInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutPaidByFloorInput[]
-  createMany?: Prisma.ExpenseCreateManyPaidByFloorInputEnvelope
-  set?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  disconnect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  delete?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutPaidByFloorInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutPaidByFloorInput[]
-  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutPaidByFloorInput | Prisma.ExpenseUpdateManyWithWhereWithoutPaidByFloorInput[]
-  deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
-}
-
-export type ExpenseUncheckedUpdateManyWithoutPaidByFloorNestedInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutPaidByFloorInput, Prisma.ExpenseUncheckedCreateWithoutPaidByFloorInput> | Prisma.ExpenseCreateWithoutPaidByFloorInput[] | Prisma.ExpenseUncheckedCreateWithoutPaidByFloorInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutPaidByFloorInput | Prisma.ExpenseCreateOrConnectWithoutPaidByFloorInput[]
-  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutPaidByFloorInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutPaidByFloorInput[]
-  createMany?: Prisma.ExpenseCreateManyPaidByFloorInputEnvelope
-  set?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  disconnect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  delete?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutPaidByFloorInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutPaidByFloorInput[]
-  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutPaidByFloorInput | Prisma.ExpenseUpdateManyWithWhereWithoutPaidByFloorInput[]
+  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutUserInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutUserInput | Prisma.ExpenseUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
 }
 
@@ -772,59 +656,45 @@ export type ExpenseUpdateattachmentKeysInput = {
   push?: string | string[]
 }
 
-export type ExpenseCreateNestedOneWithoutSharesInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutSharesInput, Prisma.ExpenseUncheckedCreateWithoutSharesInput>
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutSharesInput
-  connect?: Prisma.ExpenseWhereUniqueInput
-}
-
-export type ExpenseUpdateOneRequiredWithoutSharesNestedInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutSharesInput, Prisma.ExpenseUncheckedCreateWithoutSharesInput>
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutSharesInput
-  upsert?: Prisma.ExpenseUpsertWithoutSharesInput
-  connect?: Prisma.ExpenseWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ExpenseUpdateToOneWithWhereWithoutSharesInput, Prisma.ExpenseUpdateWithoutSharesInput>, Prisma.ExpenseUncheckedUpdateWithoutSharesInput>
-}
-
-export type ExpenseCreateNestedManyWithoutProjectInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutProjectInput, Prisma.ExpenseUncheckedCreateWithoutProjectInput> | Prisma.ExpenseCreateWithoutProjectInput[] | Prisma.ExpenseUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutProjectInput | Prisma.ExpenseCreateOrConnectWithoutProjectInput[]
-  createMany?: Prisma.ExpenseCreateManyProjectInputEnvelope
+export type ExpenseCreateNestedManyWithoutGoalInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutGoalInput, Prisma.ExpenseUncheckedCreateWithoutGoalInput> | Prisma.ExpenseCreateWithoutGoalInput[] | Prisma.ExpenseUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutGoalInput | Prisma.ExpenseCreateOrConnectWithoutGoalInput[]
+  createMany?: Prisma.ExpenseCreateManyGoalInputEnvelope
   connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
 }
 
-export type ExpenseUncheckedCreateNestedManyWithoutProjectInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutProjectInput, Prisma.ExpenseUncheckedCreateWithoutProjectInput> | Prisma.ExpenseCreateWithoutProjectInput[] | Prisma.ExpenseUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutProjectInput | Prisma.ExpenseCreateOrConnectWithoutProjectInput[]
-  createMany?: Prisma.ExpenseCreateManyProjectInputEnvelope
+export type ExpenseUncheckedCreateNestedManyWithoutGoalInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutGoalInput, Prisma.ExpenseUncheckedCreateWithoutGoalInput> | Prisma.ExpenseCreateWithoutGoalInput[] | Prisma.ExpenseUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutGoalInput | Prisma.ExpenseCreateOrConnectWithoutGoalInput[]
+  createMany?: Prisma.ExpenseCreateManyGoalInputEnvelope
   connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
 }
 
-export type ExpenseUpdateManyWithoutProjectNestedInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutProjectInput, Prisma.ExpenseUncheckedCreateWithoutProjectInput> | Prisma.ExpenseCreateWithoutProjectInput[] | Prisma.ExpenseUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutProjectInput | Prisma.ExpenseCreateOrConnectWithoutProjectInput[]
-  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutProjectInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutProjectInput[]
-  createMany?: Prisma.ExpenseCreateManyProjectInputEnvelope
+export type ExpenseUpdateManyWithoutGoalNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutGoalInput, Prisma.ExpenseUncheckedCreateWithoutGoalInput> | Prisma.ExpenseCreateWithoutGoalInput[] | Prisma.ExpenseUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutGoalInput | Prisma.ExpenseCreateOrConnectWithoutGoalInput[]
+  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutGoalInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutGoalInput[]
+  createMany?: Prisma.ExpenseCreateManyGoalInputEnvelope
   set?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   disconnect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   delete?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutProjectInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutProjectInput[]
-  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutProjectInput | Prisma.ExpenseUpdateManyWithWhereWithoutProjectInput[]
+  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutGoalInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutGoalInput[]
+  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutGoalInput | Prisma.ExpenseUpdateManyWithWhereWithoutGoalInput[]
   deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
 }
 
-export type ExpenseUncheckedUpdateManyWithoutProjectNestedInput = {
-  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutProjectInput, Prisma.ExpenseUncheckedCreateWithoutProjectInput> | Prisma.ExpenseCreateWithoutProjectInput[] | Prisma.ExpenseUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutProjectInput | Prisma.ExpenseCreateOrConnectWithoutProjectInput[]
-  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutProjectInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutProjectInput[]
-  createMany?: Prisma.ExpenseCreateManyProjectInputEnvelope
+export type ExpenseUncheckedUpdateManyWithoutGoalNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutGoalInput, Prisma.ExpenseUncheckedCreateWithoutGoalInput> | Prisma.ExpenseCreateWithoutGoalInput[] | Prisma.ExpenseUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutGoalInput | Prisma.ExpenseCreateOrConnectWithoutGoalInput[]
+  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutGoalInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutGoalInput[]
+  createMany?: Prisma.ExpenseCreateManyGoalInputEnvelope
   set?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   disconnect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   delete?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
   connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
-  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutProjectInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutProjectInput[]
-  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutProjectInput | Prisma.ExpenseUpdateManyWithWhereWithoutProjectInput[]
+  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutGoalInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutGoalInput[]
+  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutGoalInput | Prisma.ExpenseUpdateManyWithWhereWithoutGoalInput[]
   deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
 }
 
@@ -844,70 +714,62 @@ export type ExpenseUpdateOneWithoutLedgerEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ExpenseUpdateToOneWithWhereWithoutLedgerEntriesInput, Prisma.ExpenseUpdateWithoutLedgerEntriesInput>, Prisma.ExpenseUncheckedUpdateWithoutLedgerEntriesInput>
 }
 
-export type ExpenseCreateWithoutHouseInput = {
+export type ExpenseCreateWithoutUserInput = {
   id?: string
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
-  paidByFloor?: Prisma.FloorCreateNestedOneWithoutPaidExpensesInput
-  shares?: Prisma.ExpenseShareCreateNestedManyWithoutExpenseInput
-  project?: Prisma.ProjectCreateNestedOneWithoutExpensesInput
+  goal?: Prisma.GoalCreateNestedOneWithoutExpensesInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
 }
 
-export type ExpenseUncheckedCreateWithoutHouseInput = {
+export type ExpenseUncheckedCreateWithoutUserInput = {
   id?: string
   categoryId?: string | null
-  paidByFloorId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  projectId?: string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  shares?: Prisma.ExpenseShareUncheckedCreateNestedManyWithoutExpenseInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
 }
 
-export type ExpenseCreateOrConnectWithoutHouseInput = {
+export type ExpenseCreateOrConnectWithoutUserInput = {
   where: Prisma.ExpenseWhereUniqueInput
-  create: Prisma.XOR<Prisma.ExpenseCreateWithoutHouseInput, Prisma.ExpenseUncheckedCreateWithoutHouseInput>
+  create: Prisma.XOR<Prisma.ExpenseCreateWithoutUserInput, Prisma.ExpenseUncheckedCreateWithoutUserInput>
 }
 
-export type ExpenseCreateManyHouseInputEnvelope = {
-  data: Prisma.ExpenseCreateManyHouseInput | Prisma.ExpenseCreateManyHouseInput[]
+export type ExpenseCreateManyUserInputEnvelope = {
+  data: Prisma.ExpenseCreateManyUserInput | Prisma.ExpenseCreateManyUserInput[]
   skipDuplicates?: boolean
 }
 
-export type ExpenseUpsertWithWhereUniqueWithoutHouseInput = {
+export type ExpenseUpsertWithWhereUniqueWithoutUserInput = {
   where: Prisma.ExpenseWhereUniqueInput
-  update: Prisma.XOR<Prisma.ExpenseUpdateWithoutHouseInput, Prisma.ExpenseUncheckedUpdateWithoutHouseInput>
-  create: Prisma.XOR<Prisma.ExpenseCreateWithoutHouseInput, Prisma.ExpenseUncheckedCreateWithoutHouseInput>
+  update: Prisma.XOR<Prisma.ExpenseUpdateWithoutUserInput, Prisma.ExpenseUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.ExpenseCreateWithoutUserInput, Prisma.ExpenseUncheckedCreateWithoutUserInput>
 }
 
-export type ExpenseUpdateWithWhereUniqueWithoutHouseInput = {
+export type ExpenseUpdateWithWhereUniqueWithoutUserInput = {
   where: Prisma.ExpenseWhereUniqueInput
-  data: Prisma.XOR<Prisma.ExpenseUpdateWithoutHouseInput, Prisma.ExpenseUncheckedUpdateWithoutHouseInput>
+  data: Prisma.XOR<Prisma.ExpenseUpdateWithoutUserInput, Prisma.ExpenseUncheckedUpdateWithoutUserInput>
 }
 
-export type ExpenseUpdateManyWithWhereWithoutHouseInput = {
+export type ExpenseUpdateManyWithWhereWithoutUserInput = {
   where: Prisma.ExpenseScalarWhereInput
-  data: Prisma.XOR<Prisma.ExpenseUpdateManyMutationInput, Prisma.ExpenseUncheckedUpdateManyWithoutHouseInput>
+  data: Prisma.XOR<Prisma.ExpenseUpdateManyMutationInput, Prisma.ExpenseUncheckedUpdateManyWithoutUserInput>
 }
 
 export type ExpenseScalarWhereInput = {
@@ -915,87 +777,18 @@ export type ExpenseScalarWhereInput = {
   OR?: Prisma.ExpenseScalarWhereInput[]
   NOT?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
   id?: Prisma.StringFilter<"Expense"> | string
-  houseId?: Prisma.StringFilter<"Expense"> | string
+  userId?: Prisma.StringFilter<"Expense"> | string
   categoryId?: Prisma.StringNullableFilter<"Expense"> | string | null
-  paidByFloorId?: Prisma.StringNullableFilter<"Expense"> | string | null
   date?: Prisma.DateTimeFilter<"Expense"> | Date | string
   description?: Prisma.StringFilter<"Expense"> | string
   vendor?: Prisma.StringNullableFilter<"Expense"> | string | null
   amount?: Prisma.DecimalFilter<"Expense"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFilter<"Expense"> | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFilter<"Expense"> | $Enums.ShareStrategy
-  sharePayload?: Prisma.JsonNullableFilter<"Expense">
   notes?: Prisma.StringNullableFilter<"Expense"> | string | null
   attachmentKeys?: Prisma.StringNullableListFilter<"Expense">
-  projectId?: Prisma.StringNullableFilter<"Expense"> | string | null
+  goalId?: Prisma.StringNullableFilter<"Expense"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
-}
-
-export type ExpenseCreateWithoutPaidByFloorInput = {
-  id?: string
-  date: Date | string
-  description: string
-  vendor?: string | null
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  notes?: string | null
-  attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  house: Prisma.HouseCreateNestedOneWithoutExpensesInput
-  category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
-  shares?: Prisma.ExpenseShareCreateNestedManyWithoutExpenseInput
-  project?: Prisma.ProjectCreateNestedOneWithoutExpensesInput
-  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
-}
-
-export type ExpenseUncheckedCreateWithoutPaidByFloorInput = {
-  id?: string
-  houseId: string
-  categoryId?: string | null
-  date: Date | string
-  description: string
-  vendor?: string | null
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  notes?: string | null
-  attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  projectId?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  shares?: Prisma.ExpenseShareUncheckedCreateNestedManyWithoutExpenseInput
-  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
-}
-
-export type ExpenseCreateOrConnectWithoutPaidByFloorInput = {
-  where: Prisma.ExpenseWhereUniqueInput
-  create: Prisma.XOR<Prisma.ExpenseCreateWithoutPaidByFloorInput, Prisma.ExpenseUncheckedCreateWithoutPaidByFloorInput>
-}
-
-export type ExpenseCreateManyPaidByFloorInputEnvelope = {
-  data: Prisma.ExpenseCreateManyPaidByFloorInput | Prisma.ExpenseCreateManyPaidByFloorInput[]
-  skipDuplicates?: boolean
-}
-
-export type ExpenseUpsertWithWhereUniqueWithoutPaidByFloorInput = {
-  where: Prisma.ExpenseWhereUniqueInput
-  update: Prisma.XOR<Prisma.ExpenseUpdateWithoutPaidByFloorInput, Prisma.ExpenseUncheckedUpdateWithoutPaidByFloorInput>
-  create: Prisma.XOR<Prisma.ExpenseCreateWithoutPaidByFloorInput, Prisma.ExpenseUncheckedCreateWithoutPaidByFloorInput>
-}
-
-export type ExpenseUpdateWithWhereUniqueWithoutPaidByFloorInput = {
-  where: Prisma.ExpenseWhereUniqueInput
-  data: Prisma.XOR<Prisma.ExpenseUpdateWithoutPaidByFloorInput, Prisma.ExpenseUncheckedUpdateWithoutPaidByFloorInput>
-}
-
-export type ExpenseUpdateManyWithWhereWithoutPaidByFloorInput = {
-  where: Prisma.ExpenseScalarWhereInput
-  data: Prisma.XOR<Prisma.ExpenseUpdateManyMutationInput, Prisma.ExpenseUncheckedUpdateManyWithoutPaidByFloorInput>
 }
 
 export type ExpenseCreateWithoutCategoryInput = {
@@ -1005,36 +798,28 @@ export type ExpenseCreateWithoutCategoryInput = {
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  house: Prisma.HouseCreateNestedOneWithoutExpensesInput
-  paidByFloor?: Prisma.FloorCreateNestedOneWithoutPaidExpensesInput
-  shares?: Prisma.ExpenseShareCreateNestedManyWithoutExpenseInput
-  project?: Prisma.ProjectCreateNestedOneWithoutExpensesInput
+  user: Prisma.UserCreateNestedOneWithoutExpensesInput
+  goal?: Prisma.GoalCreateNestedOneWithoutExpensesInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseUncheckedCreateWithoutCategoryInput = {
   id?: string
-  houseId: string
-  paidByFloorId?: string | null
+  userId: string
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  projectId?: string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  shares?: Prisma.ExpenseShareUncheckedCreateNestedManyWithoutExpenseInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
 }
 
@@ -1064,166 +849,62 @@ export type ExpenseUpdateManyWithWhereWithoutCategoryInput = {
   data: Prisma.XOR<Prisma.ExpenseUpdateManyMutationInput, Prisma.ExpenseUncheckedUpdateManyWithoutCategoryInput>
 }
 
-export type ExpenseCreateWithoutSharesInput = {
+export type ExpenseCreateWithoutGoalInput = {
   id?: string
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  house: Prisma.HouseCreateNestedOneWithoutExpensesInput
+  user: Prisma.UserCreateNestedOneWithoutExpensesInput
   category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
-  paidByFloor?: Prisma.FloorCreateNestedOneWithoutPaidExpensesInput
-  project?: Prisma.ProjectCreateNestedOneWithoutExpensesInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
 }
 
-export type ExpenseUncheckedCreateWithoutSharesInput = {
+export type ExpenseUncheckedCreateWithoutGoalInput = {
   id?: string
-  houseId: string
+  userId: string
   categoryId?: string | null
-  paidByFloorId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  projectId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
 }
 
-export type ExpenseCreateOrConnectWithoutSharesInput = {
+export type ExpenseCreateOrConnectWithoutGoalInput = {
   where: Prisma.ExpenseWhereUniqueInput
-  create: Prisma.XOR<Prisma.ExpenseCreateWithoutSharesInput, Prisma.ExpenseUncheckedCreateWithoutSharesInput>
+  create: Prisma.XOR<Prisma.ExpenseCreateWithoutGoalInput, Prisma.ExpenseUncheckedCreateWithoutGoalInput>
 }
 
-export type ExpenseUpsertWithoutSharesInput = {
-  update: Prisma.XOR<Prisma.ExpenseUpdateWithoutSharesInput, Prisma.ExpenseUncheckedUpdateWithoutSharesInput>
-  create: Prisma.XOR<Prisma.ExpenseCreateWithoutSharesInput, Prisma.ExpenseUncheckedCreateWithoutSharesInput>
-  where?: Prisma.ExpenseWhereInput
-}
-
-export type ExpenseUpdateToOneWithWhereWithoutSharesInput = {
-  where?: Prisma.ExpenseWhereInput
-  data: Prisma.XOR<Prisma.ExpenseUpdateWithoutSharesInput, Prisma.ExpenseUncheckedUpdateWithoutSharesInput>
-}
-
-export type ExpenseUpdateWithoutSharesInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
-  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  house?: Prisma.HouseUpdateOneRequiredWithoutExpensesNestedInput
-  category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
-  paidByFloor?: Prisma.FloorUpdateOneWithoutPaidExpensesNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutExpensesNestedInput
-  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
-}
-
-export type ExpenseUncheckedUpdateWithoutSharesInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
-  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paidByFloorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
-  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
-}
-
-export type ExpenseCreateWithoutProjectInput = {
-  id?: string
-  date: Date | string
-  description: string
-  vendor?: string | null
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  notes?: string | null
-  attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  house: Prisma.HouseCreateNestedOneWithoutExpensesInput
-  category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
-  paidByFloor?: Prisma.FloorCreateNestedOneWithoutPaidExpensesInput
-  shares?: Prisma.ExpenseShareCreateNestedManyWithoutExpenseInput
-  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
-}
-
-export type ExpenseUncheckedCreateWithoutProjectInput = {
-  id?: string
-  houseId: string
-  categoryId?: string | null
-  paidByFloorId?: string | null
-  date: Date | string
-  description: string
-  vendor?: string | null
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  notes?: string | null
-  attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  shares?: Prisma.ExpenseShareUncheckedCreateNestedManyWithoutExpenseInput
-  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
-}
-
-export type ExpenseCreateOrConnectWithoutProjectInput = {
-  where: Prisma.ExpenseWhereUniqueInput
-  create: Prisma.XOR<Prisma.ExpenseCreateWithoutProjectInput, Prisma.ExpenseUncheckedCreateWithoutProjectInput>
-}
-
-export type ExpenseCreateManyProjectInputEnvelope = {
-  data: Prisma.ExpenseCreateManyProjectInput | Prisma.ExpenseCreateManyProjectInput[]
+export type ExpenseCreateManyGoalInputEnvelope = {
+  data: Prisma.ExpenseCreateManyGoalInput | Prisma.ExpenseCreateManyGoalInput[]
   skipDuplicates?: boolean
 }
 
-export type ExpenseUpsertWithWhereUniqueWithoutProjectInput = {
+export type ExpenseUpsertWithWhereUniqueWithoutGoalInput = {
   where: Prisma.ExpenseWhereUniqueInput
-  update: Prisma.XOR<Prisma.ExpenseUpdateWithoutProjectInput, Prisma.ExpenseUncheckedUpdateWithoutProjectInput>
-  create: Prisma.XOR<Prisma.ExpenseCreateWithoutProjectInput, Prisma.ExpenseUncheckedCreateWithoutProjectInput>
+  update: Prisma.XOR<Prisma.ExpenseUpdateWithoutGoalInput, Prisma.ExpenseUncheckedUpdateWithoutGoalInput>
+  create: Prisma.XOR<Prisma.ExpenseCreateWithoutGoalInput, Prisma.ExpenseUncheckedCreateWithoutGoalInput>
 }
 
-export type ExpenseUpdateWithWhereUniqueWithoutProjectInput = {
+export type ExpenseUpdateWithWhereUniqueWithoutGoalInput = {
   where: Prisma.ExpenseWhereUniqueInput
-  data: Prisma.XOR<Prisma.ExpenseUpdateWithoutProjectInput, Prisma.ExpenseUncheckedUpdateWithoutProjectInput>
+  data: Prisma.XOR<Prisma.ExpenseUpdateWithoutGoalInput, Prisma.ExpenseUncheckedUpdateWithoutGoalInput>
 }
 
-export type ExpenseUpdateManyWithWhereWithoutProjectInput = {
+export type ExpenseUpdateManyWithWhereWithoutGoalInput = {
   where: Prisma.ExpenseScalarWhereInput
-  data: Prisma.XOR<Prisma.ExpenseUpdateManyMutationInput, Prisma.ExpenseUncheckedUpdateManyWithoutProjectInput>
+  data: Prisma.XOR<Prisma.ExpenseUpdateManyMutationInput, Prisma.ExpenseUncheckedUpdateManyWithoutGoalInput>
 }
 
 export type ExpenseCreateWithoutLedgerEntriesInput = {
@@ -1233,37 +914,29 @@ export type ExpenseCreateWithoutLedgerEntriesInput = {
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  house: Prisma.HouseCreateNestedOneWithoutExpensesInput
+  user: Prisma.UserCreateNestedOneWithoutExpensesInput
   category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
-  paidByFloor?: Prisma.FloorCreateNestedOneWithoutPaidExpensesInput
-  shares?: Prisma.ExpenseShareCreateNestedManyWithoutExpenseInput
-  project?: Prisma.ProjectCreateNestedOneWithoutExpensesInput
+  goal?: Prisma.GoalCreateNestedOneWithoutExpensesInput
 }
 
 export type ExpenseUncheckedCreateWithoutLedgerEntriesInput = {
   id?: string
-  houseId: string
+  userId: string
   categoryId?: string | null
-  paidByFloorId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  projectId?: string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  shares?: Prisma.ExpenseShareUncheckedCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseCreateOrConnectWithoutLedgerEntriesInput = {
@@ -1289,205 +962,104 @@ export type ExpenseUpdateWithoutLedgerEntriesInput = {
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  house?: Prisma.HouseUpdateOneRequiredWithoutExpensesNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
   category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
-  paidByFloor?: Prisma.FloorUpdateOneWithoutPaidExpensesNestedInput
-  shares?: Prisma.ExpenseShareUpdateManyWithoutExpenseNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutExpensesNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutExpensesNestedInput
 }
 
 export type ExpenseUncheckedUpdateWithoutLedgerEntriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paidByFloorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  shares?: Prisma.ExpenseShareUncheckedUpdateManyWithoutExpenseNestedInput
 }
 
-export type ExpenseCreateManyHouseInput = {
+export type ExpenseCreateManyUserInput = {
   id?: string
-  categoryId?: string | null
-  paidByFloorId?: string | null
-  date: Date | string
-  description: string
-  vendor?: string | null
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  notes?: string | null
-  attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  projectId?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type ExpenseUpdateWithoutHouseInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
-  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
-  paidByFloor?: Prisma.FloorUpdateOneWithoutPaidExpensesNestedInput
-  shares?: Prisma.ExpenseShareUpdateManyWithoutExpenseNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutExpensesNestedInput
-  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
-}
-
-export type ExpenseUncheckedUpdateWithoutHouseInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paidByFloorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
-  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  shares?: Prisma.ExpenseShareUncheckedUpdateManyWithoutExpenseNestedInput
-  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
-}
-
-export type ExpenseUncheckedUpdateManyWithoutHouseInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paidByFloorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
-  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type ExpenseCreateManyPaidByFloorInput = {
-  id?: string
-  houseId: string
   categoryId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  projectId?: string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
-export type ExpenseUpdateWithoutPaidByFloorInput = {
+export type ExpenseUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  house?: Prisma.HouseUpdateOneRequiredWithoutExpensesNestedInput
   category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
-  shares?: Prisma.ExpenseShareUpdateManyWithoutExpenseNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutExpensesNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutExpensesNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
 }
 
-export type ExpenseUncheckedUpdateWithoutPaidByFloorInput = {
+export type ExpenseUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  shares?: Prisma.ExpenseShareUncheckedUpdateManyWithoutExpenseNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
 }
 
-export type ExpenseUncheckedUpdateManyWithoutPaidByFloorInput = {
+export type ExpenseUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ExpenseCreateManyCategoryInput = {
   id?: string
-  houseId: string
-  paidByFloorId?: string | null
+  userId: string
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
-  projectId?: string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1499,127 +1071,102 @@ export type ExpenseUpdateWithoutCategoryInput = {
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  house?: Prisma.HouseUpdateOneRequiredWithoutExpensesNestedInput
-  paidByFloor?: Prisma.FloorUpdateOneWithoutPaidExpensesNestedInput
-  shares?: Prisma.ExpenseShareUpdateManyWithoutExpenseNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutExpensesNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutExpensesNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseUncheckedUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
-  paidByFloorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  shares?: Prisma.ExpenseShareUncheckedUpdateManyWithoutExpenseNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseUncheckedUpdateManyWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
-  paidByFloorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
-  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type ExpenseCreateManyProjectInput = {
+export type ExpenseCreateManyGoalInput = {
   id?: string
-  houseId: string
+  userId: string
   categoryId?: string | null
-  paidByFloorId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: $Enums.ExpenseType
-  shareStrategy?: $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
-export type ExpenseUpdateWithoutProjectInput = {
+export type ExpenseUpdateWithoutGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  house?: Prisma.HouseUpdateOneRequiredWithoutExpensesNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
   category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
-  paidByFloor?: Prisma.FloorUpdateOneWithoutPaidExpensesNestedInput
-  shares?: Prisma.ExpenseShareUpdateManyWithoutExpenseNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
 }
 
-export type ExpenseUncheckedUpdateWithoutProjectInput = {
+export type ExpenseUncheckedUpdateWithoutGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paidByFloorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  shares?: Prisma.ExpenseShareUncheckedUpdateManyWithoutExpenseNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
 }
 
-export type ExpenseUncheckedUpdateManyWithoutProjectInput = {
+export type ExpenseUncheckedUpdateManyWithoutGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  houseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  paidByFloorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
-  shareStrategy?: Prisma.EnumShareStrategyFieldUpdateOperationsInput | $Enums.ShareStrategy
-  sharePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1632,12 +1179,10 @@ export type ExpenseUncheckedUpdateManyWithoutProjectInput = {
  */
 
 export type ExpenseCountOutputType = {
-  shares: number
   ledgerEntries: number
 }
 
 export type ExpenseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  shares?: boolean | ExpenseCountOutputTypeCountSharesArgs
   ledgerEntries?: boolean | ExpenseCountOutputTypeCountLedgerEntriesArgs
 }
 
@@ -1654,13 +1199,6 @@ export type ExpenseCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
 /**
  * ExpenseCountOutputType without action
  */
-export type ExpenseCountOutputTypeCountSharesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ExpenseShareWhereInput
-}
-
-/**
- * ExpenseCountOutputType without action
- */
 export type ExpenseCountOutputTypeCountLedgerEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LedgerEntryWhereInput
 }
@@ -1668,143 +1206,118 @@ export type ExpenseCountOutputTypeCountLedgerEntriesArgs<ExtArgs extends runtime
 
 export type ExpenseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  houseId?: boolean
+  userId?: boolean
   categoryId?: boolean
-  paidByFloorId?: boolean
   date?: boolean
   description?: boolean
   vendor?: boolean
   amount?: boolean
   type?: boolean
-  shareStrategy?: boolean
-  sharePayload?: boolean
   notes?: boolean
   attachmentKeys?: boolean
-  projectId?: boolean
+  goalId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
-  paidByFloor?: boolean | Prisma.Expense$paidByFloorArgs<ExtArgs>
-  shares?: boolean | Prisma.Expense$sharesArgs<ExtArgs>
-  project?: boolean | Prisma.Expense$projectArgs<ExtArgs>
+  goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
   ledgerEntries?: boolean | Prisma.Expense$ledgerEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.ExpenseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["expense"]>
 
 export type ExpenseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  houseId?: boolean
+  userId?: boolean
   categoryId?: boolean
-  paidByFloorId?: boolean
   date?: boolean
   description?: boolean
   vendor?: boolean
   amount?: boolean
   type?: boolean
-  shareStrategy?: boolean
-  sharePayload?: boolean
   notes?: boolean
   attachmentKeys?: boolean
-  projectId?: boolean
+  goalId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
-  paidByFloor?: boolean | Prisma.Expense$paidByFloorArgs<ExtArgs>
-  project?: boolean | Prisma.Expense$projectArgs<ExtArgs>
+  goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
 }, ExtArgs["result"]["expense"]>
 
 export type ExpenseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  houseId?: boolean
+  userId?: boolean
   categoryId?: boolean
-  paidByFloorId?: boolean
   date?: boolean
   description?: boolean
   vendor?: boolean
   amount?: boolean
   type?: boolean
-  shareStrategy?: boolean
-  sharePayload?: boolean
   notes?: boolean
   attachmentKeys?: boolean
-  projectId?: boolean
+  goalId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
-  paidByFloor?: boolean | Prisma.Expense$paidByFloorArgs<ExtArgs>
-  project?: boolean | Prisma.Expense$projectArgs<ExtArgs>
+  goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
 }, ExtArgs["result"]["expense"]>
 
 export type ExpenseSelectScalar = {
   id?: boolean
-  houseId?: boolean
+  userId?: boolean
   categoryId?: boolean
-  paidByFloorId?: boolean
   date?: boolean
   description?: boolean
   vendor?: boolean
   amount?: boolean
   type?: boolean
-  shareStrategy?: boolean
-  sharePayload?: boolean
   notes?: boolean
   attachmentKeys?: boolean
-  projectId?: boolean
+  goalId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ExpenseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "houseId" | "categoryId" | "paidByFloorId" | "date" | "description" | "vendor" | "amount" | "type" | "shareStrategy" | "sharePayload" | "notes" | "attachmentKeys" | "projectId" | "createdAt" | "updatedAt", ExtArgs["result"]["expense"]>
+export type ExpenseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "categoryId" | "date" | "description" | "vendor" | "amount" | "type" | "notes" | "attachmentKeys" | "goalId" | "createdAt" | "updatedAt", ExtArgs["result"]["expense"]>
 export type ExpenseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
-  paidByFloor?: boolean | Prisma.Expense$paidByFloorArgs<ExtArgs>
-  shares?: boolean | Prisma.Expense$sharesArgs<ExtArgs>
-  project?: boolean | Prisma.Expense$projectArgs<ExtArgs>
+  goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
   ledgerEntries?: boolean | Prisma.Expense$ledgerEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.ExpenseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ExpenseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
-  paidByFloor?: boolean | Prisma.Expense$paidByFloorArgs<ExtArgs>
-  project?: boolean | Prisma.Expense$projectArgs<ExtArgs>
+  goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
 }
 export type ExpenseIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  house?: boolean | Prisma.HouseDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
-  paidByFloor?: boolean | Prisma.Expense$paidByFloorArgs<ExtArgs>
-  project?: boolean | Prisma.Expense$projectArgs<ExtArgs>
+  goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
 }
 
 export type $ExpensePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Expense"
   objects: {
-    house: Prisma.$HousePayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs>
     category: Prisma.$ExpenseCategoryPayload<ExtArgs> | null
-    paidByFloor: Prisma.$FloorPayload<ExtArgs> | null
-    shares: Prisma.$ExpenseSharePayload<ExtArgs>[]
-    project: Prisma.$ProjectPayload<ExtArgs> | null
+    goal: Prisma.$GoalPayload<ExtArgs> | null
     ledgerEntries: Prisma.$LedgerEntryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    houseId: string
+    userId: string
     categoryId: string | null
-    paidByFloorId: string | null
     date: Date
     description: string
     vendor: string | null
     amount: runtime.Decimal
     type: $Enums.ExpenseType
-    shareStrategy: $Enums.ShareStrategy
-    sharePayload: runtime.JsonValue | null
     notes: string | null
     attachmentKeys: string[]
-    projectId: string | null
+    goalId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["expense"]>
@@ -2201,11 +1714,9 @@ readonly fields: ExpenseFieldRefs;
  */
 export interface Prisma__ExpenseClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  house<T extends Prisma.HouseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HouseDefaultArgs<ExtArgs>>): Prisma.Prisma__HouseClient<runtime.Types.Result.GetResult<Prisma.$HousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   category<T extends Prisma.Expense$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$categoryArgs<ExtArgs>>): Prisma.Prisma__ExpenseCategoryClient<runtime.Types.Result.GetResult<Prisma.$ExpenseCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  paidByFloor<T extends Prisma.Expense$paidByFloorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$paidByFloorArgs<ExtArgs>>): Prisma.Prisma__FloorClient<runtime.Types.Result.GetResult<Prisma.$FloorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  shares<T extends Prisma.Expense$sharesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$sharesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  project<T extends Prisma.Expense$projectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$projectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  goal<T extends Prisma.Expense$goalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$goalArgs<ExtArgs>>): Prisma.Prisma__GoalClient<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   ledgerEntries<T extends Prisma.Expense$ledgerEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$ledgerEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LedgerEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2237,19 +1748,16 @@ export interface Prisma__ExpenseClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface ExpenseFieldRefs {
   readonly id: Prisma.FieldRef<"Expense", 'String'>
-  readonly houseId: Prisma.FieldRef<"Expense", 'String'>
+  readonly userId: Prisma.FieldRef<"Expense", 'String'>
   readonly categoryId: Prisma.FieldRef<"Expense", 'String'>
-  readonly paidByFloorId: Prisma.FieldRef<"Expense", 'String'>
   readonly date: Prisma.FieldRef<"Expense", 'DateTime'>
   readonly description: Prisma.FieldRef<"Expense", 'String'>
   readonly vendor: Prisma.FieldRef<"Expense", 'String'>
   readonly amount: Prisma.FieldRef<"Expense", 'Decimal'>
   readonly type: Prisma.FieldRef<"Expense", 'ExpenseType'>
-  readonly shareStrategy: Prisma.FieldRef<"Expense", 'ShareStrategy'>
-  readonly sharePayload: Prisma.FieldRef<"Expense", 'Json'>
   readonly notes: Prisma.FieldRef<"Expense", 'String'>
   readonly attachmentKeys: Prisma.FieldRef<"Expense", 'String[]'>
-  readonly projectId: Prisma.FieldRef<"Expense", 'String'>
+  readonly goalId: Prisma.FieldRef<"Expense", 'String'>
   readonly createdAt: Prisma.FieldRef<"Expense", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Expense", 'DateTime'>
 }
@@ -2667,65 +2175,22 @@ export type Expense$categoryArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 /**
- * Expense.paidByFloor
+ * Expense.goal
  */
-export type Expense$paidByFloorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Expense$goalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Floor
+   * Select specific fields to fetch from the Goal
    */
-  select?: Prisma.FloorSelect<ExtArgs> | null
+  select?: Prisma.GoalSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Floor
+   * Omit specific fields from the Goal
    */
-  omit?: Prisma.FloorOmit<ExtArgs> | null
+  omit?: Prisma.GoalOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.FloorInclude<ExtArgs> | null
-  where?: Prisma.FloorWhereInput
-}
-
-/**
- * Expense.shares
- */
-export type Expense$sharesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ExpenseShare
-   */
-  select?: Prisma.ExpenseShareSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the ExpenseShare
-   */
-  omit?: Prisma.ExpenseShareOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ExpenseShareInclude<ExtArgs> | null
-  where?: Prisma.ExpenseShareWhereInput
-  orderBy?: Prisma.ExpenseShareOrderByWithRelationInput | Prisma.ExpenseShareOrderByWithRelationInput[]
-  cursor?: Prisma.ExpenseShareWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ExpenseShareScalarFieldEnum | Prisma.ExpenseShareScalarFieldEnum[]
-}
-
-/**
- * Expense.project
- */
-export type Expense$projectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Project
-   */
-  select?: Prisma.ProjectSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Project
-   */
-  omit?: Prisma.ProjectOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ProjectInclude<ExtArgs> | null
-  where?: Prisma.ProjectWhereInput
+  include?: Prisma.GoalInclude<ExtArgs> | null
+  where?: Prisma.GoalWhereInput
 }
 
 /**

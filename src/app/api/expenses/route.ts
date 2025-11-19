@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { Prisma, ExpenseType, ShareStrategy } from "@prisma/client";
+import { Prisma, ExpenseType } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getPrimaryHouseId } from "@/lib/house";
+import { getPrimaryUserId } from "@/lib/user";
+import { ensureMetadataBootstrap } from "@/lib/metadata";
 
 const toAttachment = (value: string) => {
   const normalized = value.startsWith("http") || value.startsWith("/") ? value : `/${value}`;
@@ -14,7 +15,12 @@ const toAttachment = (value: string) => {
   };
 };
 
-const mapExpense = (expense: Awaited<ReturnType<typeof prisma.expense.findFirst>>) => {
+const mapExpense = (expense: Awaited<ReturnType<typeof prisma.expense.findFirst<{
+  include: {
+    category: true;
+    goal: true;
+  };
+}>>>) => {
   if (!expense) return null;
   return {
     id: expense.id,
@@ -22,14 +28,9 @@ const mapExpense = (expense: Awaited<ReturnType<typeof prisma.expense.findFirst>
     description: expense.description,
     category: expense.category?.name ?? "Miscellaneous",
     amount: Number(expense.amount),
-    paidBy: expense.paidByFloor?.label ?? "Common Pool",
     notes: expense.notes ?? undefined,
-    project: expense.project?.name ?? undefined,
+    goal: expense.goal?.name ?? undefined,
     attachment: expense.attachmentKeys[0] ? toAttachment(expense.attachmentKeys[0]) : undefined,
-    allocations: expense.shares.map((share) => ({
-      floor: share.floor.label,
-      value: Number(share.amount),
-    })),
   };
 };
 
@@ -41,29 +42,25 @@ const mapLedgerEntry = (entry: Awaited<ReturnType<typeof prisma.ledgerEntry.find
     dateValue: entry.date.toISOString(),
     description: entry.description,
     category: entry.category,
-    paidBy: entry.paidBy ?? "Common Pool",
     amount: Number(entry.amount),
-    sharedAmong: entry.sharedAmong ?? "Common Pool",
-    splitType: entry.splitType,
-    eachShare: entry.eachShare ? Number(entry.eachShare) : null,
     notes: entry.notes ?? undefined,
   };
 };
 
 export async function GET() {
   try {
+    const userId = await getPrimaryUserId();
+    await ensureMetadataBootstrap(userId);
     const expenses = await prisma.expense.findMany({
+      where: { userId },
       orderBy: { date: "desc" },
       include: {
         category: true,
-        paidByFloor: true,
-        project: true,
-        shares: {
-          include: { floor: true },
-        },
+        goal: true,
       },
     });
-    const categories = await prisma.expenseCategory.findMany({
+    const categories = await prisma.transactionCategory.findMany({
+      where: { userId, kind: "EXPENSE" },
       orderBy: { name: "asc" },
       select: { name: true },
     });
@@ -81,85 +78,75 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const amount = Number(body.amount);
-    if (!body.date || !body.description || !body.category || !body.paidBy || Number.isNaN(amount) || amount <= 0) {
+    if (!body.date || !body.description || !body.category || Number.isNaN(amount) || amount <= 0) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
-    const houseId = await getPrimaryHouseId();
-    const floors = await prisma.floor.findMany({ where: { houseId }, select: { id: true, label: true } });
-    if (floors.length === 0) {
-      return NextResponse.json({ error: "No floors configured" }, { status: 400 });
+    const userId = await getPrimaryUserId();
+    await ensureMetadataBootstrap(userId);
+
+    const metadataCategory = await prisma.transactionCategory.findFirst({
+      where: { userId, kind: "EXPENSE", name: body.category },
+    });
+    if (!metadataCategory) {
+      return NextResponse.json({ error: "Category not configured. Update metadata settings first." }, { status: 400 });
     }
-    const paidByFloor = floors.find((floor) => floor.label === body.paidBy);
-    let category = await prisma.expenseCategory.findFirst({ where: { houseId, name: body.category } });
+
+    let category = await prisma.expenseCategory.findFirst({
+      where: { userId, name: metadataCategory.name },
+    });
     if (!category) {
       category = await prisma.expenseCategory.create({
         data: {
-          houseId,
-          name: body.category,
-          description: `${body.category} (created via API)`,
+          userId,
+          name: metadataCategory.name,
+          description: `${metadataCategory.name} (via metadata)`,
           type: ExpenseType.MAINTENANCE,
-          defaultStrategy: ShareStrategy.EQUAL,
         },
       });
     }
-    let projectId: string | undefined;
-    if (body.project) {
-      const project = await prisma.project.findFirst({
-        where: { houseId, name: body.project },
+
+    let goalId: string | undefined;
+    if (body.goal) {
+      const goal = await prisma.goal.findFirst({
+        where: { userId, name: body.goal },
       });
-      if (project) {
-        projectId = project.id;
+      if (goal) {
+        goalId = goal.id;
       }
     }
+
     const attachmentKey = body.attachment?.url && typeof body.attachment.url === "string" ? body.attachment.url : undefined;
     const expense = await prisma.expense.create({
       data: {
-        houseId,
+        userId,
         categoryId: category.id,
-        paidByFloorId: paidByFloor?.id,
         date: new Date(body.date),
         description: body.description,
         amount: new Prisma.Decimal(amount.toFixed(2)),
         type: ExpenseType.MAINTENANCE,
-        shareStrategy: ShareStrategy.EQUAL,
-        sharePayload: null,
         notes: body.notes ?? null,
         attachmentKeys: attachmentKey ? [attachmentKey] : [],
-        projectId,
+        goalId,
       },
     });
-    const equalShare = amount / floors.length;
-    await prisma.$transaction([
-      prisma.expenseShare.createMany({
-        data: floors.map((floor) => ({
-          expenseId: expense.id,
-          floorId: floor.id,
-          amount: new Prisma.Decimal(equalShare.toFixed(2)),
-        })),
-      }),
-      prisma.ledgerEntry.create({
-        data: {
-          houseId,
-          expenseId: expense.id,
-          date: new Date(body.date),
-          description: body.description,
-          category: category.name,
-          paidBy: body.paidBy,
-          amount: new Prisma.Decimal(amount.toFixed(2)),
-          sharedAmong: floors.length ? floors.map((floor) => floor.label).join(", ") : "Common pool",
-          splitType: ShareStrategy.EQUAL,
-          eachShare: new Prisma.Decimal(equalShare.toFixed(2)),
-          notes: body.notes ?? null,
-        },
-      }),
-    ]);
+
+    await prisma.ledgerEntry.create({
+      data: {
+        userId,
+        expenseId: expense.id,
+        date: new Date(body.date),
+        description: body.description,
+        category: category.name,
+        amount: new Prisma.Decimal(amount.toFixed(2)),
+        notes: body.notes ?? null,
+      },
+    });
+
     const fullExpense = await prisma.expense.findUnique({
       where: { id: expense.id },
       include: {
         category: true,
-        paidByFloor: true,
-        project: true,
-        shares: { include: { floor: true } },
+        goal: true,
       },
     });
     const ledgerEntry = await prisma.ledgerEntry.findFirst({

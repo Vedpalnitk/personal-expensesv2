@@ -10,11 +10,7 @@ const mapLedgerEntry = (entry: Awaited<ReturnType<typeof prisma.ledgerEntry.find
     dateValue: dateValue.toISOString(),
     description: entry.description,
     category: entry.category,
-    paidBy: entry.paidBy ?? "Common Pool",
     amount: Number(entry.amount),
-    sharedAmong: entry.sharedAmong ?? "Common Pool",
-    splitType: entry.splitType,
-    eachShare: entry.eachShare ? Number(entry.eachShare) : undefined,
     notes: entry.notes ?? undefined,
   };
 };

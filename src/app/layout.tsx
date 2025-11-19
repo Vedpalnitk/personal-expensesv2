@@ -13,9 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Expenses Portal",
-  description:
-    "Private glassmorphic console for managing shared building expenses.",
+  title: "Home Expenses Console",
+  description: "Private glassmorphic console for managing household finances.",
 };
 
 export default function RootLayout({
