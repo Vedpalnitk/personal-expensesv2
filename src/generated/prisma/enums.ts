@@ -38,6 +38,16 @@ export const AccountCategory = {
 export type AccountCategory = (typeof AccountCategory)[keyof typeof AccountCategory]
 
 
+export const AccountTransactionType = {
+  DEBIT: 'DEBIT',
+  CREDIT: 'CREDIT',
+  TRANSFER_OUT: 'TRANSFER_OUT',
+  TRANSFER_IN: 'TRANSFER_IN'
+} as const
+
+export type AccountTransactionType = (typeof AccountTransactionType)[keyof typeof AccountTransactionType]
+
+
 export const ExpenseType = {
   MAINTENANCE: 'MAINTENANCE',
   UTILITY: 'UTILITY',
@@ -79,3 +89,14 @@ export const VendorPaymentStatus = {
 } as const
 
 export type VendorPaymentStatus = (typeof VendorPaymentStatus)[keyof typeof VendorPaymentStatus]
+
+
+export const Recurrence = {
+  NONE: 'NONE',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+  QUARTERLY: 'QUARTERLY',
+  YEARLY: 'YEARLY'
+} as const
+
+export type Recurrence = (typeof Recurrence)[keyof typeof Recurrence]

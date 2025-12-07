@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getPrimaryUserId } from "@/lib/user";
 import { getOrCreateUserSettings } from "@/lib/settings";
 import { ensureMetadataBootstrap } from "@/lib/metadata";
+import { ensureDemoData } from "@/lib/demo-data";
 
 const currencyOptions: Currency[] = ["INR", "USD", "EUR", "GBP", "SGD"];
 
@@ -11,6 +12,7 @@ export async function GET() {
   try {
     const userId = await getPrimaryUserId();
     await ensureMetadataBootstrap(userId);
+    await ensureDemoData(userId);
     const settings = await getOrCreateUserSettings(userId);
     const categories = await prisma.transactionCategory.findMany({
       where: { userId },

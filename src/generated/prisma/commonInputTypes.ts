@@ -176,6 +176,13 @@ export type DecimalFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDecimalFilter<$PrismaModel> | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type EnumRecurrenceFilter<$PrismaModel = never> = {
+  equals?: $Enums.Recurrence | Prisma.EnumRecurrenceFieldRefInput<$PrismaModel>
+  in?: $Enums.Recurrence[] | Prisma.ListEnumRecurrenceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Recurrence[] | Prisma.ListEnumRecurrenceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecurrenceFilter<$PrismaModel> | $Enums.Recurrence
+}
+
 export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
   equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>
   in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel>
@@ -190,6 +197,16 @@ export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalFilter<$PrismaModel>
+}
+
+export type EnumRecurrenceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Recurrence | Prisma.EnumRecurrenceFieldRefInput<$PrismaModel>
+  in?: $Enums.Recurrence[] | Prisma.ListEnumRecurrenceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Recurrence[] | Prisma.ListEnumRecurrenceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecurrenceWithAggregatesFilter<$PrismaModel> | $Enums.Recurrence
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRecurrenceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRecurrenceFilter<$PrismaModel>
 }
 
 export type EnumGoalTypeFilter<$PrismaModel = never> = {
@@ -336,6 +353,23 @@ export type EnumAccountCategoryWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAccountCategoryFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAccountCategoryFilter<$PrismaModel>
+}
+
+export type EnumAccountTransactionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountTransactionType | Prisma.EnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountTransactionType[] | Prisma.ListEnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountTransactionType[] | Prisma.ListEnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountTransactionTypeFilter<$PrismaModel> | $Enums.AccountTransactionType
+}
+
+export type EnumAccountTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountTransactionType | Prisma.EnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountTransactionType[] | Prisma.ListEnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountTransactionType[] | Prisma.ListEnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.AccountTransactionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAccountTransactionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAccountTransactionTypeFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -513,6 +547,13 @@ export type NestedDecimalFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDecimalFilter<$PrismaModel> | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type NestedEnumRecurrenceFilter<$PrismaModel = never> = {
+  equals?: $Enums.Recurrence | Prisma.EnumRecurrenceFieldRefInput<$PrismaModel>
+  in?: $Enums.Recurrence[] | Prisma.ListEnumRecurrenceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Recurrence[] | Prisma.ListEnumRecurrenceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecurrenceFilter<$PrismaModel> | $Enums.Recurrence
+}
+
 export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
   equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>
   in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel>
@@ -527,6 +568,16 @@ export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalFilter<$PrismaModel>
+}
+
+export type NestedEnumRecurrenceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Recurrence | Prisma.EnumRecurrenceFieldRefInput<$PrismaModel>
+  in?: $Enums.Recurrence[] | Prisma.ListEnumRecurrenceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Recurrence[] | Prisma.ListEnumRecurrenceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecurrenceWithAggregatesFilter<$PrismaModel> | $Enums.Recurrence
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRecurrenceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRecurrenceFilter<$PrismaModel>
 }
 
 export type NestedEnumGoalTypeFilter<$PrismaModel = never> = {
@@ -673,6 +724,23 @@ export type NestedEnumAccountCategoryWithAggregatesFilter<$PrismaModel = never> 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAccountCategoryFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAccountCategoryFilter<$PrismaModel>
+}
+
+export type NestedEnumAccountTransactionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountTransactionType | Prisma.EnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountTransactionType[] | Prisma.ListEnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountTransactionType[] | Prisma.ListEnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountTransactionTypeFilter<$PrismaModel> | $Enums.AccountTransactionType
+}
+
+export type NestedEnumAccountTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountTransactionType | Prisma.EnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountTransactionType[] | Prisma.ListEnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountTransactionType[] | Prisma.ListEnumAccountTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.AccountTransactionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAccountTransactionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAccountTransactionTypeFilter<$PrismaModel>
 }
 
 

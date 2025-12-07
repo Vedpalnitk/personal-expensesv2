@@ -57,7 +57,9 @@ export const ModelName = {
   LedgerEntry: 'LedgerEntry',
   UserSettings: 'UserSettings',
   TransactionCategory: 'TransactionCategory',
-  UserAccount: 'UserAccount'
+  Income: 'Income',
+  UserAccount: 'UserAccount',
+  AccountTransaction: 'AccountTransaction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -107,6 +109,7 @@ export const ExpenseScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   categoryId: 'categoryId',
+  accountId: 'accountId',
   date: 'date',
   description: 'description',
   vendor: 'vendor',
@@ -115,6 +118,7 @@ export const ExpenseScalarFieldEnum = {
   notes: 'notes',
   attachmentKeys: 'attachmentKeys',
   goalId: 'goalId',
+  recurrence: 'recurrence',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -147,6 +151,7 @@ export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof Goal
 export const VendorPaymentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  accountId: 'accountId',
   vendor: 'vendor',
   service: 'service',
   amount: 'amount',
@@ -204,6 +209,24 @@ export const TransactionCategoryScalarFieldEnum = {
 export type TransactionCategoryScalarFieldEnum = (typeof TransactionCategoryScalarFieldEnum)[keyof typeof TransactionCategoryScalarFieldEnum]
 
 
+export const IncomeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  categoryId: 'categoryId',
+  accountId: 'accountId',
+  amount: 'amount',
+  currency: 'currency',
+  receivedDate: 'receivedDate',
+  description: 'description',
+  notes: 'notes',
+  recurrence: 'recurrence',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type IncomeScalarFieldEnum = (typeof IncomeScalarFieldEnum)[keyof typeof IncomeScalarFieldEnum]
+
+
 export const UserAccountScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -215,6 +238,23 @@ export const UserAccountScalarFieldEnum = {
 } as const
 
 export type UserAccountScalarFieldEnum = (typeof UserAccountScalarFieldEnum)[keyof typeof UserAccountScalarFieldEnum]
+
+
+export const AccountTransactionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  accountId: 'accountId',
+  amount: 'amount',
+  type: 'type',
+  description: 'description',
+  reference: 'reference',
+  cleared: 'cleared',
+  transferGroup: 'transferGroup',
+  postedAt: 'postedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AccountTransactionScalarFieldEnum = (typeof AccountTransactionScalarFieldEnum)[keyof typeof AccountTransactionScalarFieldEnum]
 
 
 export const SortOrder = {

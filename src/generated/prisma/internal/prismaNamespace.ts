@@ -398,7 +398,9 @@ export const ModelName = {
   LedgerEntry: 'LedgerEntry',
   UserSettings: 'UserSettings',
   TransactionCategory: 'TransactionCategory',
-  UserAccount: 'UserAccount'
+  Income: 'Income',
+  UserAccount: 'UserAccount',
+  AccountTransaction: 'AccountTransaction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "expenseCategory" | "expense" | "goal" | "vendorPayment" | "ledgerEntry" | "userSettings" | "transactionCategory" | "userAccount"
+    modelProps: "user" | "expenseCategory" | "expense" | "goal" | "vendorPayment" | "ledgerEntry" | "userSettings" | "transactionCategory" | "income" | "userAccount" | "accountTransaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1010,6 +1012,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Income: {
+      payload: Prisma.$IncomePayload<ExtArgs>
+      fields: Prisma.IncomeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.IncomeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.IncomeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload>
+        }
+        findFirst: {
+          args: Prisma.IncomeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.IncomeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload>
+        }
+        findMany: {
+          args: Prisma.IncomeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload>[]
+        }
+        create: {
+          args: Prisma.IncomeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload>
+        }
+        createMany: {
+          args: Prisma.IncomeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.IncomeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload>[]
+        }
+        delete: {
+          args: Prisma.IncomeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload>
+        }
+        update: {
+          args: Prisma.IncomeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload>
+        }
+        deleteMany: {
+          args: Prisma.IncomeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.IncomeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.IncomeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload>[]
+        }
+        upsert: {
+          args: Prisma.IncomeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IncomePayload>
+        }
+        aggregate: {
+          args: Prisma.IncomeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateIncome>
+        }
+        groupBy: {
+          args: Prisma.IncomeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.IncomeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.IncomeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.IncomeCountAggregateOutputType> | number
+        }
+      }
+    }
     UserAccount: {
       payload: Prisma.$UserAccountPayload<ExtArgs>
       fields: Prisma.UserAccountFieldRefs
@@ -1084,6 +1160,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AccountTransaction: {
+      payload: Prisma.$AccountTransactionPayload<ExtArgs>
+      fields: Prisma.AccountTransactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccountTransactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccountTransactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload>
+        }
+        findFirst: {
+          args: Prisma.AccountTransactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccountTransactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload>
+        }
+        findMany: {
+          args: Prisma.AccountTransactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload>[]
+        }
+        create: {
+          args: Prisma.AccountTransactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload>
+        }
+        createMany: {
+          args: Prisma.AccountTransactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AccountTransactionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload>[]
+        }
+        delete: {
+          args: Prisma.AccountTransactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload>
+        }
+        update: {
+          args: Prisma.AccountTransactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AccountTransactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccountTransactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AccountTransactionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AccountTransactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountTransactionPayload>
+        }
+        aggregate: {
+          args: Prisma.AccountTransactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccountTransaction>
+        }
+        groupBy: {
+          args: Prisma.AccountTransactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountTransactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccountTransactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountTransactionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1154,6 +1304,7 @@ export const ExpenseScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   categoryId: 'categoryId',
+  accountId: 'accountId',
   date: 'date',
   description: 'description',
   vendor: 'vendor',
@@ -1162,6 +1313,7 @@ export const ExpenseScalarFieldEnum = {
   notes: 'notes',
   attachmentKeys: 'attachmentKeys',
   goalId: 'goalId',
+  recurrence: 'recurrence',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1194,6 +1346,7 @@ export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof Goal
 export const VendorPaymentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  accountId: 'accountId',
   vendor: 'vendor',
   service: 'service',
   amount: 'amount',
@@ -1251,6 +1404,24 @@ export const TransactionCategoryScalarFieldEnum = {
 export type TransactionCategoryScalarFieldEnum = (typeof TransactionCategoryScalarFieldEnum)[keyof typeof TransactionCategoryScalarFieldEnum]
 
 
+export const IncomeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  categoryId: 'categoryId',
+  accountId: 'accountId',
+  amount: 'amount',
+  currency: 'currency',
+  receivedDate: 'receivedDate',
+  description: 'description',
+  notes: 'notes',
+  recurrence: 'recurrence',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type IncomeScalarFieldEnum = (typeof IncomeScalarFieldEnum)[keyof typeof IncomeScalarFieldEnum]
+
+
 export const UserAccountScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -1262,6 +1433,23 @@ export const UserAccountScalarFieldEnum = {
 } as const
 
 export type UserAccountScalarFieldEnum = (typeof UserAccountScalarFieldEnum)[keyof typeof UserAccountScalarFieldEnum]
+
+
+export const AccountTransactionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  accountId: 'accountId',
+  amount: 'amount',
+  type: 'type',
+  description: 'description',
+  reference: 'reference',
+  cleared: 'cleared',
+  transferGroup: 'transferGroup',
+  postedAt: 'postedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AccountTransactionScalarFieldEnum = (typeof AccountTransactionScalarFieldEnum)[keyof typeof AccountTransactionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1354,6 +1542,20 @@ export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
  * Reference to a field of type 'Decimal[]'
  */
 export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Recurrence'
+ */
+export type EnumRecurrenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Recurrence'>
+    
+
+
+/**
+ * Reference to a field of type 'Recurrence[]'
+ */
+export type ListEnumRecurrenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Recurrence[]'>
     
 
 
@@ -1452,6 +1654,20 @@ export type EnumAccountCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'AccountCategory[]'
  */
 export type ListEnumAccountCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AccountTransactionType'
+ */
+export type EnumAccountTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountTransactionType'>
+    
+
+
+/**
+ * Reference to a field of type 'AccountTransactionType[]'
+ */
+export type ListEnumAccountTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountTransactionType[]'>
     
 
 
@@ -1563,7 +1779,9 @@ export type GlobalOmitConfig = {
   ledgerEntry?: Prisma.LedgerEntryOmit
   userSettings?: Prisma.UserSettingsOmit
   transactionCategory?: Prisma.TransactionCategoryOmit
+  income?: Prisma.IncomeOmit
   userAccount?: Prisma.UserAccountOmit
+  accountTransaction?: Prisma.AccountTransactionOmit
 }
 
 /* Types for Logging */

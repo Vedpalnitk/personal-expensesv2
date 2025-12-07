@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { Prisma, VendorPaymentStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getPrimaryUserId } from "@/lib/user";
+import { ensureDemoData } from "@/lib/demo-data";
 
 const mapVendorPayment = (payment: Awaited<ReturnType<typeof prisma.vendorPayment.findFirst>>) => {
   if (!payment) return null;
   return {
     id: payment.id,
+    accountId: payment.accountId ?? null,
+    accountName: payment.account?.name ?? null,
+    accountCurrency: payment.account?.currency ?? null,
     vendor: payment.vendor,
     service: payment.service,
     amount: Number(payment.amount),
@@ -20,8 +24,12 @@ const mapVendorPayment = (payment: Awaited<ReturnType<typeof prisma.vendorPaymen
 
 export async function GET() {
   try {
+    const userId = await getPrimaryUserId();
+    await ensureDemoData(userId);
     const vendorPayments = await prisma.vendorPayment.findMany({
+      where: { userId },
       orderBy: { invoiceDate: "desc" },
+      include: { account: true },
     });
     return NextResponse.json({ vendorPayments: vendorPayments.map((payment) => mapVendorPayment(payment)) });
   } catch (error) {
@@ -34,6 +42,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const amount = Number(body.amount);
+    const accountId = typeof body.accountId === "string" ? body.accountId : undefined;
     if (
       !body.vendor ||
       !body.service ||
@@ -45,9 +54,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
     const userId = await getPrimaryUserId();
+    let accountIdToUse: string | undefined;
+    if (accountId) {
+      const account = await prisma.userAccount.findFirst({ where: { id: accountId, userId } });
+      if (account) accountIdToUse = account.id;
+    }
+    if (!accountIdToUse) {
+      const fallback = await prisma.userAccount.findFirst({ where: { userId }, orderBy: { createdAt: "asc" } });
+      accountIdToUse = fallback?.id;
+    }
+
     const vendorPayment = await prisma.vendorPayment.create({
       data: {
         userId,
+        accountId: accountIdToUse ?? null,
         vendor: body.vendor,
         service: body.service,
         amount: new Prisma.Decimal(amount.toFixed(2)),
@@ -60,7 +80,22 @@ export async function POST(request: Request) {
     });
     const fullPayment = await prisma.vendorPayment.findUnique({
       where: { id: vendorPayment.id },
+      include: { account: true },
     });
+    if (accountIdToUse) {
+      await prisma.accountTransaction.create({
+        data: {
+          userId,
+          accountId: accountIdToUse,
+          amount: new Prisma.Decimal(amount.toFixed(2)),
+          type: "DEBIT",
+          description: `${body.vendor} - ${body.service}`,
+          reference: body.reference ?? null,
+          postedAt: new Date(body.invoiceDate),
+          cleared: false,
+        },
+      });
+    }
     return NextResponse.json({ vendorPayment: mapVendorPayment(fullPayment) });
   } catch (error) {
     console.error("Failed to create vendor payment", error);

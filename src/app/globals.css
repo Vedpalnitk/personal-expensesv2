@@ -84,35 +84,35 @@ body::before {
 
 html[data-theme="light"] {
   color-scheme: light;
-  --background: #e8f2ff;
-  --foreground: #082042;
-  --card: rgba(255, 255, 255, 0.9);
-  --muted: #415073;
-  --glass-border: rgba(8, 32, 66, 0.18);
-  --table-head-bg: rgba(239, 246, 255, 0.95);
-  --panel-graphite-bg: linear-gradient(145deg, rgba(248, 249, 255, 0.95), rgba(214, 226, 255, 0.9), rgba(176, 201, 255, 0.85));
-  --panel-graphite-border: rgba(30, 64, 175, 0.18);
-  --panel-graphite-shadow: 0 30px 60px rgba(71, 85, 151, 0.35);
-  --panel-aurora-bg: linear-gradient(145deg, rgba(255, 228, 230, 0.95), rgba(248, 196, 249, 0.85), rgba(190, 227, 248, 0.9));
-  --panel-aurora-border: rgba(236, 72, 153, 0.35);
-  --panel-aurora-shadow: 0 30px 60px rgba(216, 180, 254, 0.35);
-  --panel-midnight-bg: linear-gradient(150deg, rgba(255, 180, 228, 0.95), rgba(184, 197, 255, 0.9), rgba(164, 232, 254, 0.85));
-  --panel-midnight-border: rgba(147, 197, 253, 0.6);
-  --panel-midnight-shadow: 0 35px 70px rgba(147, 197, 253, 0.5);
-  --panel-cobalt-bg: linear-gradient(150deg, rgba(224, 231, 255, 0.95), rgba(199, 210, 254, 0.9), rgba(191, 219, 254, 0.9));
-  --panel-cobalt-border: rgba(59, 72, 139, 0.2);
-  --panel-cobalt-shadow: 0 25px 55px rgba(59, 72, 139, 0.3);
-  --panel-sunset-bg: linear-gradient(150deg, rgba(255, 237, 213, 0.95), rgba(254, 215, 226, 0.92), rgba(248, 196, 249, 0.88));
-  --panel-sunset-border: rgba(249, 115, 22, 0.25);
-  --panel-sunset-shadow: 0 30px 60px rgba(249, 115, 22, 0.25);
-  --panel-rose-bg: linear-gradient(150deg, rgba(255, 247, 237, 0.95), rgba(246, 222, 255, 0.9), rgba(224, 231, 255, 0.88));
-  --panel-rose-border: rgba(244, 114, 182, 0.22);
-  --panel-rose-shadow: 0 30px 60px rgba(244, 114, 182, 0.25);
+  --background: #fdf3e8;
+  --foreground: #0b1c38;
+  --card: rgba(255, 255, 255, 0.65);
+  --muted: #243a63;
+  --glass-border: rgba(11, 28, 55, 0.18);
+  --table-head-bg: rgba(255, 249, 240, 0.92);
+  --panel-graphite-bg: linear-gradient(130deg, rgba(227, 242, 255, 0.75) 0%, rgba(196, 212, 255, 0.65) 40%, rgba(166, 200, 255, 0.55) 100%);
+  --panel-graphite-border: rgba(53, 94, 252, 0.24);
+  --panel-graphite-shadow: 0 30px 70px rgba(59, 72, 139, 0.32);
+  --panel-aurora-bg: linear-gradient(135deg, rgba(255, 229, 212, 0.78) 0%, rgba(255, 209, 243, 0.65) 40%, rgba(184, 242, 255, 0.55) 100%);
+  --panel-aurora-border: rgba(255, 126, 188, 0.35);
+  --panel-aurora-shadow: 0 35px 75px rgba(255, 126, 188, 0.28);
+  --panel-midnight-bg: linear-gradient(145deg, rgba(255, 180, 230, 0.78) 0%, rgba(142, 197, 255, 0.65) 45%, rgba(112, 228, 255, 0.55) 100%);
+  --panel-midnight-border: rgba(109, 175, 255, 0.6);
+  --panel-midnight-shadow: 0 35px 80px rgba(109, 175, 255, 0.38);
+  --panel-cobalt-bg: linear-gradient(140deg, rgba(228, 241, 255, 0.75) 0%, rgba(188, 216, 255, 0.65) 40%, rgba(157, 225, 255, 0.55) 100%);
+  --panel-cobalt-border: rgba(45, 114, 255, 0.28);
+  --panel-cobalt-shadow: 0 28px 65px rgba(45, 114, 255, 0.32);
+  --panel-sunset-bg: linear-gradient(140deg, rgba(255, 231, 184, 0.78) 0%, rgba(255, 181, 167, 0.65) 40%, rgba(255, 130, 194, 0.55) 100%);
+  --panel-sunset-border: rgba(255, 140, 66, 0.32);
+  --panel-sunset-shadow: 0 32px 70px rgba(255, 140, 66, 0.3);
+  --panel-rose-bg: linear-gradient(145deg, rgba(255, 240, 217, 0.75) 0%, rgba(255, 214, 243, 0.65) 45%, rgba(224, 227, 255, 0.55) 100%);
+  --panel-rose-border: rgba(244, 114, 182, 0.3);
+  --panel-rose-shadow: 0 32px 70px rgba(244, 114, 182, 0.28);
 }
 
 html[data-theme="light"] body {
   color: var(--foreground);
-  background: linear-gradient(160deg, #fef6ff 0%, #daf0ff 40%, #cbd9ff 70%, #fff5f7 100%);
+  background: linear-gradient(150deg, #fff4e5 0%, #e6f6ff 45%, #ffe6f7 100%);
 }
 
 html[data-theme="light"] body p,
@@ -125,10 +125,15 @@ html[data-theme="light"] body strong {
 }
 
 html[data-theme="light"] body::before {
-  background-image: radial-gradient(circle at 25% 30%, rgba(255, 192, 203, 0.35), transparent 45%),
-    radial-gradient(circle at 75% 10%, rgba(147, 197, 253, 0.45), transparent 45%),
-    radial-gradient(circle at 10% 80%, rgba(190, 227, 248, 0.45), transparent 40%);
+  background-image: radial-gradient(circle at 20% 28%, rgba(255, 180, 92, 0.45), transparent 48%),
+    radial-gradient(circle at 78% 10%, rgba(97, 186, 255, 0.45), transparent 45%),
+    radial-gradient(circle at 12% 78%, rgba(255, 143, 216, 0.4), transparent 42%);
   filter: blur(0);
+}
+
+html[data-theme="light"] ::selection {
+  background: rgba(255, 170, 97, 0.35);
+  color: #0f172a;
 }
 
 html[data-theme="light"] body .text-white,

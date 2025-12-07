@@ -5,8 +5,10 @@ import {
   GoalStatus,
   GoalType,
   VendorPaymentStatus,
+  Recurrence,
 } from "../src/generated/prisma/client";
 import { goalItems } from "../src/data/mock";
+import { ensureMetadataBootstrap } from "../src/lib/metadata";
 
 const prisma = new PrismaClient();
 
@@ -18,6 +20,11 @@ async function resetDatabase() {
     await prisma.ledgerEntry.deleteMany();
   } catch {
     console.log("  ledgerEntry table not found, skipping");
+  }
+  try {
+    await prisma.income.deleteMany();
+  } catch {
+    console.log("  income table not found, skipping");
   }
   try {
     await prisma.expense.deleteMany();
@@ -43,6 +50,11 @@ async function resetDatabase() {
     await prisma.transactionCategory.deleteMany();
   } catch {
     console.log("  transactionCategory table not found, skipping");
+  }
+  try {
+    await prisma.userAccount.deleteMany();
+  } catch {
+    console.log("  userAccount table not found, skipping");
   }
   try {
     await prisma.userSettings.deleteMany();
@@ -83,6 +95,11 @@ async function seed() {
     });
     console.log("✓ Created user settings");
 
+    // Bootstrap metadata (income + expense categories, accounts)
+    console.log("Bootstrapping metadata categories...");
+    await ensureMetadataBootstrap(user.id);
+    console.log("✓ Categories ready");
+
     // Create expense categories
     console.log("Creating expense categories...");
     const categories = await Promise.all([
@@ -121,6 +138,97 @@ async function seed() {
     ]);
     console.log(`✓ Created ${categories.length} expense categories`);
 
+    // Fetch transaction categories (income + expense) for cross-linking
+    const transactionCategories = await prisma.transactionCategory.findMany({ where: { userId: user.id } });
+    const incomeCategories = transactionCategories.filter((category) => category.kind === "INCOME");
+    const wagesCategoryId =
+      incomeCategories.find((category) => category.slug.startsWith("income-wages"))?.id ??
+      incomeCategories[0]?.id;
+    const bonusCategoryId =
+      incomeCategories.find((category) => category.slug.startsWith("income-bonus"))?.id ??
+      incomeCategories[1]?.id ??
+      wagesCategoryId;
+    const passiveCategoryId =
+      incomeCategories.find((category) => category.slug.includes("interest"))?.id ??
+      incomeCategories[2]?.id ??
+      wagesCategoryId;
+    if (!wagesCategoryId) {
+      throw new Error("Income categories missing after metadata bootstrap");
+    }
+
+    console.log("Creating accounts...");
+    const accounts = await Promise.all([
+      prisma.userAccount.create({
+        data: {
+          userId: user.id,
+          name: "HDFC Savings",
+          category: "SAVINGS",
+          currency: "INR",
+        },
+      }),
+      prisma.userAccount.create({
+        data: {
+          userId: user.id,
+          name: "Kotak Salary Edge",
+          category: "SAVINGS",
+          currency: "INR",
+        },
+      }),
+      prisma.userAccount.create({
+        data: {
+          userId: user.id,
+          name: "ICICI FD Ladder",
+          category: "DEPOSIT",
+          currency: "INR",
+        },
+      }),
+    ]);
+    console.log(`✓ Created ${accounts.length} accounts`);
+
+    console.log("Creating income entries...");
+    const incomes = await Promise.all([
+      prisma.income.create({
+        data: {
+          userId: user.id,
+          categoryId: wagesCategoryId,
+          accountId: accounts[1]?.id ?? accounts[0]?.id,
+          amount: new Prisma.Decimal(245000),
+          currency: "INR",
+          receivedDate: new Date("2025-01-31"),
+          description: "Salary · January",
+          notes: "Net of PF/ESI",
+          recurrence: Recurrence.MONTHLY,
+        },
+      }),
+      prisma.income.create({
+        data: {
+          userId: user.id,
+          categoryId: bonusCategoryId ?? wagesCategoryId,
+          accountId: accounts[1]?.id ?? accounts[0]?.id,
+          amount: new Prisma.Decimal(75000),
+          currency: "INR",
+          receivedDate: new Date("2025-02-10"),
+          description: "Performance bonus",
+          notes: "Deferred payout released",
+          recurrence: Recurrence.YEARLY,
+        },
+      }),
+      prisma.income.create({
+        data: {
+          userId: user.id,
+          categoryId: passiveCategoryId ?? wagesCategoryId,
+          accountId: accounts[2]?.id ?? accounts[0]?.id,
+          amount: new Prisma.Decimal(12500),
+          currency: "INR",
+          receivedDate: new Date("2025-02-05"),
+          description: "Interest · FD ladder",
+          notes: "Quarterly credit",
+          recurrence: Recurrence.QUARTERLY,
+        },
+      }),
+    ]);
+    console.log(`✓ Created ${incomes.length} income entries`);
+
     // Create goals from mock data
     console.log("Creating goals...");
     const goals = await Promise.all(
@@ -158,6 +266,7 @@ async function seed() {
           type: ExpenseType.MAINTENANCE,
           notes: "Imported from ledger spreadsheet",
           attachmentKeys: ["/docs/expenses-1.jpeg"],
+          recurrence: Recurrence.YEARLY,
         },
       }),
       prisma.expense.create({
@@ -168,6 +277,7 @@ async function seed() {
           description: "Electricity bill - December",
           amount: new Prisma.Decimal(3250),
           type: ExpenseType.UTILITY,
+          recurrence: Recurrence.MONTHLY,
         },
       }),
       prisma.expense.create({
@@ -178,6 +288,7 @@ async function seed() {
           description: "Monthly grocery shopping",
           amount: new Prisma.Decimal(8500),
           type: ExpenseType.MAINTENANCE,
+          recurrence: Recurrence.MONTHLY,
         },
       }),
     ]);
@@ -239,6 +350,8 @@ async function seed() {
     console.log(`   Users: 1`);
     console.log(`   Goals: ${goals.length}`);
     console.log(`   Expenses: ${expenses.length}`);
+    console.log(`   Accounts: ${accounts.length}`);
+    console.log(`   Incomes: ${incomes.length}`);
     console.log(`   Categories: ${categories.length}`);
     console.log(`   Vendor Payments: 2`);
   } catch (error) {

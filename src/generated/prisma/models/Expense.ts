@@ -38,6 +38,7 @@ export type ExpenseMinAggregateOutputType = {
   id: string | null
   userId: string | null
   categoryId: string | null
+  accountId: string | null
   date: Date | null
   description: string | null
   vendor: string | null
@@ -45,6 +46,7 @@ export type ExpenseMinAggregateOutputType = {
   type: $Enums.ExpenseType | null
   notes: string | null
   goalId: string | null
+  recurrence: $Enums.Recurrence | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,6 +55,7 @@ export type ExpenseMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   categoryId: string | null
+  accountId: string | null
   date: Date | null
   description: string | null
   vendor: string | null
@@ -60,6 +63,7 @@ export type ExpenseMaxAggregateOutputType = {
   type: $Enums.ExpenseType | null
   notes: string | null
   goalId: string | null
+  recurrence: $Enums.Recurrence | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +72,7 @@ export type ExpenseCountAggregateOutputType = {
   id: number
   userId: number
   categoryId: number
+  accountId: number
   date: number
   description: number
   vendor: number
@@ -76,6 +81,7 @@ export type ExpenseCountAggregateOutputType = {
   notes: number
   attachmentKeys: number
   goalId: number
+  recurrence: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -94,6 +100,7 @@ export type ExpenseMinAggregateInputType = {
   id?: true
   userId?: true
   categoryId?: true
+  accountId?: true
   date?: true
   description?: true
   vendor?: true
@@ -101,6 +108,7 @@ export type ExpenseMinAggregateInputType = {
   type?: true
   notes?: true
   goalId?: true
+  recurrence?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -109,6 +117,7 @@ export type ExpenseMaxAggregateInputType = {
   id?: true
   userId?: true
   categoryId?: true
+  accountId?: true
   date?: true
   description?: true
   vendor?: true
@@ -116,6 +125,7 @@ export type ExpenseMaxAggregateInputType = {
   type?: true
   notes?: true
   goalId?: true
+  recurrence?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -124,6 +134,7 @@ export type ExpenseCountAggregateInputType = {
   id?: true
   userId?: true
   categoryId?: true
+  accountId?: true
   date?: true
   description?: true
   vendor?: true
@@ -132,6 +143,7 @@ export type ExpenseCountAggregateInputType = {
   notes?: true
   attachmentKeys?: true
   goalId?: true
+  recurrence?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -227,6 +239,7 @@ export type ExpenseGroupByOutputType = {
   id: string
   userId: string
   categoryId: string | null
+  accountId: string | null
   date: Date
   description: string
   vendor: string | null
@@ -235,6 +248,7 @@ export type ExpenseGroupByOutputType = {
   notes: string | null
   attachmentKeys: string[]
   goalId: string | null
+  recurrence: $Enums.Recurrence
   createdAt: Date
   updatedAt: Date
   _count: ExpenseCountAggregateOutputType | null
@@ -266,6 +280,7 @@ export type ExpenseWhereInput = {
   id?: Prisma.StringFilter<"Expense"> | string
   userId?: Prisma.StringFilter<"Expense"> | string
   categoryId?: Prisma.StringNullableFilter<"Expense"> | string | null
+  accountId?: Prisma.StringNullableFilter<"Expense"> | string | null
   date?: Prisma.DateTimeFilter<"Expense"> | Date | string
   description?: Prisma.StringFilter<"Expense"> | string
   vendor?: Prisma.StringNullableFilter<"Expense"> | string | null
@@ -274,11 +289,13 @@ export type ExpenseWhereInput = {
   notes?: Prisma.StringNullableFilter<"Expense"> | string | null
   attachmentKeys?: Prisma.StringNullableListFilter<"Expense">
   goalId?: Prisma.StringNullableFilter<"Expense"> | string | null
+  recurrence?: Prisma.EnumRecurrenceFilter<"Expense"> | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   category?: Prisma.XOR<Prisma.ExpenseCategoryNullableScalarRelationFilter, Prisma.ExpenseCategoryWhereInput> | null
   goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
+  account?: Prisma.XOR<Prisma.UserAccountNullableScalarRelationFilter, Prisma.UserAccountWhereInput> | null
   ledgerEntries?: Prisma.LedgerEntryListRelationFilter
 }
 
@@ -286,6 +303,7 @@ export type ExpenseOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  accountId?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   vendor?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -294,11 +312,13 @@ export type ExpenseOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   attachmentKeys?: Prisma.SortOrder
   goalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  recurrence?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   category?: Prisma.ExpenseCategoryOrderByWithRelationInput
   goal?: Prisma.GoalOrderByWithRelationInput
+  account?: Prisma.UserAccountOrderByWithRelationInput
   ledgerEntries?: Prisma.LedgerEntryOrderByRelationAggregateInput
 }
 
@@ -309,6 +329,7 @@ export type ExpenseWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ExpenseWhereInput | Prisma.ExpenseWhereInput[]
   userId?: Prisma.StringFilter<"Expense"> | string
   categoryId?: Prisma.StringNullableFilter<"Expense"> | string | null
+  accountId?: Prisma.StringNullableFilter<"Expense"> | string | null
   date?: Prisma.DateTimeFilter<"Expense"> | Date | string
   description?: Prisma.StringFilter<"Expense"> | string
   vendor?: Prisma.StringNullableFilter<"Expense"> | string | null
@@ -317,11 +338,13 @@ export type ExpenseWhereUniqueInput = Prisma.AtLeast<{
   notes?: Prisma.StringNullableFilter<"Expense"> | string | null
   attachmentKeys?: Prisma.StringNullableListFilter<"Expense">
   goalId?: Prisma.StringNullableFilter<"Expense"> | string | null
+  recurrence?: Prisma.EnumRecurrenceFilter<"Expense"> | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   category?: Prisma.XOR<Prisma.ExpenseCategoryNullableScalarRelationFilter, Prisma.ExpenseCategoryWhereInput> | null
   goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
+  account?: Prisma.XOR<Prisma.UserAccountNullableScalarRelationFilter, Prisma.UserAccountWhereInput> | null
   ledgerEntries?: Prisma.LedgerEntryListRelationFilter
 }, "id">
 
@@ -329,6 +352,7 @@ export type ExpenseOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  accountId?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   vendor?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -337,6 +361,7 @@ export type ExpenseOrderByWithAggregationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   attachmentKeys?: Prisma.SortOrder
   goalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  recurrence?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ExpenseCountOrderByAggregateInput
@@ -353,6 +378,7 @@ export type ExpenseScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Expense"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Expense"> | string
   categoryId?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
+  accountId?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
   date?: Prisma.DateTimeWithAggregatesFilter<"Expense"> | Date | string
   description?: Prisma.StringWithAggregatesFilter<"Expense"> | string
   vendor?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
@@ -361,6 +387,7 @@ export type ExpenseScalarWhereWithAggregatesInput = {
   notes?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
   attachmentKeys?: Prisma.StringNullableListFilter<"Expense">
   goalId?: Prisma.StringNullableWithAggregatesFilter<"Expense"> | string | null
+  recurrence?: Prisma.EnumRecurrenceWithAggregatesFilter<"Expense"> | $Enums.Recurrence
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Expense"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Expense"> | Date | string
 }
@@ -374,11 +401,13 @@ export type ExpenseCreateInput = {
   type?: $Enums.ExpenseType
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutExpensesInput
   category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
   goal?: Prisma.GoalCreateNestedOneWithoutExpensesInput
+  account?: Prisma.UserAccountCreateNestedOneWithoutExpensesInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
 }
 
@@ -386,6 +415,7 @@ export type ExpenseUncheckedCreateInput = {
   id?: string
   userId: string
   categoryId?: string | null
+  accountId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
@@ -394,6 +424,7 @@ export type ExpenseUncheckedCreateInput = {
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   goalId?: string | null
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
@@ -408,11 +439,13 @@ export type ExpenseUpdateInput = {
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
   category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
   goal?: Prisma.GoalUpdateOneWithoutExpensesNestedInput
+  account?: Prisma.UserAccountUpdateOneWithoutExpensesNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
 }
 
@@ -420,6 +453,7 @@ export type ExpenseUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -428,6 +462,7 @@ export type ExpenseUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
@@ -437,6 +472,7 @@ export type ExpenseCreateManyInput = {
   id?: string
   userId: string
   categoryId?: string | null
+  accountId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
@@ -445,6 +481,7 @@ export type ExpenseCreateManyInput = {
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   goalId?: string | null
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -458,6 +495,7 @@ export type ExpenseUpdateManyMutationInput = {
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -466,6 +504,7 @@ export type ExpenseUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -474,6 +513,7 @@ export type ExpenseUncheckedUpdateManyInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -500,6 +540,7 @@ export type ExpenseCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
@@ -508,6 +549,7 @@ export type ExpenseCountOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   attachmentKeys?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  recurrence?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -520,6 +562,7 @@ export type ExpenseMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
@@ -527,6 +570,7 @@ export type ExpenseMaxOrderByAggregateInput = {
   type?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  recurrence?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -535,6 +579,7 @@ export type ExpenseMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   description?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
@@ -542,6 +587,7 @@ export type ExpenseMinOrderByAggregateInput = {
   type?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  recurrence?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -656,6 +702,10 @@ export type ExpenseUpdateattachmentKeysInput = {
   push?: string | string[]
 }
 
+export type EnumRecurrenceFieldUpdateOperationsInput = {
+  set?: $Enums.Recurrence
+}
+
 export type ExpenseCreateNestedManyWithoutGoalInput = {
   create?: Prisma.XOR<Prisma.ExpenseCreateWithoutGoalInput, Prisma.ExpenseUncheckedCreateWithoutGoalInput> | Prisma.ExpenseCreateWithoutGoalInput[] | Prisma.ExpenseUncheckedCreateWithoutGoalInput[]
   connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutGoalInput | Prisma.ExpenseCreateOrConnectWithoutGoalInput[]
@@ -714,6 +764,48 @@ export type ExpenseUpdateOneWithoutLedgerEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ExpenseUpdateToOneWithWhereWithoutLedgerEntriesInput, Prisma.ExpenseUpdateWithoutLedgerEntriesInput>, Prisma.ExpenseUncheckedUpdateWithoutLedgerEntriesInput>
 }
 
+export type ExpenseCreateNestedManyWithoutAccountInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutAccountInput, Prisma.ExpenseUncheckedCreateWithoutAccountInput> | Prisma.ExpenseCreateWithoutAccountInput[] | Prisma.ExpenseUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutAccountInput | Prisma.ExpenseCreateOrConnectWithoutAccountInput[]
+  createMany?: Prisma.ExpenseCreateManyAccountInputEnvelope
+  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+}
+
+export type ExpenseUncheckedCreateNestedManyWithoutAccountInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutAccountInput, Prisma.ExpenseUncheckedCreateWithoutAccountInput> | Prisma.ExpenseCreateWithoutAccountInput[] | Prisma.ExpenseUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutAccountInput | Prisma.ExpenseCreateOrConnectWithoutAccountInput[]
+  createMany?: Prisma.ExpenseCreateManyAccountInputEnvelope
+  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+}
+
+export type ExpenseUpdateManyWithoutAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutAccountInput, Prisma.ExpenseUncheckedCreateWithoutAccountInput> | Prisma.ExpenseCreateWithoutAccountInput[] | Prisma.ExpenseUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutAccountInput | Prisma.ExpenseCreateOrConnectWithoutAccountInput[]
+  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutAccountInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutAccountInput[]
+  createMany?: Prisma.ExpenseCreateManyAccountInputEnvelope
+  set?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  delete?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutAccountInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutAccountInput[]
+  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutAccountInput | Prisma.ExpenseUpdateManyWithWhereWithoutAccountInput[]
+  deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
+}
+
+export type ExpenseUncheckedUpdateManyWithoutAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutAccountInput, Prisma.ExpenseUncheckedCreateWithoutAccountInput> | Prisma.ExpenseCreateWithoutAccountInput[] | Prisma.ExpenseUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutAccountInput | Prisma.ExpenseCreateOrConnectWithoutAccountInput[]
+  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutAccountInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutAccountInput[]
+  createMany?: Prisma.ExpenseCreateManyAccountInputEnvelope
+  set?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  delete?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutAccountInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutAccountInput[]
+  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutAccountInput | Prisma.ExpenseUpdateManyWithWhereWithoutAccountInput[]
+  deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
+}
+
 export type ExpenseCreateWithoutUserInput = {
   id?: string
   date: Date | string
@@ -723,16 +815,19 @@ export type ExpenseCreateWithoutUserInput = {
   type?: $Enums.ExpenseType
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
   category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
   goal?: Prisma.GoalCreateNestedOneWithoutExpensesInput
+  account?: Prisma.UserAccountCreateNestedOneWithoutExpensesInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseUncheckedCreateWithoutUserInput = {
   id?: string
   categoryId?: string | null
+  accountId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
@@ -741,6 +836,7 @@ export type ExpenseUncheckedCreateWithoutUserInput = {
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   goalId?: string | null
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
@@ -779,6 +875,7 @@ export type ExpenseScalarWhereInput = {
   id?: Prisma.StringFilter<"Expense"> | string
   userId?: Prisma.StringFilter<"Expense"> | string
   categoryId?: Prisma.StringNullableFilter<"Expense"> | string | null
+  accountId?: Prisma.StringNullableFilter<"Expense"> | string | null
   date?: Prisma.DateTimeFilter<"Expense"> | Date | string
   description?: Prisma.StringFilter<"Expense"> | string
   vendor?: Prisma.StringNullableFilter<"Expense"> | string | null
@@ -787,6 +884,7 @@ export type ExpenseScalarWhereInput = {
   notes?: Prisma.StringNullableFilter<"Expense"> | string | null
   attachmentKeys?: Prisma.StringNullableListFilter<"Expense">
   goalId?: Prisma.StringNullableFilter<"Expense"> | string | null
+  recurrence?: Prisma.EnumRecurrenceFilter<"Expense"> | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
 }
@@ -800,16 +898,19 @@ export type ExpenseCreateWithoutCategoryInput = {
   type?: $Enums.ExpenseType
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutExpensesInput
   goal?: Prisma.GoalCreateNestedOneWithoutExpensesInput
+  account?: Prisma.UserAccountCreateNestedOneWithoutExpensesInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
 }
 
 export type ExpenseUncheckedCreateWithoutCategoryInput = {
   id?: string
   userId: string
+  accountId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
@@ -818,6 +919,7 @@ export type ExpenseUncheckedCreateWithoutCategoryInput = {
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   goalId?: string | null
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
@@ -858,10 +960,12 @@ export type ExpenseCreateWithoutGoalInput = {
   type?: $Enums.ExpenseType
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutExpensesInput
   category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
+  account?: Prisma.UserAccountCreateNestedOneWithoutExpensesInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
 }
 
@@ -869,6 +973,7 @@ export type ExpenseUncheckedCreateWithoutGoalInput = {
   id?: string
   userId: string
   categoryId?: string | null
+  accountId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
@@ -876,6 +981,7 @@ export type ExpenseUncheckedCreateWithoutGoalInput = {
   type?: $Enums.ExpenseType
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
@@ -916,17 +1022,20 @@ export type ExpenseCreateWithoutLedgerEntriesInput = {
   type?: $Enums.ExpenseType
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutExpensesInput
   category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
   goal?: Prisma.GoalCreateNestedOneWithoutExpensesInput
+  account?: Prisma.UserAccountCreateNestedOneWithoutExpensesInput
 }
 
 export type ExpenseUncheckedCreateWithoutLedgerEntriesInput = {
   id?: string
   userId: string
   categoryId?: string | null
+  accountId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
@@ -935,6 +1044,7 @@ export type ExpenseUncheckedCreateWithoutLedgerEntriesInput = {
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   goalId?: string | null
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -964,17 +1074,20 @@ export type ExpenseUpdateWithoutLedgerEntriesInput = {
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
   category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
   goal?: Prisma.GoalUpdateOneWithoutExpensesNestedInput
+  account?: Prisma.UserAccountUpdateOneWithoutExpensesNestedInput
 }
 
 export type ExpenseUncheckedUpdateWithoutLedgerEntriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -983,12 +1096,32 @@ export type ExpenseUncheckedUpdateWithoutLedgerEntriesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type ExpenseCreateManyUserInput = {
+export type ExpenseCreateWithoutAccountInput = {
   id?: string
+  date: Date | string
+  description: string
+  vendor?: string | null
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  type?: $Enums.ExpenseType
+  notes?: string | null
+  attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
+  recurrence?: $Enums.Recurrence
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutExpensesInput
+  category?: Prisma.ExpenseCategoryCreateNestedOneWithoutExpensesInput
+  goal?: Prisma.GoalCreateNestedOneWithoutExpensesInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseUncheckedCreateWithoutAccountInput = {
+  id?: string
+  userId: string
   categoryId?: string | null
   date: Date | string
   description: string
@@ -998,6 +1131,51 @@ export type ExpenseCreateManyUserInput = {
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   goalId?: string | null
+  recurrence?: $Enums.Recurrence
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutExpenseInput
+}
+
+export type ExpenseCreateOrConnectWithoutAccountInput = {
+  where: Prisma.ExpenseWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseCreateWithoutAccountInput, Prisma.ExpenseUncheckedCreateWithoutAccountInput>
+}
+
+export type ExpenseCreateManyAccountInputEnvelope = {
+  data: Prisma.ExpenseCreateManyAccountInput | Prisma.ExpenseCreateManyAccountInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseUpsertWithWhereUniqueWithoutAccountInput = {
+  where: Prisma.ExpenseWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseUpdateWithoutAccountInput, Prisma.ExpenseUncheckedUpdateWithoutAccountInput>
+  create: Prisma.XOR<Prisma.ExpenseCreateWithoutAccountInput, Prisma.ExpenseUncheckedCreateWithoutAccountInput>
+}
+
+export type ExpenseUpdateWithWhereUniqueWithoutAccountInput = {
+  where: Prisma.ExpenseWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseUpdateWithoutAccountInput, Prisma.ExpenseUncheckedUpdateWithoutAccountInput>
+}
+
+export type ExpenseUpdateManyWithWhereWithoutAccountInput = {
+  where: Prisma.ExpenseScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseUpdateManyMutationInput, Prisma.ExpenseUncheckedUpdateManyWithoutAccountInput>
+}
+
+export type ExpenseCreateManyUserInput = {
+  id?: string
+  categoryId?: string | null
+  accountId?: string | null
+  date: Date | string
+  description: string
+  vendor?: string | null
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  type?: $Enums.ExpenseType
+  notes?: string | null
+  attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
+  goalId?: string | null
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1011,16 +1189,19 @@ export type ExpenseUpdateWithoutUserInput = {
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
   goal?: Prisma.GoalUpdateOneWithoutExpensesNestedInput
+  account?: Prisma.UserAccountUpdateOneWithoutExpensesNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1029,6 +1210,7 @@ export type ExpenseUncheckedUpdateWithoutUserInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
@@ -1037,6 +1219,7 @@ export type ExpenseUncheckedUpdateWithoutUserInput = {
 export type ExpenseUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1045,6 +1228,7 @@ export type ExpenseUncheckedUpdateManyWithoutUserInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1052,6 +1236,7 @@ export type ExpenseUncheckedUpdateManyWithoutUserInput = {
 export type ExpenseCreateManyCategoryInput = {
   id?: string
   userId: string
+  accountId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
@@ -1060,6 +1245,7 @@ export type ExpenseCreateManyCategoryInput = {
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
   goalId?: string | null
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1073,16 +1259,19 @@ export type ExpenseUpdateWithoutCategoryInput = {
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
   goal?: Prisma.GoalUpdateOneWithoutExpensesNestedInput
+  account?: Prisma.UserAccountUpdateOneWithoutExpensesNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
 }
 
 export type ExpenseUncheckedUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1091,6 +1280,7 @@ export type ExpenseUncheckedUpdateWithoutCategoryInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
@@ -1099,6 +1289,7 @@ export type ExpenseUncheckedUpdateWithoutCategoryInput = {
 export type ExpenseUncheckedUpdateManyWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1107,6 +1298,7 @@ export type ExpenseUncheckedUpdateManyWithoutCategoryInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1115,6 +1307,7 @@ export type ExpenseCreateManyGoalInput = {
   id?: string
   userId: string
   categoryId?: string | null
+  accountId?: string | null
   date: Date | string
   description: string
   vendor?: string | null
@@ -1122,6 +1315,7 @@ export type ExpenseCreateManyGoalInput = {
   type?: $Enums.ExpenseType
   notes?: string | null
   attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
+  recurrence?: $Enums.Recurrence
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1135,10 +1329,12 @@ export type ExpenseUpdateWithoutGoalInput = {
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
   category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
+  account?: Prisma.UserAccountUpdateOneWithoutExpensesNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
 }
 
@@ -1146,6 +1342,7 @@ export type ExpenseUncheckedUpdateWithoutGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1153,6 +1350,7 @@ export type ExpenseUncheckedUpdateWithoutGoalInput = {
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
@@ -1162,6 +1360,7 @@ export type ExpenseUncheckedUpdateManyWithoutGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1169,6 +1368,77 @@ export type ExpenseUncheckedUpdateManyWithoutGoalInput = {
   type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExpenseCreateManyAccountInput = {
+  id?: string
+  userId: string
+  categoryId?: string | null
+  date: Date | string
+  description: string
+  vendor?: string | null
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  type?: $Enums.ExpenseType
+  notes?: string | null
+  attachmentKeys?: Prisma.ExpenseCreateattachmentKeysInput | string[]
+  goalId?: string | null
+  recurrence?: $Enums.Recurrence
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseUpdateWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
+  category?: Prisma.ExpenseCategoryUpdateOneWithoutExpensesNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutExpensesNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseUncheckedUpdateWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutExpenseNestedInput
+}
+
+export type ExpenseUncheckedUpdateManyWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  type?: Prisma.EnumExpenseTypeFieldUpdateOperationsInput | $Enums.ExpenseType
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentKeys?: Prisma.ExpenseUpdateattachmentKeysInput | string[]
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrence?: Prisma.EnumRecurrenceFieldUpdateOperationsInput | $Enums.Recurrence
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1208,6 +1478,7 @@ export type ExpenseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   userId?: boolean
   categoryId?: boolean
+  accountId?: boolean
   date?: boolean
   description?: boolean
   vendor?: boolean
@@ -1216,11 +1487,13 @@ export type ExpenseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   notes?: boolean
   attachmentKeys?: boolean
   goalId?: boolean
+  recurrence?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
   goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
+  account?: boolean | Prisma.Expense$accountArgs<ExtArgs>
   ledgerEntries?: boolean | Prisma.Expense$ledgerEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.ExpenseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["expense"]>
@@ -1229,6 +1502,7 @@ export type ExpenseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   userId?: boolean
   categoryId?: boolean
+  accountId?: boolean
   date?: boolean
   description?: boolean
   vendor?: boolean
@@ -1237,17 +1511,20 @@ export type ExpenseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   notes?: boolean
   attachmentKeys?: boolean
   goalId?: boolean
+  recurrence?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
   goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
+  account?: boolean | Prisma.Expense$accountArgs<ExtArgs>
 }, ExtArgs["result"]["expense"]>
 
 export type ExpenseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   categoryId?: boolean
+  accountId?: boolean
   date?: boolean
   description?: boolean
   vendor?: boolean
@@ -1256,17 +1533,20 @@ export type ExpenseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   notes?: boolean
   attachmentKeys?: boolean
   goalId?: boolean
+  recurrence?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
   goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
+  account?: boolean | Prisma.Expense$accountArgs<ExtArgs>
 }, ExtArgs["result"]["expense"]>
 
 export type ExpenseSelectScalar = {
   id?: boolean
   userId?: boolean
   categoryId?: boolean
+  accountId?: boolean
   date?: boolean
   description?: boolean
   vendor?: boolean
@@ -1275,15 +1555,17 @@ export type ExpenseSelectScalar = {
   notes?: boolean
   attachmentKeys?: boolean
   goalId?: boolean
+  recurrence?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ExpenseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "categoryId" | "date" | "description" | "vendor" | "amount" | "type" | "notes" | "attachmentKeys" | "goalId" | "createdAt" | "updatedAt", ExtArgs["result"]["expense"]>
+export type ExpenseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "categoryId" | "accountId" | "date" | "description" | "vendor" | "amount" | "type" | "notes" | "attachmentKeys" | "goalId" | "recurrence" | "createdAt" | "updatedAt", ExtArgs["result"]["expense"]>
 export type ExpenseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
   goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
+  account?: boolean | Prisma.Expense$accountArgs<ExtArgs>
   ledgerEntries?: boolean | Prisma.Expense$ledgerEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.ExpenseCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1291,11 +1573,13 @@ export type ExpenseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
   goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
+  account?: boolean | Prisma.Expense$accountArgs<ExtArgs>
 }
 export type ExpenseIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Expense$categoryArgs<ExtArgs>
   goal?: boolean | Prisma.Expense$goalArgs<ExtArgs>
+  account?: boolean | Prisma.Expense$accountArgs<ExtArgs>
 }
 
 export type $ExpensePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1304,12 +1588,14 @@ export type $ExpensePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     user: Prisma.$UserPayload<ExtArgs>
     category: Prisma.$ExpenseCategoryPayload<ExtArgs> | null
     goal: Prisma.$GoalPayload<ExtArgs> | null
+    account: Prisma.$UserAccountPayload<ExtArgs> | null
     ledgerEntries: Prisma.$LedgerEntryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
     categoryId: string | null
+    accountId: string | null
     date: Date
     description: string
     vendor: string | null
@@ -1318,6 +1604,7 @@ export type $ExpensePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     notes: string | null
     attachmentKeys: string[]
     goalId: string | null
+    recurrence: $Enums.Recurrence
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["expense"]>
@@ -1717,6 +2004,7 @@ export interface Prisma__ExpenseClient<T, Null = never, ExtArgs extends runtime.
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   category<T extends Prisma.Expense$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$categoryArgs<ExtArgs>>): Prisma.Prisma__ExpenseCategoryClient<runtime.Types.Result.GetResult<Prisma.$ExpenseCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   goal<T extends Prisma.Expense$goalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$goalArgs<ExtArgs>>): Prisma.Prisma__GoalClient<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  account<T extends Prisma.Expense$accountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$accountArgs<ExtArgs>>): Prisma.Prisma__UserAccountClient<runtime.Types.Result.GetResult<Prisma.$UserAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   ledgerEntries<T extends Prisma.Expense$ledgerEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$ledgerEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LedgerEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1750,6 +2038,7 @@ export interface ExpenseFieldRefs {
   readonly id: Prisma.FieldRef<"Expense", 'String'>
   readonly userId: Prisma.FieldRef<"Expense", 'String'>
   readonly categoryId: Prisma.FieldRef<"Expense", 'String'>
+  readonly accountId: Prisma.FieldRef<"Expense", 'String'>
   readonly date: Prisma.FieldRef<"Expense", 'DateTime'>
   readonly description: Prisma.FieldRef<"Expense", 'String'>
   readonly vendor: Prisma.FieldRef<"Expense", 'String'>
@@ -1758,6 +2047,7 @@ export interface ExpenseFieldRefs {
   readonly notes: Prisma.FieldRef<"Expense", 'String'>
   readonly attachmentKeys: Prisma.FieldRef<"Expense", 'String[]'>
   readonly goalId: Prisma.FieldRef<"Expense", 'String'>
+  readonly recurrence: Prisma.FieldRef<"Expense", 'Recurrence'>
   readonly createdAt: Prisma.FieldRef<"Expense", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Expense", 'DateTime'>
 }
@@ -2191,6 +2481,25 @@ export type Expense$goalArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   include?: Prisma.GoalInclude<ExtArgs> | null
   where?: Prisma.GoalWhereInput
+}
+
+/**
+ * Expense.account
+ */
+export type Expense$accountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserAccount
+   */
+  select?: Prisma.UserAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserAccount
+   */
+  omit?: Prisma.UserAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserAccountInclude<ExtArgs> | null
+  where?: Prisma.UserAccountWhereInput
 }
 
 /**

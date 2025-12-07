@@ -3,30 +3,37 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState, useId } from "react";
 import Link from "next/link";
 import {
-  ArrowDownRight,
   ArrowUpRight,
   BarChart2,
+  Banknote,
   ClipboardList,
   Info,
   LineChart,
   ListChecks,
   Moon,
   Menu,
+  RefreshCw,
   Settings,
   Sparkles,
   Sun,
   TrendingUp,
   Wallet2,
   Target,
+  PiggyBank,
+  FileUp,
 } from "lucide-react";
+import blueprint from "@/data/category-blueprints.json";
 import { GlassPanel } from "@/components/glass-panel";
 import { StatusBadge } from "@/components/status-badge";
+import { ReconciliationDialog } from "@/components/reconciliation-dialog";
 import { ToastProvider, useToast } from "@/components/toast-provider";
 import type { FloorBalance, GoalItem, VendorPaymentRecord } from "@/data/mock";
 import { formatCurrency, formatINR } from "@/lib/format";
 
 const navItems = [
   { id: "dashboard", label: "Dashboard", icon: LineChart },
+  { id: "income", label: "Income", icon: PiggyBank },
+  { id: "investments", label: "Investments", icon: TrendingUp },
   { id: "expenses", label: "Expenses", icon: ClipboardList },
   { id: "payments", label: "Payments", icon: Wallet2 },
   { id: "ledger", label: "Ledger", icon: BarChart2 },
@@ -35,12 +42,6 @@ const navItems = [
 
 type SectionId = (typeof navItems)[number]["id"];
 const PAGE_SIZE = 10;
-type LedgerSummaryRow = {
-  id: string;
-  floor: string;
-  totalShare: number;
-  balance: number;
-};
 type LedgerTableRow = {
   id: string;
   dateLabel: string;
@@ -72,6 +73,9 @@ type ExpenseEntry = {
   notes?: string;
   attachment?: UploadedAttachment;
   goal?: string;
+  recurrence?: Recurrence;
+  accountId?: string | null;
+  accountName?: string | null;
 };
 type ExpenseFormData = {
   date: string;
@@ -81,6 +85,8 @@ type ExpenseFormData = {
   notes?: string;
   attachment?: UploadedAttachment;
   goal?: string;
+  recurrence?: Recurrence;
+  accountId?: string | null;
 };
 type UploadedAttachment = {
   key: string;
@@ -134,17 +140,20 @@ type PeerTransferFormData = {
   amount: string;
   date: string;
   reference?: string;
+  recurrence?: Recurrence;
 };
 type VendorPaymentFormData = {
   vendor: string;
   service: string;
   amount: string;
   from: string;
+  accountId?: string;
   invoiceDate: string;
   dueDate: string;
   method: string;
   reference: string;
   status: VendorPaymentRecord["status"];
+  recurrence?: Recurrence;
 };
 type PaymentFormSubmission =
   | { kind: "peer"; data: PeerTransferFormData }
@@ -156,8 +165,8 @@ type SortState<K extends string = string> = {
   direction: SortDirection;
 };
 
-const CUSTOM_CATEGORY_VALUE = "__custom-category";
-const CUSTOM_GOAL_VALUE = "__custom-project";
+type Recurrence = "NONE" | "WEEKLY" | "MONTHLY" | "QUARTERLY" | "YEARLY";
+
 const getInitials = (name: string) =>
   name
     .split(" ")
@@ -168,34 +177,84 @@ const getInitials = (name: string) =>
     .toUpperCase();
 
 type AddExpenseFormProps = {
-  categories: string[];
-  goals: string[];
-  floors: string[];
-  onAddCategory: (label: string) => void;
-  onAddGoal: (label: string) => void;
-  onUploadAttachment: (file: File) => Promise<UploadedAttachment>;
+  expenseCategories: MetadataCategory[];
+  accounts: AccountItem[];
   onSubmit: (expense: ExpenseFormData) => void;
 };
 type AddExpenseFormComponentProps = AddExpenseFormProps & { onSubmitted?: () => void };
 
-const defaultCategories = [
-  "Electricity",
-  "Lift",
-  "Water",
-  "Advance (Home Pool)",
-  "Cleaning Services",
-  "Repair",
-  "Renovation",
-  "Miscellaneous",
-];
 type GoalFormValues = Omit<GoalItem, "id">;
 
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const recurrenceOptions: Recurrence[] = ["NONE", "WEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"];
 type Alert = {
   id: string;
   title: string;
   detail: string;
   type: "settlement" | "budget" | "reminder";
+};
+type IncomeEntry = {
+  id: string;
+  categoryId: string;
+  categoryName: string;
+  categorySlug: string;
+  accountId: string | null;
+  accountName: string | null;
+  accountCategory: string | null;
+  amount: number;
+  currency: string;
+  receivedDate: string;
+  description: string;
+  notes?: string | null;
+  recurrence?: Recurrence;
+};
+type IncomeFormData = {
+  amount: number;
+  categoryId: string;
+  accountId?: string | null;
+  receivedDate: string;
+  currency: string;
+  description?: string;
+  notes?: string;
+  recurrence?: Recurrence;
+};
+type AccountItem = {
+  id: string;
+  name: string;
+  category: string;
+  currency: string;
+  balance?: {
+    available: number;
+    cleared: number;
+    pending: number;
+  };
+  recent?: {
+    id: string;
+    amount: number;
+    type: string;
+    description: string;
+    reference?: string | null;
+    cleared: boolean;
+    postedAt: string;
+  }[];
+};
+type InvestmentEntry = {
+  id: string;
+  date: string;
+  accountId: string | null;
+  accountName: string;
+  currency: string;
+  amount: number;
+  note?: string;
+  description: string;
+  recurrence?: Recurrence;
+};
+type MetadataCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  isActive: boolean;
+  group?: string;
 };
 
 export default function Home() {
@@ -226,20 +285,44 @@ function DashboardApp() {
     [pushToast],
   );
   const [activeSection, setActiveSection] = useState<SectionId>("dashboard");
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    if (typeof window === "undefined") return "dark";
-    const stored = window.localStorage.getItem("xp-theme");
-    return stored === "light" || stored === "dark" ? stored : "dark";
-  });
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [expenses, setExpenses] = useState<ExpenseEntry[]>([]);
-  const [categories, setCategories] = useState<string[]>(defaultCategories);
-  const [goals, setGoals] = useState<string[]>([]);
   const [goalList, setGoalList] = useState<GoalItem[]>([]);
   const [floorBalances, setFloorBalances] = useState<FloorBalance[]>([]);
   const [ledgerEntries, setLedgerEntries] = useState<LedgerTableRow[]>([]);
+  const [incomeEntries, setIncomeEntries] = useState<IncomeEntry[]>([]);
+  const [incomeCategories, setIncomeCategories] = useState<MetadataCategory[]>([]);
+  const [expenseCategories, setExpenseCategories] = useState<MetadataCategory[]>([]);
+  const [accounts, setAccounts] = useState<AccountItem[]>([]);
+  const [investmentEntries, setInvestmentEntries] = useState<InvestmentEntry[]>([]);
+  const toggleIncomeRecurring = (id: string, recurrence: Recurrence) => {
+    setIncomeEntries((prev) =>
+      prev.map((entry) =>
+        entry.id === id ? { ...entry, recurrence } : entry,
+      ),
+    );
+  };
+  const toggleExpenseRecurring = (id: string, recurrence: Recurrence) => {
+    setExpenses((prev) =>
+      prev.map((entry) =>
+        entry.id === id ? { ...entry, recurrence } : entry,
+      ),
+    );
+  };
+  const toggleInvestmentRecurring = (id: string, recurrence: Recurrence) => {
+    setInvestmentEntries((prev) =>
+      prev.map((entry) =>
+        entry.id === id ? { ...entry, recurrence } : entry,
+      ),
+    );
+  };
   const [addExpenseOpen, setAddExpenseOpen] = useState(false);
+  const [addIncomeOpen, setAddIncomeOpen] = useState(false);
+  const [addInvestmentOpen, setAddInvestmentOpen] = useState(false);
   const [addPaymentOpen, setAddPaymentOpen] = useState(false);
+  const [addTransferOpen, setAddTransferOpen] = useState(false);
+  const [reconcileOpen, setReconcileOpen] = useState(false);
   const [goalModalOpen, setGoalModalOpen] = useState(false);
   const [goalEditing, setGoalEditing] = useState<GoalItem | null>(null);
   const [profileEditOpen, setProfileEditOpen] = useState(false);
@@ -247,6 +330,80 @@ function DashboardApp() {
     primary: "INR",
     secondary: null,
   });
+  const fetchAccountBalances = useCallback(async () => {
+    try {
+      const response = await fetch("/api/accounts", { cache: "no-store" });
+      if (!response.ok) throw new Error("Failed to load accounts");
+      const payload = await response.json();
+      if (Array.isArray(payload?.accounts)) {
+        setAccounts((previous) => {
+          const map = new Map(previous.map((account) => [account.id, account]));
+          payload.accounts.forEach((account: AccountItem) => {
+            map.set(account.id, {
+              ...(map.get(account.id) ?? account),
+              balance: account.balance,
+              recent: account.recent,
+            });
+          });
+          return Array.from(map.values());
+        });
+      }
+    } catch (error) {
+      console.error("Failed to load account balances", error);
+    }
+  }, []);
+  const markTransactionsCleared = useCallback(
+    async (ids: string[]) => {
+      if (!ids.length) return;
+      try {
+        const response = await fetch("/api/accounts/clear", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ids }),
+        });
+        if (!response.ok) throw new Error("Failed to clear transactions");
+        await fetchAccountBalances();
+      } catch (error) {
+        console.error("Failed to clear transactions", error);
+      }
+    },
+    [fetchAccountBalances],
+  );
+  const allowedCurrencies = useMemo(
+    () => Array.from(new Set([currencyPreferences.primary, currencyPreferences.secondary].filter(Boolean) as string[])),
+    [currencyPreferences],
+  );
+  const [displayCurrency, setDisplayCurrency] = useState<string>("INR");
+  const cycleCurrency = useCallback(() => {
+    if (!allowedCurrencies.length) return;
+    const currentIndex = allowedCurrencies.indexOf(displayCurrency);
+    const next = allowedCurrencies[(currentIndex + 1) % allowedCurrencies.length];
+    setDisplayCurrency(next);
+  }, [allowedCurrencies, displayCurrency]);
+  useEffect(() => {
+    if (investmentEntries.length) return;
+    const derived = accounts
+      .filter((account) => account.category === "INVESTMENT" || account.category === "DEPOSIT")
+      .flatMap((account) =>
+        (account.recent ?? [])
+          .filter((tx) => tx.amount > 0)
+          .map((tx) => ({
+            id: tx.id,
+            date: tx.postedAt.slice(0, 10),
+            accountId: account.id,
+            accountName: account.name,
+            currency: account.currency,
+            amount: tx.amount,
+            note: tx.reference ?? undefined,
+            description: tx.description ?? `${account.name} contribution`,
+            recurrence: "NONE" as Recurrence,
+          })),
+      )
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    if (derived.length) {
+      setInvestmentEntries(derived);
+    }
+  }, [accounts, investmentEntries.length]);
   // Single user app - hardcoded default user
   const currentUser = useMemo(() => ({
     id: "default-user",
@@ -262,17 +419,6 @@ function DashboardApp() {
     [vendorPaymentRecords],
   );
   const floorOptions = useMemo(() => floorBalances.map((floor) => floor.floor), [floorBalances]);
-  const totalPayable = useMemo(
-    () => floorBalances.filter((floor) => floor.balance < 0).reduce((sum, floor) => sum + floor.balance, 0),
-    [floorBalances],
-  );
-  useEffect(() => {
-    setGoals((prev) => {
-      const names = goalList.map((goal) => goal.name);
-      const combined = new Set([...prev, ...names]);
-      return Array.from(combined);
-    });
-  }, [goalList]);
   const sortedExpenses = useMemo(
     () =>
       [...expenses].sort(
@@ -286,6 +432,53 @@ function DashboardApp() {
     const sum = monthlyTrend.reduce((acc, row) => acc + row.total, 0);
     return sum / monthlyTrend.length;
   }, [monthlyTrend]);
+  const currentMonthKey = new Date().toISOString().slice(0, 7);
+  const monthlyExpenseTotal = useMemo(
+    () =>
+      expenses
+        .filter((expense) => expense.date.startsWith(currentMonthKey))
+        .reduce((sum, expense) => sum + expense.amount, 0),
+    [expenses, currentMonthKey],
+  );
+  const monthlyIncomeTotal = useMemo(
+    () =>
+      incomeEntries
+        .filter((income) => income.receivedDate.startsWith(currentMonthKey) && income.currency === displayCurrency)
+        .reduce((sum, income) => sum + income.amount, 0),
+    [incomeEntries, currentMonthKey, displayCurrency],
+  );
+  const budgetCap = 100000;
+  const netBalance = useMemo(
+    () =>
+      accounts
+        .filter((account) => account.currency === displayCurrency)
+        .reduce((sum, account) => sum + (account.balance?.available ?? 0), 0),
+    [accounts, displayCurrency],
+  );
+  const calcUpcomingImpact = useCallback(
+    (days: number) => {
+      const now = new Date();
+      const horizon = new Date();
+      horizon.setDate(now.getDate() + days);
+      const upcomingIncome = incomeEntries
+        .filter((income) => {
+          const d = new Date(income.receivedDate);
+          return d > now && d <= horizon && income.currency === displayCurrency;
+        })
+        .reduce((sum, income) => sum + income.amount, 0);
+      const upcomingBills = vendorPaymentRecords
+        .filter((bill) => {
+          if (!bill.dueDate) return false;
+          const d = new Date(bill.dueDate);
+          return d > now && d <= horizon && bill.status === "DUE";
+        })
+        .reduce((sum, bill) => sum + bill.amount, 0);
+      return upcomingIncome - upcomingBills;
+    },
+    [incomeEntries, vendorPaymentRecords, displayCurrency],
+  );
+  const monthToDateRemaining = budgetCap - monthlyExpenseTotal;
+  const upcomingImpact30 = calcUpcomingImpact(30);
   const categoryBreakdown = useMemo(() => {
     const totals: Record<string, number> = {};
     sortedExpenses.forEach((expense) => {
@@ -305,7 +498,7 @@ function DashboardApp() {
       list.push({
         id: `alert-settlement-${largestDebt.id}`,
         title: "Pending settlement",
-        detail: `${largestDebt.floor} owes ${formatINR(Math.abs(largestDebt.balance))} to the pool.`,
+        detail: `${largestDebt.floor} owes ${formatCurrency(Math.abs(largestDebt.balance), displayCurrency)} to the pool.`,
         type: "settlement",
       });
     }
@@ -313,7 +506,7 @@ function DashboardApp() {
       list.push({
         id: "alert-budget",
         title: "Budget threshold",
-        detail: `Monthly average spend is ${formatINR(monthlyAverage)}.`,
+        detail: `Monthly average spend is ${formatCurrency(monthlyAverage, displayCurrency)}.`,
         type: "budget",
       });
     }
@@ -341,15 +534,7 @@ function DashboardApp() {
       });
     }
     return list;
-  }, [floorBalances, monthlyAverage, vendorPaymentRecords]);
-  const handleAddCategory = (label: string) => {
-    setCategories((prev) =>
-      prev.includes(label) ? prev : [...prev, label],
-    );
-  };
-  const handleAddProject = (label: string) => {
-    setGoals((prev) => (prev.includes(label) ? prev : [...prev, label]));
-  };
+  }, [floorBalances, monthlyAverage, vendorPaymentRecords, displayCurrency]);
   const handleSaveGoal = async (goal: GoalFormValues) => {
     try {
       if (goalEditing) {
@@ -377,7 +562,6 @@ function DashboardApp() {
           setGoalList((prev) => [data.goal, ...prev]);
         }
       }
-      setGoals((prev) => (prev.includes(goal.name) ? prev : [...prev, goal.name]));
       notifySuccess(goalEditing ? "Project updated" : "Project added", goal.name);
     } catch (error) {
       console.error("Failed to save project", error);
@@ -386,10 +570,6 @@ function DashboardApp() {
       setGoalEditing(null);
       setGoalModalOpen(false);
     }
-  };
-  const handleUserChange = (userId: string) => {
-    void userId;
-    // No-op for single user app
   };
   const handleSaveProfile = async (updated: ResidentProfile) => {
     void updated;
@@ -401,38 +581,48 @@ function DashboardApp() {
     let ignore = false;
     const bootstrap = async () => {
       try {
-        const [
-          expensesRes,
-          vendorRes,
-          projectsRes,
-          ledgerRes,
-          metadataRes,
-        ] = await Promise.all([
-          fetch("/api/expenses", { cache: "no-store" }),
-          fetch("/api/vendor-payments", { cache: "no-store" }),
-          fetch("/api/goals", { cache: "no-store" }),
-          fetch("/api/ledger", { cache: "no-store" }),
-          fetch("/api/metadata", { cache: "no-store" }),
-        ]);
-        if (!expensesRes.ok) throw new Error("Failed to load expenses");
-        if (!vendorRes.ok) throw new Error("Failed to load vendor payments");
-        if (!projectsRes.ok) throw new Error("Failed to load goals");
-        if (!ledgerRes.ok) throw new Error("Failed to load ledger");
-        if (!metadataRes.ok) throw new Error("Failed to load metadata");
+      const [
+        expensesRes,
+        vendorRes,
+        projectsRes,
+        ledgerRes,
+        metadataRes,
+        incomeRes,
+        accountsRes,
+      ] = await Promise.all([
+        fetch("/api/expenses", { cache: "no-store" }),
+        fetch("/api/vendor-payments", { cache: "no-store" }),
+        fetch("/api/goals", { cache: "no-store" }),
+        fetch("/api/ledger", { cache: "no-store" }),
+        fetch("/api/metadata", { cache: "no-store" }),
+        fetch("/api/income", { cache: "no-store" }),
+        fetch("/api/accounts", { cache: "no-store" }),
+      ]);
+      if (!expensesRes.ok) throw new Error("Failed to load expenses");
+      if (!vendorRes.ok) throw new Error("Failed to load vendor payments");
+      if (!projectsRes.ok) throw new Error("Failed to load goals");
+      if (!ledgerRes.ok) throw new Error("Failed to load ledger");
+      if (!metadataRes.ok) throw new Error("Failed to load metadata");
+      if (!incomeRes.ok) throw new Error("Failed to load income");
+      if (!accountsRes.ok) throw new Error("Failed to load accounts");
 
-        const [
-          expensesData,
-          vendorData,
-          projectsData,
-          ledgerData,
-          metadataData,
-        ] = await Promise.all([
-          expensesRes.json(),
-          vendorRes.json(),
-          projectsRes.json(),
-          ledgerRes.json(),
-          metadataRes.json(),
-        ]);
+      const [
+        expensesData,
+        vendorData,
+        projectsData,
+        ledgerData,
+        metadataData,
+        incomeData,
+        accountsData,
+      ] = await Promise.all([
+        expensesRes.json(),
+        vendorRes.json(),
+        projectsRes.json(),
+        ledgerRes.json(),
+        metadataRes.json(),
+        incomeRes.json(),
+        accountsRes.json(),
+      ]);
         if (ignore) return;
 
         if (metadataData?.currencies?.selected) {
@@ -441,15 +631,34 @@ function DashboardApp() {
             secondary: metadataData.currencies.selected.secondary ?? null,
           });
         }
+        if (Array.isArray(metadataData?.categories?.income)) {
+          setIncomeCategories(
+            metadataData.categories.income.filter((category: MetadataCategory) => category.isActive !== false),
+          );
+        }
+        if (Array.isArray(metadataData?.categories?.expense)) {
+          const activeExpenses = metadataData.categories.expense.filter(
+            (category: MetadataCategory) => category.isActive !== false,
+          );
+          const enriched = activeExpenses.map((category: MetadataCategory) => ({
+            ...category,
+            group: deriveCategoryGroup(category.slug),
+          }));
+          setExpenseCategories(enriched);
+        }
+        if (Array.isArray(accountsData?.accounts)) {
+          setAccounts(accountsData.accounts);
+        } else if (Array.isArray(metadataData?.accounts)) {
+          setAccounts(metadataData.accounts);
+        }
 
         if (Array.isArray(expensesData.expenses)) {
-          setExpenses(expensesData.expenses);
-        }
-        if (Array.isArray(expensesData.categories)) {
-          setCategories((prev) => {
-            const merged = new Set([...prev, ...expensesData.categories]);
-            return Array.from(merged);
+          const normalizedExpenses = expensesData.expenses.map((expense: ExpenseEntry & { isRecurring?: boolean }) => {
+            const { isRecurring: legacyRecurring, ...rest } = expense;
+            const recurrence = expense.recurrence ?? (legacyRecurring ? "MONTHLY" : "NONE") ?? "NONE";
+            return { ...rest, recurrence };
           });
+          setExpenses(normalizedExpenses);
         }
         if (Array.isArray(vendorData.vendorPayments)) {
           setVendorPaymentRecords(
@@ -482,6 +691,14 @@ function DashboardApp() {
           });
           setLedgerEntries(mapped);
         }
+        if (Array.isArray(incomeData?.incomes)) {
+          const normalizedIncome = incomeData.incomes.map((entry: IncomeEntry & { isRecurring?: boolean }) => {
+            const { isRecurring: legacyRecurring, ...rest } = entry;
+            const recurrence = entry.recurrence ?? (legacyRecurring ? "MONTHLY" : "NONE") ?? "NONE";
+            return { ...rest, recurrence };
+          });
+          setIncomeEntries(normalizedIncome);
+        }
       } catch (error) {
         console.error("Failed to load dashboard data", error);
         notifyError("Failed to load dashboard data", error);
@@ -492,6 +709,15 @@ function DashboardApp() {
       ignore = true;
     };
   }, [notifyError]);
+
+  useEffect(() => {
+    if (!allowedCurrencies.length) return;
+    setDisplayCurrency((prev) => (allowedCurrencies.includes(prev) ? prev : allowedCurrencies[0]));
+  }, [allowedCurrencies]);
+
+  useEffect(() => {
+    void fetchAccountBalances();
+  }, [fetchAccountBalances]);
   const handleAddExpense = async (data: ExpenseFormData) => {
     try {
       const response = await fetch("/api/expenses", {
@@ -502,10 +728,14 @@ function DashboardApp() {
       if (!response.ok) throw new Error("Failed to create expense");
       const payload = await response.json();
       if (payload?.expense) {
-        setExpenses((prev) => [payload.expense, ...prev]);
-        setCategories((prev) =>
-          prev.includes(payload.expense.category) ? prev : [...prev, payload.expense.category],
-        );
+        const { isRecurring, ...expense } = payload.expense as ExpenseEntry & { isRecurring?: boolean };
+        setExpenses((prev) => [
+          {
+            ...expense,
+            recurrence: data.recurrence ?? (isRecurring ? "MONTHLY" : "NONE") ?? "NONE",
+          },
+          ...prev,
+        ]);
         notifySuccess("Expense saved", `${payload.expense.category} · ${formatINR(payload.expense.amount)}`);
       }
       if (payload?.ledgerEntry) {
@@ -526,10 +756,44 @@ function DashboardApp() {
           ...prev,
         ]);
       }
+      await fetchAccountBalances();
       await refreshFloors();
     } catch (error) {
       console.error("Failed to add expense", error);
       notifyError("Failed to add expense", error);
+    }
+  };
+  const handleAddIncome = async (data: IncomeFormData) => {
+    try {
+      const response = await fetch("/api/income", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.income) {
+        const message =
+          (payload && typeof payload.error === "string" && payload.error) ||
+          (await response.text().catch(() => null)) ||
+          "Failed to add income";
+        throw new Error(message);
+      }
+      const { isRecurring, ...income } = payload.income as IncomeEntry & { isRecurring?: boolean };
+      setIncomeEntries((prev) => [
+        {
+          ...income,
+          recurrence: data.recurrence ?? (isRecurring ? "MONTHLY" : "NONE") ?? "NONE",
+        },
+        ...prev,
+      ]);
+      notifySuccess(
+        "Income saved",
+        `${payload.income.categoryName} · ${formatCurrency(payload.income.amount, payload.income.currency)}`,
+      );
+      await fetchAccountBalances();
+    } catch (error) {
+      console.error("Failed to add income", error);
+      notifyError("Failed to add income", error);
     }
   };
   const handleAddPayment = async (payload: PaymentFormSubmission) => {
@@ -581,6 +845,7 @@ function DashboardApp() {
           vendor: payload.data.vendor,
           service: payload.data.service,
           from: payload.data.from,
+          accountId: payload.data.accountId,
           amount: amountValue,
           invoiceDate: payload.data.invoiceDate,
           dueDate: payload.data.dueDate,
@@ -619,9 +884,39 @@ function DashboardApp() {
       notifyError("Failed to add payment", error);
     }
   };
+  const handleAddTransfer = async (payload: {
+    fromAccountId: string;
+    toAccountId: string;
+    amount: number;
+    date: string;
+    reference?: string;
+  }) => {
+    try {
+      const response = await fetch("/api/transfers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message = (data && typeof data.error === "string" && data.error) || "Failed to create transfer";
+        throw new Error(message);
+      }
+      notifySuccess("Transfer saved", `${payload.amount} moved`);
+      await fetchAccountBalances();
+    } catch (error) {
+      console.error("Failed to create transfer", error);
+      notifyError("Failed to create transfer", error);
+    }
+  };
   const recentTransfers = useMemo(() => transferRecords.slice(0, 4), [transferRecords]);
-  const ledgerSummaryRows = useMemo(() => buildLedgerSummaryData(expenses, floorBalances), [expenses, floorBalances]);
   const ledgerTableEntries = ledgerEntries;
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem("xp-theme");
+    const initial = stored === "light" || stored === "dark" ? stored : "dark";
+    setTheme(initial);
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -726,6 +1021,53 @@ function DashboardApp() {
       throw error;
     }
   };
+  const handleAttachToExpense = async (expenseId: string, file: File) => {
+    try {
+      const uploaded = await uploadAttachment(file);
+      const response = await fetch("/api/expenses", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: expenseId, attachmentKey: uploaded.url }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.expense) {
+        const message =
+          (payload && typeof payload.error === "string" && payload.error) ||
+          (await response.text().catch(() => null)) ||
+          "Failed to attach file";
+        throw new Error(message);
+      }
+      setExpenses((prev) =>
+        prev.map((expense) => (expense.id === expenseId ? { ...expense, attachment: uploaded } : expense)),
+      );
+      notifySuccess("Attachment added", uploaded.name);
+    } catch (error) {
+      console.error("Failed to attach to expense", error);
+      notifyError("Failed to attach to expense", error);
+    }
+  };
+  const handleAddInvestment = (payload: {
+    date: string;
+    accountId: string | null;
+    amount: number;
+    note?: string;
+    description?: string;
+    recurrence?: Recurrence;
+  }) => {
+    const account = accounts.find((acct) => acct.id === payload.accountId);
+    const entry: InvestmentEntry = {
+      id: `inv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      date: payload.date,
+      accountId: account?.id ?? null,
+      accountName: account?.name ?? "Unassigned",
+      currency: account?.currency ?? "INR",
+      amount: payload.amount,
+      note: payload.note?.trim() || undefined,
+      description: payload.description?.trim() || `${account?.name ?? "Investment"} · ${payload.amount}`,
+      recurrence: payload.recurrence ?? "NONE",
+    };
+    setInvestmentEntries((prev) => [entry, ...prev]);
+  };
   const refreshFloors = async () => {
     try {
       const response = await fetch("/api/floors", { cache: "no-store" });
@@ -777,19 +1119,35 @@ function DashboardApp() {
       console.error("Failed to refresh vendor payments", error);
     }
   };
-  const addExpenseProps = {
-    categories,
-    goals,
-    floors: floorOptions,
-    onAddCategory: handleAddCategory,
-    onAddGoal: handleAddProject,
-    onUploadAttachment: uploadAttachment,
-    onSubmit: handleAddExpense,
+  const refreshIncome = async () => {
+    try {
+      const response = await fetch("/api/income", { cache: "no-store" });
+      if (!response.ok) throw new Error("Failed to refresh income");
+      const data = await response.json();
+      if (Array.isArray(data.incomes)) {
+        setIncomeEntries(data.incomes);
+      }
+    } catch (error) {
+      console.error("Failed to refresh income entries", error);
+    }
   };
+const addExpenseProps = {
+  expenseCategories,
+  accounts,
+  onSubmit: handleAddExpense,
+};
   const openAddExpenseForm = () => setAddExpenseOpen(true);
   const closeAddExpenseForm = () => setAddExpenseOpen(false);
+  const openAddIncomeForm = () => setAddIncomeOpen(true);
+  const closeAddIncomeForm = () => setAddIncomeOpen(false);
+  const openAddInvestmentForm = () => setAddInvestmentOpen(true);
+  const closeAddInvestmentForm = () => setAddInvestmentOpen(false);
   const openAddPaymentForm = () => setAddPaymentOpen(true);
   const closeAddPaymentForm = () => setAddPaymentOpen(false);
+  const openAddTransferForm = () => setAddTransferOpen(true);
+  const closeAddTransferForm = () => setAddTransferOpen(false);
+  const openReconcile = () => setReconcileOpen(true);
+  const closeReconcile = () => setReconcileOpen(false);
   const openAddProjectForm = () => {
     setGoalEditing(null);
     setGoalModalOpen(true);
@@ -808,10 +1166,45 @@ function DashboardApp() {
       {addExpenseOpen && (
         <AddExpenseDialog addExpenseProps={addExpenseProps} onClose={closeAddExpenseForm} />
       )}
+      {addTransferOpen && (
+        <AddTransferDialog accounts={accounts} onClose={closeAddTransferForm} onSubmit={handleAddTransfer} />
+      )}
+      {reconcileOpen && (
+        <ReconciliationDialog
+          accounts={accounts}
+          onClose={closeReconcile}
+          onMarkCleared={markTransactionsCleared}
+          onRefresh={fetchAccountBalances}
+        />
+      )}
+      {addIncomeOpen && (
+        <AddIncomeDialog
+          categories={incomeCategories}
+          accounts={accounts}
+          defaultCurrency={displayCurrency}
+          currencyOptions={allowedCurrencies}
+          onClose={closeAddIncomeForm}
+          onSubmit={async (payload) => {
+            await handleAddIncome(payload);
+            closeAddIncomeForm();
+          }}
+        />
+      )}
+      {addInvestmentOpen && (
+        <AddInvestmentDialog
+          accounts={accounts.filter((account) => account.category === "INVESTMENT")}
+          onClose={closeAddInvestmentForm}
+          onSubmit={(payload) => {
+            handleAddInvestment(payload);
+            closeAddInvestmentForm();
+          }}
+        />
+      )}
       {addPaymentOpen && (
         <AddPaymentDialog
           floors={floorOptions}
           vendors={vendorNameOptions}
+          accounts={accounts}
           onClose={closeAddPaymentForm}
           onSubmit={async (payload) => {
             await handleAddPayment(payload);
@@ -872,29 +1265,99 @@ function DashboardApp() {
               {theme === "dark" ? "Light" : "Dark"}
             </button>
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-white/10 bg-gradient-to-r from-amber-400/25 via-sky-400/20 to-pink-500/20 p-4 text-xs text-white shadow-lg shadow-amber-500/10 lg:gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 text-white shadow-inner shadow-amber-500/30">
+                <RefreshCw className="h-4 w-4" />
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-[11px] uppercase tracking-[0.3em] text-white/80">Display currency</p>
+                <p className="text-sm font-semibold leading-tight">
+                  {displayCurrency}
+                  {allowedCurrencies.length > 1 && (
+                    <span className="pl-2 text-white/70">
+                      ↺ tap a chip to switch
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2 lg:gap-3">
+              {allowedCurrencies.map((currency) => {
+                const active = currency === displayCurrency;
+                return (
+                  <button
+                    key={currency}
+                    type="button"
+                    onClick={() => setDisplayCurrency(currency)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? "border border-white/70 bg-white/20 text-slate-900 shadow-[0_10px_30px_rgba(255,255,255,0.35)]"
+                        : "border border-white/40 bg-white/5 text-white hover:border-white/60 hover:bg-white/10"
+                    }`}
+                  >
+                    {currency}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           {activeSection === "dashboard" && (
             <DashboardSection
               recentTransfers={recentTransfers}
               monthlyAverage={monthlyAverage}
+              monthlyIncomeTotal={monthlyIncomeTotal}
+              monthlyExpenseTotal={monthlyExpenseTotal}
+              netBalance={netBalance}
+              upcomingImpact30={upcomingImpact30}
+              monthToDateRemaining={monthToDateRemaining}
+              budgetCap={budgetCap}
+              displayCurrency={displayCurrency}
               monthlyTrend={monthlyTrend}
-              ledgerSummary={ledgerSummaryRows}
               categoryBreakdown={categoryBreakdown}
               recentExpenses={recentExpensesList}
               projectsData={goalList}
+              vendorPaymentRecords={vendorPaymentRecords}
               onAddExpenseClick={openAddExpenseForm}
-              onAddPaymentClick={openAddPaymentForm}
-              currentUser={currentUser}
-              onUserChange={handleUserChange}
-              userProfiles={[]}
-              floorBalances={[]}
-              totalPayable={totalPayable}
+              onAddIncomeClick={openAddIncomeForm}
               alerts={alerts}
+            />
+          )}
+          {activeSection === "income" && (
+            <IncomeSection
+              incomes={incomeEntries}
+              accounts={accounts}
+              categories={incomeCategories}
+              defaultCurrency={displayCurrency}
+              displayCurrency={displayCurrency}
+              onCycleCurrency={cycleCurrency}
+              onAddIncomeClick={openAddIncomeForm}
+              onRefresh={refreshIncome}
+              onToggleRecurring={toggleIncomeRecurring}
+              openAddTransferForm={openAddTransferForm}
+              openReconcile={openReconcile}
+            />
+          )}
+          {activeSection === "investments" && (
+            <InvestmentSection
+              accounts={accounts}
+              goals={goalList}
+              investmentEntries={investmentEntries}
+              displayCurrency={displayCurrency}
+              onCycleCurrency={cycleCurrency}
+              onAddInvestmentClick={openAddInvestmentForm}
+              onToggleRecurring={toggleInvestmentRecurring}
             />
           )}
           {activeSection === "expenses" && (
             <ExpensesSection
               expenses={sortedExpenses}
+              expenseCategories={expenseCategories}
+              displayCurrency={displayCurrency}
+              onCycleCurrency={cycleCurrency}
               onAddExpenseClick={openAddExpenseForm}
+              onAttach={(expenseId, file) => handleAttachToExpense(expenseId, file)}
+              onToggleRecurring={toggleExpenseRecurring}
             />
           )}
           {activeSection === "payments" && (
@@ -921,46 +1384,48 @@ function DashboardApp() {
 function DashboardSection({
   recentTransfers,
   monthlyAverage,
+  monthlyIncomeTotal,
+  monthlyExpenseTotal,
+  netBalance,
+  upcomingImpact30,
+  monthToDateRemaining,
+  budgetCap,
+  displayCurrency,
   monthlyTrend,
-  ledgerSummary,
   categoryBreakdown,
   recentExpenses,
   projectsData,
+  vendorPaymentRecords,
   onAddExpenseClick,
-  onAddPaymentClick,
-  currentUser,
-  onUserChange,
-  userProfiles,
-  floorBalances,
-  totalPayable,
+  onAddIncomeClick,
   alerts,
 }: {
   recentTransfers: TransferRecord[];
   monthlyAverage: number;
+  monthlyIncomeTotal: number;
+  monthlyExpenseTotal: number;
+  netBalance: number;
+  upcomingImpact30: number;
+  monthToDateRemaining: number;
+  budgetCap: number;
+  displayCurrency: string;
   monthlyTrend: MonthlyTrendRow[];
-  ledgerSummary: LedgerSummaryRow[];
   categoryBreakdown: Record<string, number>;
   recentExpenses: ExpenseEntry[];
   projectsData: GoalItem[];
+  vendorPaymentRecords: VendorPaymentRecord[];
   onAddExpenseClick: () => void;
-  onAddPaymentClick: () => void;
-  currentUser: ResidentProfile;
-  onUserChange: (userId: string) => void;
-  userProfiles: ResidentProfile[];
-  floorBalances: FloorBalance[];
-  totalPayable: number;
+  onAddIncomeClick: () => void;
   alerts: Alert[];
 }) {
+  const formatDisplay = useCallback((value: number) => formatCurrency(value, displayCurrency), [displayCurrency]);
   const yearlyProjection = monthlyAverage * 12;
   const weeklyRunRate = monthlyAverage / 4.33;
-  const [snapshotFilter, setSnapshotFilter] = useState<"all" | "credit" | "debit">("all");
   const [summaryPeriod, setSummaryPeriod] = useState<"current" | "previous">("current");
   const [trendRange, setTrendRange] = useState<"3m" | "6m">("6m");
   const [runRateMode, setRunRateMode] = useState<"monthly" | "weekly">("monthly");
-  const [balanceFilter, setBalanceFilter] = useState<"all" | "owing">("all");
   const [categoryFilter, setCategoryFilter] = useState<"all" | "top3">("all");
   const [transactionsFilter, setTransactionsFilter] = useState("all");
-  const [alertsFilter, setAlertsFilter] = useState<"all" | "settlement" | "budget" | "reminder">("all");
   const [projectsFilter, setGoalsFilter] = useState<"all" | GoalItem["status"]>("all");
   const [currentPeriod, previousPeriod] = useMemo(() => {
     if (!recentExpenses.length) return [0, 0];
@@ -975,39 +1440,18 @@ function DashboardSection({
   const comparisonTarget = summaryPeriod === "current" ? previousPeriod : currentPeriod;
   const periodDelta =
     comparisonTarget === 0 ? 0 : ((summaryValue - comparisonTarget) / comparisonTarget) * 100;
-  const poolBalance = useMemo(
-    () => floorBalances.reduce((acc, floor) => acc + floor.balance, 0),
-    [floorBalances],
-  );
-  const outstandingDues = Math.abs(totalPayable);
-  const myBalance = useMemo(() => {
-    if (!currentUser) return 0;
-    return floorBalances.find((entry) => entry.floor === currentUser.floor)?.balance ?? 0;
-  }, [floorBalances, currentUser]);
-  const myPositionTrend = myBalance >= 0 ? ("credit" as const) : ("debit" as const);
-  const snapshotMetrics = [
-    {
-      label: "Pool balance",
-      value: formatINR(poolBalance),
-      trend: poolBalance >= 0 ? ("credit" as const) : ("debit" as const),
-    },
-    { label: "Outstanding dues", value: formatINR(outstandingDues), trend: "debit" as const },
-    { label: "My position", value: formatINR(myBalance), trend: myPositionTrend },
-  ].filter((metric) => (snapshotFilter === "all" ? true : metric.trend === snapshotFilter));
   const filteredTrend = monthlyTrend.slice(-(trendRange === "3m" ? 3 : 6));
   const maxTrend = filteredTrend.reduce((max, item) => Math.max(max, item.total), 0) || 1;
   const runRateMetrics =
     runRateMode === "monthly"
       ? [
-          { label: "Monthly average", value: formatINR(monthlyAverage) },
-          { label: "Projected yearly", value: formatINR(yearlyProjection) },
+          { label: "Monthly average", value: formatDisplay(monthlyAverage) },
+          { label: "Projected yearly", value: formatDisplay(yearlyProjection) },
         ]
       : [
-          { label: "Weekly run rate", value: formatINR(weeklyRunRate) },
-          { label: "Daily average", value: formatINR(weeklyRunRate / 7) },
+          { label: "Weekly run rate", value: formatDisplay(weeklyRunRate) },
+          { label: "Daily average", value: formatDisplay(weeklyRunRate / 7) },
         ];
-  const filteredBalances =
-    balanceFilter === "all" ? ledgerSummary : ledgerSummary.filter((row) => row.balance < 0);
   const categoryEntries = Object.entries(categoryBreakdown).sort((a, b) => b[1] - a[1]);
   const displayedCategories =
     categoryFilter === "top3" ? categoryEntries.slice(0, 3) : categoryEntries;
@@ -1022,8 +1466,29 @@ function DashboardSection({
           (expense) =>
             (expense.description.split(",")[0]?.trim() ?? "General") === transactionsFilter,
         );
-  const filteredAlerts =
-    alertsFilter === "all" ? alerts : alerts.filter((alert) => alert.type === alertsFilter);
+  const filteredAlerts = alerts;
+  const displayTransfers = recentTransfers.length
+    ? recentTransfers
+    : [
+        {
+          id: "demo-1",
+          from: "Floor A",
+          to: "Floor B",
+          amount: 2500,
+          date: new Date().toISOString(),
+          recordedOn: new Date().toISOString(),
+          reference: "Demo",
+        },
+        {
+          id: "demo-2",
+          from: "Floor C",
+          to: "Floor A",
+          amount: 1800,
+          date: new Date().toISOString(),
+          recordedOn: new Date().toISOString(),
+          reference: "Demo",
+        },
+      ];
   const filteredGoals =
     projectsFilter === "all"
       ? projectsData
@@ -1050,50 +1515,46 @@ function DashboardSection({
       <GlassPanel
         variant="midnight"
         title="Live Snapshot"
-        subtitle="Autocalculated every save"
+        subtitle="Personal finance view"
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white"
-              value={currentUser.id}
-              onChange={(event) => onUserChange(event.target.value)}
-            >
-              {userProfiles.map((profile) => (
-                <option key={profile.id} value={profile.id}>
-                  Viewing as {profile.name}
-                </option>
-              ))}
-            </select>
-            <select
-              className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white"
-              value={snapshotFilter}
-              onChange={(event) => setSnapshotFilter(event.target.value as typeof snapshotFilter)}
-            >
-              <option value="all">All</option>
-              <option value="credit">Receivable</option>
-              <option value="debit">Payable</option>
-            </select>
+          <div className="flex gap-2">
             <button
               type="button"
-              onClick={onAddPaymentClick}
+              onClick={onAddIncomeClick}
               className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:border-white/60"
             >
-              <Wallet2 className="h-4 w-4" /> + Payment
+              <Wallet2 className="h-4 w-4" /> Add income
             </button>
             <button
               type="button"
               onClick={onAddExpenseClick}
               className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:border-white/60"
             >
-              <Sparkles className="h-4 w-4" /> + Expense
+              <Sparkles className="h-4 w-4" /> Add expense
             </button>
           </div>
         }
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {snapshotMetrics.map((metric) => (
-            <MetricRow key={metric.label} label={metric.label} value={metric.value} trend={metric.trend} />
-          ))}
+        <div className="grid gap-3 text-sm text-white md:grid-cols-3">
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+            <p className="text-xs uppercase tracking-[0.3em] text-slate-300">Current net balance</p>
+            <p className="text-lg font-semibold text-white mt-1">{formatDisplay(netBalance)}</p>
+            <p className="text-[11px] text-slate-300">Sum of available account balances</p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+            <p className="text-xs uppercase tracking-[0.3em] text-slate-300">Upcoming cash impact</p>
+            <p className="text-lg font-semibold text-white mt-1">
+              {formatDisplay(upcomingImpact30)} <span className="text-xs text-slate-300">(next 30 days)</span>
+            </p>
+            <p className="text-[11px] text-slate-300">Income minus bills due</p>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+            <p className="text-xs uppercase tracking-[0.3em] text-slate-300">MTD vs budget</p>
+            <p className="text-lg font-semibold text-white mt-1">
+              {formatDisplay(monthlyExpenseTotal)} spent · {formatDisplay(monthToDateRemaining)} left
+            </p>
+            <p className="text-[11px] text-slate-300">Budget cap: {formatDisplay(budgetCap)}</p>
+          </div>
         </div>
       </GlassPanel>
 
@@ -1114,9 +1575,9 @@ function DashboardSection({
           }
         >
           <div className="space-y-2">
-            <p className="text-4xl font-semibold text-white">{formatINR(summaryValue)}</p>
+            <p className="text-4xl font-semibold text-white">{formatDisplay(summaryValue)}</p>
             <p className="text-xs text-slate-200">
-              Compare: {formatINR(comparisonTarget)} •{" "}
+              Compare: {formatDisplay(comparisonTarget)} •{" "}
               <span className={periodDelta >= 0 ? "text-rose-300" : "text-emerald-300"}>
                 {periodDelta >= 0 ? "+" : ""}
                 {periodDelta.toFixed(1)}%
@@ -1180,50 +1641,54 @@ function DashboardSection({
       <div className="grid gap-6 lg:grid-cols-2">
         <GlassPanel
           variant="aurora"
-          title="Member balance overview"
-          subtitle="Who owes whom right now"
-          actions={
-            <select
-              className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white"
-              value={balanceFilter}
-              onChange={(event) => setBalanceFilter(event.target.value as typeof balanceFilter)}
-            >
-              <option value="all">All floors</option>
-              <option value="owing">Only owing</option>
-            </select>
-          }
+          title="Cashflow summary"
+          subtitle="This month vs budget"
         >
-          <div className="grid gap-3 text-sm">
-            {filteredBalances.map((row) => {
-              const isCurrent = row.floor === currentUser.floor;
-              return (
-                <div
-                  key={row.id}
-                  className={`flex items-center justify-between rounded-2xl border px-4 py-3 ${
-                    isCurrent ? "border-white/40 bg-white/10" : "border-white/10 bg-white/5"
-                  }`}
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-white">
-                      {row.floor} {isCurrent && <span className="text-xs text-emerald-300">(You)</span>}
-                    </p>
-                    <p className="text-xs text-slate-300">
-                      {row.balance >= 0 ? "Receives" : "Owes"} {formatINR(Math.abs(row.balance))}
-                    </p>
-                  </div>
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      row.balance >= 0 ? "bg-emerald-500/20 text-emerald-200" : "bg-rose-500/20 text-rose-100"
-                    }`}
-                  >
-                    {row.balance >= 0 ? "Credit" : "Debit"}
-                  </span>
-                </div>
-              );
-            })}
+          <div className="grid gap-3 text-sm text-white">
+            <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+              <span>Income (month)</span>
+              <span className="font-semibold">{formatDisplay(monthlyIncomeTotal)}</span>
+            </div>
+            <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+              <span>Expenses (month)</span>
+              <span className="font-semibold text-rose-200">{formatDisplay(monthlyExpenseTotal)}</span>
+            </div>
+            <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+              <span>Net</span>
+              <span className={`font-semibold ${monthlyIncomeTotal - monthlyExpenseTotal >= 0 ? "text-emerald-200" : "text-rose-200"}`}>
+                {formatDisplay(monthlyIncomeTotal - monthlyExpenseTotal)}
+              </span>
+            </div>
           </div>
         </GlassPanel>
 
+        <GlassPanel
+          variant="cobalt"
+          title="Budget tracker"
+          subtitle="Monthly cap vs spend"
+        >
+          <div className="space-y-3 text-sm text-white">
+            {[
+              { label: "Total budget", value: 100000 },
+              { label: "Spent", value: monthlyExpenseTotal },
+              { label: "Remaining", value: 100000 - monthlyExpenseTotal },
+            ].map((item) => (
+              <div key={item.label} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                <span>{item.label}</span>
+                <span className={`font-semibold ${item.value < 0 ? "text-rose-200" : "text-white"}`}>{formatDisplay(item.value)}</span>
+              </div>
+            ))}
+            <div className="h-2 rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-cyan-400"
+                style={{ width: `${Math.min(100, (monthlyExpenseTotal / 100000) * 100)}%` }}
+              />
+            </div>
+          </div>
+        </GlassPanel>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
         <GlassPanel
           variant="cobalt"
           title="Expense category breakdown"
@@ -1246,7 +1711,7 @@ function DashboardSection({
               return (
                 <div key={category} className="flex flex-1 min-w-[120px] flex-col rounded-2xl border border-white/10 bg-white/5 p-4">
                   <p className="text-sm font-semibold text-white">{category}</p>
-                  <p className="text-lg text-white">{formatINR(amount)}</p>
+                  <p className="text-lg text-white">{formatDisplay(amount)}</p>
                   <p className="text-xs text-slate-300">{percent.toFixed(1)}%</p>
                   <div className="mt-2 h-1 rounded-full bg-white/10">
                     <div className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-cyan-400" style={{ width: `${percent}%` }} />
@@ -1256,43 +1721,58 @@ function DashboardSection({
             })}
           </div>
         </GlassPanel>
+
+        <GlassPanel variant="midnight" title="Bills & reminders" subtitle="Due soon and alerts">
+          <div className="space-y-3 text-sm text-white">
+            <p className="text-xs uppercase tracking-[0.3em] text-slate-300">Upcoming bills</p>
+            {vendorPaymentRecords
+              .filter((payment) => payment.status === "DUE")
+              .slice(0, 4)
+              .map((payment) => (
+                <div key={payment.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                  <div>
+                    <p className="font-semibold">{payment.vendor}</p>
+                    <p className="text-[11px] text-slate-300">
+                      {formatDate(payment.invoiceDate)} · {payment.method}
+                    </p>
+                  </div>
+                  <span className="text-sm font-semibold text-rose-200">{formatDisplay(payment.amount)}</span>
+                </div>
+              ))}
+            {!vendorPaymentRecords.filter((p) => p.status === "DUE").length && (
+              <p className="text-xs text-slate-300">No upcoming bills.</p>
+            )}
+            <p className="text-xs uppercase tracking-[0.3em] text-slate-300">Alerts & reminders</p>
+            {filteredAlerts.slice(0, 4).map((alert) => (
+              <div key={alert.id} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                <p className="text-white">{alert.title}</p>
+                <p className="text-xs text-slate-300">{alert.detail}</p>
+              </div>
+            ))}
+            {!filteredAlerts.length && <p className="text-xs text-slate-300">No alerts right now.</p>}
+          </div>
+        </GlassPanel>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <GlassPanel variant="cobalt" title="Recent payments" subtitle="Last 4 settlements from docs/expenses-2.jpeg">
-          <div className="space-y-3">
-            {recentTransfers.map((payment) => (
-              <div key={payment.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+        <GlassPanel variant="cobalt" title="Recent payments" subtitle="Latest settlements">
+          <div className="space-y-2 max-h-72 overflow-auto">
+            {displayTransfers.map((payment) => (
+              <div key={payment.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-3 py-2">
                 <div>
-                  <p className="text-sm font-medium text-white">
+                  <p className="text-sm font-semibold text-white">
                     {payment.from} → {payment.to}
                   </p>
                   <p className="text-xs text-slate-300">
                     Recorded {formatDate(payment.recordedOn)} · {formatMonthLabel(payment.date)}
                   </p>
                 </div>
-                <p className="text-sm font-semibold text-white">{formatINR(payment.amount)}</p>
+                <p className="text-sm font-semibold text-white">{formatDisplay(payment.amount)}</p>
               </div>
             ))}
           </div>
         </GlassPanel>
 
-        <GlassPanel variant="midnight" title="Upcoming reminders" subtitle="Automation queue">
-          <div className="space-y-3">
-            {["Water usage alert", "Transfer follow-up", "Quarterly audit"]?.map((label) => (
-              <div key={label} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm">
-                <div>
-                  <p className="text-white">{label}</p>
-                  <p className="text-xs text-slate-300">Triggered when balance deviates ±5k</p>
-                </div>
-                <ListChecks className="h-4 w-4 text-emerald-300" />
-              </div>
-            ))}
-          </div>
-        </GlassPanel>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
         <GlassPanel
           variant="sunset"
           title="Recent transactions"
@@ -1311,43 +1791,16 @@ function DashboardSection({
             </select>
           }
         >
-          <div className="space-y-3 text-sm">
-            {filteredTransactions.map((expense) => (
-              <div key={expense.id} className="flex items-start justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+          <div className="space-y-2 text-sm max-h-64 overflow-auto">
+            {filteredTransactions.slice(0, 4).map((expense) => (
+              <div key={expense.id} className="flex items-start justify-between rounded-2xl border border-white/10 bg-white/5 px-3 py-2">
                 <div>
                   <p className="text-white">{expense.description}</p>
                   <p className="text-xs text-slate-300">{expense.category} · {new Date(expense.date).toLocaleDateString()}</p>
                 </div>
                 <p className="text-sm font-semibold text-white">
-                  {formatINR(expense.amount)}
+                  {formatDisplay(expense.amount)}
                 </p>
-              </div>
-            ))}
-          </div>
-        </GlassPanel>
-
-        <GlassPanel
-          variant="midnight"
-          title="Alerts & reminders"
-          subtitle="Keep everyone in sync"
-          actions={
-            <select
-              className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white"
-              value={alertsFilter}
-              onChange={(event) => setAlertsFilter(event.target.value as typeof alertsFilter)}
-            >
-              <option value="all">All</option>
-              <option value="settlement">Settlement</option>
-              <option value="budget">Budget</option>
-              <option value="reminder">Reminder</option>
-            </select>
-          }
-        >
-          <div className="space-y-3 text-sm">
-            {filteredAlerts.map((alert) => (
-              <div key={alert.id} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-                <p className="text-white">{alert.title}</p>
-                <p className="text-xs text-slate-300">{alert.detail}</p>
               </div>
             ))}
           </div>
@@ -1404,12 +1857,830 @@ function DashboardSection({
   );
 }
 
+type IncomeStatCardProps = {
+  label: string;
+  value: string;
+  accent: string;
+  icon: typeof Banknote;
+};
+
+function IncomeStatCard({ label, value, accent, icon: Icon }: IncomeStatCardProps) {
+  return (
+    <div className="flex items-center justify-between rounded-3xl border border-white/10 bg-white/5 px-4 py-3 text-white">
+      <div>
+        <p className="text-xs uppercase tracking-[0.3em] text-slate-300">{label}</p>
+        <p className="text-xl font-semibold">{value}</p>
+      </div>
+      <div className={`flex h-10 w-10 items-center justify-center rounded-2xl ${accent}`}>
+        <Icon className="h-5 w-5" />
+      </div>
+    </div>
+  );
+}
+
+function IncomeSection({
+  incomes,
+  accounts,
+  categories,
+  defaultCurrency,
+  displayCurrency,
+  onCycleCurrency,
+  onAddIncomeClick,
+  onRefresh,
+  onToggleRecurring,
+  openAddTransferForm,
+  openReconcile,
+}: {
+  incomes: IncomeEntry[];
+  accounts: AccountItem[];
+  categories: MetadataCategory[];
+  defaultCurrency: string;
+  displayCurrency: string;
+  onCycleCurrency: () => void;
+  onAddIncomeClick: () => void;
+  onRefresh: () => Promise<void> | void;
+  onToggleRecurring: (id: string, recurrence: Recurrence) => void;
+  openAddTransferForm: () => void;
+  openReconcile: () => void;
+}) {
+  type IncomeSortKey = "date" | "category" | "account" | "amount" | "description";
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [sortState, setSortState] = useState<SortState<IncomeSortKey>>({
+    key: "date",
+    direction: "desc",
+  });
+  const rowsPerPage = 7;
+
+  const categoryLabels = useMemo(
+    () =>
+      categories.reduce<Record<string, string>>((acc, category) => {
+        acc[category.slug] = category.name;
+        acc[category.id] = category.name;
+        return acc;
+      }, {}),
+    [categories],
+  );
+  const categoryOptions = useMemo(() => {
+    const active = categories.filter((category) => category.isActive !== false);
+    if (active.length) {
+      return ["all", ...active.map((category) => category.slug)];
+    }
+    return ["all", ...new Set(incomes.map((income) => income.categorySlug || income.categoryName))];
+  }, [categories, incomes]);
+  const filtered = useMemo(() => {
+    const term = search.toLowerCase().trim();
+    return incomes.filter((income) => {
+      if (categoryFilter !== "all" && income.categorySlug !== categoryFilter) return false;
+      if (!term) return true;
+      return (
+        income.description.toLowerCase().includes(term) ||
+        income.categoryName.toLowerCase().includes(term) ||
+        (income.accountName ?? "").toLowerCase().includes(term)
+      );
+    });
+  }, [incomes, search, categoryFilter]);
+  const sorted = useMemo(() => {
+    const data = [...filtered];
+    data.sort((a, b) => {
+      if (sortState.key === "amount") {
+        return sortState.direction === "asc" ? a.amount - b.amount : b.amount - a.amount;
+      }
+      if (sortState.key === "date") {
+        const aTime = new Date(a.receivedDate).getTime();
+        const bTime = new Date(b.receivedDate).getTime();
+        return sortState.direction === "asc" ? aTime - bTime : bTime - aTime;
+      }
+      const aValue =
+        sortState.key === "category"
+          ? a.categoryName
+          : sortState.key === "account"
+            ? a.accountName ?? ""
+            : sortState.key === "description"
+              ? a.description
+              : "";
+      const bValue =
+        sortState.key === "category"
+          ? b.categoryName
+          : sortState.key === "account"
+            ? b.accountName ?? ""
+            : sortState.key === "description"
+              ? b.description
+              : "";
+      return sortState.direction === "asc"
+        ? aValue.localeCompare(bValue)
+        : bValue.localeCompare(aValue);
+    });
+    return data;
+  }, [filtered, sortState]);
+  const totalPages = Math.max(1, Math.ceil(sorted.length / rowsPerPage));
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const currentRows = sorted.slice(startIndex, startIndex + rowsPerPage);
+
+  const totalIncome = useMemo(() => incomes.reduce((sum, income) => sum + income.amount, 0), [incomes]);
+  const salaryTotal = useMemo(
+    () =>
+      incomes
+        .filter(
+          (income) =>
+            income.categorySlug.includes("wages") ||
+            income.categoryName.toLowerCase().includes("salary") ||
+            income.categoryName.toLowerCase().includes("wage"),
+        )
+        .reduce((sum, income) => sum + income.amount, 0),
+    [incomes],
+  );
+  const bonusTotal = useMemo(
+    () =>
+      incomes
+        .filter((income) => income.categorySlug.includes("bonus") || income.categoryName.toLowerCase().includes("bonus"))
+        .reduce((sum, income) => sum + income.amount, 0),
+    [incomes],
+  );
+  const otherTotal = totalIncome - salaryTotal - bonusTotal;
+  const latestIncome = useMemo(
+    () =>
+      [...incomes].sort((a, b) => new Date(b.receivedDate).getTime() - new Date(a.receivedDate).getTime())[0] ??
+      null,
+    [incomes],
+  );
+  const savingsAccounts = useMemo(
+    () => accounts.filter((account) => account.category === "SAVINGS" || account.category === "DEPOSIT"),
+    [accounts],
+  );
+  const recentDeposits = useMemo(
+    () =>
+      [...incomes]
+        .sort((a, b) => new Date(b.receivedDate).getTime() - new Date(a.receivedDate).getTime())
+        .slice(0, 4),
+    [incomes],
+  );
+
+  const handleSort = (key: IncomeSortKey) => {
+    setSortState((prev) =>
+      prev.key === key
+        ? { key, direction: prev.direction === "asc" ? "desc" : "asc" }
+        : { key, direction: "asc" },
+    );
+    setPage(1);
+  };
+
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  return (
+    <div className="space-y-6">
+      <GlassPanel
+        variant="aurora"
+        title="Income overview"
+        subtitle="Salary, bonus, and other intake feeding your savings accounts"
+        actions={
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <button
+              type="button"
+              onClick={onCycleCurrency}
+              className="rounded-full border border-emerald-300/60 bg-emerald-400/10 px-3 py-1 font-semibold text-white shadow-[0_0_20px_rgba(52,211,153,0.35)] transition hover:border-emerald-200 hover:bg-emerald-400/20"
+            >
+              Currency: {displayCurrency}
+            </button>
+            <button
+              type="button"
+              onClick={onRefresh}
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-white hover:border-white/40"
+            >
+              <RefreshCw className="h-4 w-4" /> Refresh
+            </button>
+            <button
+              type="button"
+              onClick={onAddIncomeClick}
+              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-2 text-white hover:border-white/60"
+            >
+              <Sparkles className="h-4 w-4" /> + Income
+            </button>
+          </div>
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <IncomeStatCard
+            label="Salary"
+            value={formatCurrency(salaryTotal, defaultCurrency)}
+            accent="bg-emerald-500/20 text-emerald-200"
+            icon={Banknote}
+          />
+          <IncomeStatCard
+            label="Bonus"
+            value={formatCurrency(bonusTotal, defaultCurrency)}
+            accent="bg-indigo-500/20 text-indigo-200"
+            icon={Sparkles}
+          />
+          <IncomeStatCard
+            label="Other intake"
+            value={formatCurrency(otherTotal, defaultCurrency)}
+            accent="bg-cyan-500/20 text-cyan-100"
+            icon={ArrowUpRight}
+          />
+          <IncomeStatCard
+            label="Total captured"
+            value={formatCurrency(totalIncome, defaultCurrency)}
+            accent="bg-white/10 text-white"
+            icon={PiggyBank}
+          />
+        </div>
+        {latestIncome && (
+          <p className="mt-3 text-xs text-slate-200">
+            Last deposit · {formatDate(latestIncome.receivedDate)} · {latestIncome.description}
+          </p>
+        )}
+      </GlassPanel>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <GlassPanel
+          variant="midnight"
+          className="lg:col-span-1"
+          title="Savings & deposits"
+          subtitle="Where paychecks land"
+  actions={
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      <p className="text-slate-200">Accounts: {savingsAccounts.length}</p>
+      <button
+        type="button"
+        onClick={openAddTransferForm}
+        className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-white hover:border-white/60"
+      >
+        <RefreshCw className="h-3 w-3" /> Transfer
+      </button>
+      <button
+        type="button"
+        onClick={openReconcile}
+        className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-white hover:border-white/60"
+      >
+        <ListChecks className="h-3 w-3" /> Reconcile
+      </button>
+    </div>
+  }
+>
+          <div className="space-y-3 text-sm">
+            {savingsAccounts.length ? (
+              savingsAccounts.map((account) => (
+                <div
+                  key={account.id}
+                  className="space-y-3 rounded-2xl border border-white/10 bg-white/5 px-3 py-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-white">{account.name}</p>
+                      <p className="text-xs text-slate-300">{account.category}</p>
+                      {typeof account.balance?.available === "number" && (
+                        <p className="text-sm font-semibold text-emerald-200">
+                          {formatCurrency(account.balance.available, account.currency)}{" "}
+                          <span className="text-[11px] text-amber-100">
+                            (cleared {formatCurrency(account.balance.cleared ?? 0, account.currency)})
+                          </span>
+                        </p>
+                      )}
+                    </div>
+                    <span className="rounded-full bg-white/10 px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-slate-200">
+                      {account.currency}
+                    </span>
+                  </div>
+                  {account.recent && account.recent.length > 0 && (
+                    <div className="space-y-1 rounded-xl border border-white/5 bg-white/5 p-2 text-xs text-slate-200">
+                      <div className="flex items-center justify-between">
+                        <span className="uppercase tracking-[0.3em] text-slate-300">Recent</span>
+                        <span className="text-[11px] text-slate-400">Cleared?</span>
+                      </div>
+                      {account.recent.map((tx) => (
+                        <div key={tx.id} className="flex items-center justify-between gap-2">
+                          <div>
+                            <p className="font-semibold text-white">
+                              {tx.amount >= 0 ? "+" : ""}
+                              {formatCurrency(tx.amount, account.currency)}
+                            </p>
+                            <p className="text-[11px] text-slate-300">{tx.description}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => markTransactionsCleared([tx.id])}
+                            className={`rounded-full border px-2 py-1 text-[11px] font-semibold ${
+                              tx.cleared
+                                ? "border-emerald-300 bg-emerald-400/20 text-emerald-100"
+                                : "border-white/30 bg-white/10 text-white hover:border-white/60"
+                            }`}
+                          >
+                            {tx.cleared ? "Cleared" : "Mark cleared"}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-slate-200">No savings or deposit accounts yet.</p>
+            )}
+          </div>
+          <div className="mt-4 space-y-2 rounded-2xl border border-white/5 bg-white/5 p-3 text-xs text-slate-200">
+            <div className="flex items-center justify-between">
+              <span>Recent deposits</span>
+              <span className="text-[11px] uppercase tracking-[0.3em] text-slate-400">Newest</span>
+            </div>
+            {recentDeposits.length ? (
+              recentDeposits.map((income) => (
+                <div key={income.id} className="flex items-center justify-between text-sm">
+                  <div>
+                    <p className="font-medium text-white">{income.description}</p>
+                    <p className="text-xs text-slate-300">
+                      {formatDate(income.receivedDate)} · {income.accountName ?? "No account"}
+                    </p>
+                  </div>
+                  <span className="font-semibold text-emerald-200">
+                    {formatCurrency(income.amount, income.currency ?? defaultCurrency)}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-slate-200">Log your first income to populate this view.</p>
+            )}
+          </div>
+        </GlassPanel>
+
+        <GlassPanel
+          variant="sunset"
+          className="lg:col-span-2"
+          title="Income ledger"
+          subtitle="Salary, bonus, and other intake"
+          actions={
+            <button
+              type="button"
+              onClick={onAddIncomeClick}
+              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:border-white/60"
+            >
+              <Sparkles className="h-4 w-4" /> Log income
+            </button>
+          }
+        >
+          <div className="mb-4 flex flex-wrap gap-3 text-xs text-slate-200">
+            <label className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
+              <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Category</span>
+              <select
+                className="bg-transparent text-white focus:outline-none"
+                value={categoryFilter}
+                onChange={(event) => {
+                  setCategoryFilter(event.target.value);
+                  setPage(1);
+                }}
+              >
+                {categoryOptions.map((category) => (
+                  <option key={category} value={category}>
+                    {category === "all" ? "All" : categoryLabels[category] ?? category}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <TableToolbar
+            search={search}
+            onSearch={handleSearch}
+            page={currentPage}
+            totalPages={totalPages}
+            onPrev={() => setPage((prev) => Math.max(1, prev - 1))}
+            onNext={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+            placeholder="Search salary, bonus, notes"
+          />
+          <div className="overflow-auto rounded-2xl border border-white/5">
+            <table className="w-full min-w-[720px] text-left text-sm text-slate-200">
+              <thead className="sticky top-0 bg-[color:var(--table-head-bg)] backdrop-blur">
+                <tr className="table-head text-xs uppercase tracking-wider">
+                  <th className="px-3 py-2">
+                    <SortableHeader label="Date" sortKey="date" sortState={sortState} onSort={handleSort} />
+                  </th>
+                  <th className="px-3 py-2">
+                    <SortableHeader label="Description" sortKey="description" sortState={sortState} onSort={handleSort} />
+                  </th>
+                  <th className="px-3 py-2">
+                    <SortableHeader label="Category" sortKey="category" sortState={sortState} onSort={handleSort} />
+                  </th>
+              <th className="px-3 py-2">
+                <SortableHeader label="Account" sortKey="account" sortState={sortState} onSort={handleSort} />
+              </th>
+              <th className="px-3 py-2 text-right">
+                <SortableHeader label="Amount" sortKey="amount" sortState={sortState} onSort={handleSort} />
+              </th>
+              <th className="px-3 py-2">Notes</th>
+              <th className="px-3 py-2 text-center">Recurring</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200/60 dark:divide-white/5">
+            {currentRows.map((income) => (
+              <tr key={income.id}>
+                    <td className="px-3 py-3">{formatDate(income.receivedDate)}</td>
+                    <td className="px-3 py-3 font-medium text-white">{income.description}</td>
+                    <td className="px-3 py-3">{income.categoryName}</td>
+                    <td className="px-3 py-3">{income.accountName ?? "—"}</td>
+                  <td className="px-3 py-3 text-right">
+                    {formatCurrency(income.amount, income.currency ?? defaultCurrency)}
+                  </td>
+                  <td className="px-3 py-3 text-xs text-slate-300">{income.notes ?? "—"}</td>
+                  <td className="px-3 py-3 text-center">
+                    <select
+                      value={income.recurrence ?? "NONE"}
+                      onChange={(event) => onToggleRecurring(income.id, event.target.value as Recurrence)}
+                      className="rounded-full border border-white/20 bg-white/5 px-2 py-1 text-xs text-white"
+                    >
+                      {recurrenceOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option === "NONE" ? "One-time" : option.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+              </tr>
+            ))}
+                {!currentRows.length && (
+                  <tr>
+                    <td className="px-3 py-4 text-sm text-slate-200" colSpan={6}>
+                      No income entries yet. Log your first salary, bonus, or passive intake.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </GlassPanel>
+      </div>
+    </div>
+  );
+}
+
+function InvestmentSection({
+  accounts,
+  goals,
+  onAddInvestmentClick,
+  investmentEntries,
+  displayCurrency,
+  onCycleCurrency,
+  onToggleRecurring,
+}: {
+  accounts: AccountItem[];
+  goals: GoalItem[];
+  onAddInvestmentClick: () => void;
+  investmentEntries: InvestmentEntry[];
+  displayCurrency: string;
+  onCycleCurrency: () => void;
+  onToggleRecurring: (id: string, recurrence: Recurrence) => void;
+}) {
+  const investmentGoals = useMemo(
+    () => goals.filter((goal) => goal.type === "INVESTMENT"),
+    [goals],
+  );
+  const totalTargets = investmentGoals.reduce((sum, goal) => sum + goal.targetAmount, 0);
+  const totalProgress = investmentGoals.reduce((sum, goal) => sum + goal.currentAmount, 0);
+  const totalInvested = investmentEntries.reduce((sum, entry) => sum + entry.amount, 0);
+  const averageTicket = investmentEntries.length ? totalInvested / investmentEntries.length : 0;
+  const topAccount = useMemo(() => {
+    const tally = investmentEntries.reduce<Record<string, number>>((acc, entry) => {
+      const key = entry.accountName || "Unassigned";
+      acc[key] = (acc[key] ?? 0) + entry.amount;
+      return acc;
+    }, {});
+    const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+    return sorted[0]?.[0] ?? "—";
+  }, [investmentEntries]);
+
+  const displayInvestmentEntries = useMemo(
+    () =>
+      investmentEntries.map((entry) => {
+        const account = accounts.find((acct) => acct.id === entry.accountId);
+        return account
+          ? { ...entry, accountName: account.name, currency: account.currency }
+          : entry;
+      }),
+    [accounts, investmentEntries],
+  );
+
+  return (
+    <div className="space-y-6">
+      <GlassPanel
+        variant="rose"
+        title="Investments overview"
+        subtitle="Accounts dedicated to long-term growth"
+        actions={
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <button
+              type="button"
+              onClick={onCycleCurrency}
+              className="rounded-full border border-emerald-300/60 bg-emerald-400/10 px-3 py-1 font-semibold text-white shadow-[0_0_20px_rgba(52,211,153,0.35)] transition hover:border-emerald-200 hover:bg-emerald-400/20"
+            >
+              Currency: {displayCurrency}
+            </button>
+            <button
+              type="button"
+              onClick={onAddInvestmentClick}
+              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:border-white/60"
+            >
+              <Sparkles className="h-4 w-4" /> + Investment
+            </button>
+          </div>
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <IncomeStatCard
+            label="Progress"
+            value={formatINR(totalProgress)}
+            accent="bg-white/10 text-white"
+            icon={BarChart2}
+          />
+          <IncomeStatCard
+            label="Invested (tracked)"
+            value={formatINR(totalInvested)}
+            accent="bg-emerald-500/20 text-emerald-100"
+            icon={PiggyBank}
+          />
+          <IncomeStatCard
+            label="Avg ticket"
+            value={formatINR(averageTicket)}
+            accent="bg-cyan-500/20 text-cyan-100"
+            icon={BarChart2}
+          />
+          <IncomeStatCard
+            label="Top account"
+            value={topAccount}
+            accent="bg-indigo-500/20 text-indigo-200"
+            icon={Wallet2}
+          />
+        </div>
+        {investmentGoals.length > 0 && (
+          <p className="mt-3 text-xs text-slate-200">
+            Targeting {formatINR(totalTargets)} across {investmentGoals.length} goals.
+          </p>
+        )}
+      </GlassPanel>
+
+      <GlassPanel variant="cobalt" title="Investment log" subtitle="Contributions and tracked purchases">
+        <div className="overflow-auto rounded-2xl border border-white/5">
+          <table className="w-full min-w-[840px] text-left text-sm text-slate-200">
+            <thead className="sticky top-0 bg-[color:var(--table-head-bg)] backdrop-blur">
+              <tr className="table-head text-xs uppercase tracking-wider">
+                <th className="px-3 py-2">Date</th>
+                <th className="px-3 py-2">Account</th>
+                <th className="px-3 py-2">Description</th>
+                <th className="px-3 py-2">Amount</th>
+                <th className="px-3 py-2">Note</th>
+                <th className="px-3 py-2 text-center">Recurring</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200/60 dark:divide-white/5">
+              {displayInvestmentEntries.map((entry) => (
+                <tr key={entry.id}>
+                  <td className="px-3 py-3">{formatDate(entry.date)}</td>
+                  <td className="px-3 py-3 font-medium text-white">{entry.accountName}</td>
+                  <td className="px-3 py-3 text-xs text-slate-200">{entry.description}</td>
+                  <td className="px-3 py-3 text-right">{formatCurrency(entry.amount, entry.currency)}</td>
+                  <td className="px-3 py-3 text-xs text-slate-300">{entry.note ?? "—"}</td>
+                  <td className="px-3 py-3 text-center">
+                    <select
+                      value={entry.recurrence ?? "NONE"}
+                      onChange={(event) => onToggleRecurring(entry.id, event.target.value as Recurrence)}
+                      className="rounded-full border border-white/20 bg-white/5 px-2 py-1 text-xs text-white"
+                    >
+                      {recurrenceOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option === "NONE" ? "One-time" : option.toLowerCase().replace(/\\b\\w/g, (c) => c.toUpperCase())}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                </tr>
+              ))}
+              {!displayInvestmentEntries.length && (
+                <tr>
+                  <td className="px-3 py-4 text-sm text-slate-200" colSpan={4}>
+                    Add your first investment to start tracking contributions.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </GlassPanel>
+    </div>
+  );
+}
+
+function AddInvestmentForm({
+  accounts,
+  onSubmit,
+  onSubmitted,
+}: {
+  accounts: AccountItem[];
+  onSubmit: (payload: {
+    date: string;
+    accountId: string | null;
+    amount: number;
+    note?: string;
+    description?: string;
+    recurrence?: Recurrence;
+  }) => void;
+  onSubmitted?: () => void;
+}) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [form, setForm] = useState({
+    date: today,
+    accountId: accounts[0]?.id ?? "",
+    amount: "",
+    note: "",
+    description: "",
+    recurrence: "NONE" as Recurrence,
+  });
+  const [showRecurrence, setShowRecurrence] = useState(false);
+  const [descriptionTouched, setDescriptionTouched] = useState(false);
+  useEffect(() => {
+    if (!accounts.length) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setForm((prev) => ({
+        ...prev,
+        accountId: accounts.find((account) => account.id === prev.accountId)?.id ?? accounts[0]?.id ?? "",
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [accounts]);
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = event.target;
+    const nextValue = value;
+    if (name === "description") setDescriptionTouched(true);
+    if (name === "recurrence") setShowRecurrence(true);
+    setForm((prev) => ({ ...prev, [name]: nextValue }));
+  };
+
+  const descriptionSuggestion = useMemo(() => {
+    const account = accounts.find((acct) => acct.id === form.accountId);
+    const parts = [account?.name ?? "Investment", form.amount ? formatCurrency(Number(form.amount), account?.currency ?? "INR") : ""]
+      .filter(Boolean)
+      .join(" · ");
+    return parts;
+  }, [accounts, form.accountId, form.amount]);
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const amountValue = Number(form.amount);
+    if (!Number.isFinite(amountValue) || amountValue <= 0) return;
+    onSubmit({
+      date: form.date,
+      accountId: form.accountId || null,
+      amount: amountValue,
+      note: form.note,
+      description: descriptionTouched ? form.description : descriptionSuggestion || undefined,
+      recurrence: form.recurrence,
+    });
+    setForm((prev) => ({ ...prev, amount: "", note: "", description: "", recurrence: "NONE" }));
+    setShowRecurrence(false);
+    setDescriptionTouched(false);
+    onSubmitted?.();
+  };
+
+  return (
+    <form className="grid gap-4 text-sm text-white" onSubmit={handleSubmit}>
+      <div className="grid gap-3 md:grid-cols-3">
+        <label className="flex flex-col gap-1">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Date</span>
+          <input
+            type="date"
+            name="date"
+            value={form.date}
+            onChange={handleChange}
+            className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+            required
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account</span>
+          <select
+            name="accountId"
+            value={form.accountId}
+            onChange={handleChange}
+            className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+          >
+            {accounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.name} · {account.currency}
+              </option>
+            ))}
+            <option value="">Unassigned</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Amount</span>
+          <input
+            type="number"
+            name="amount"
+            value={form.amount}
+            onChange={handleChange}
+            min="0"
+            step="1"
+            inputMode="decimal"
+            className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+            required
+          />
+        </label>
+      </div>
+      <label className="flex flex-col gap-1">
+        <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Description</span>
+        <input
+          type="text"
+          name="description"
+          value={descriptionTouched ? form.description : descriptionSuggestion}
+          onChange={handleChange}
+          className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+          placeholder="Auto-filled from account/amount — you can edit"
+        />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Note</span>
+        <textarea
+          name="note"
+          value={form.note}
+          onChange={handleChange}
+          rows={3}
+          className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+          placeholder="e.g., SIP contribution or ETF buy"
+        />
+      </label>
+      <div className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 px-3 py-3">
+        <div className="flex items-center justify-between">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Recurrence</span>
+          <button
+            type="button"
+            onClick={() =>
+              setShowRecurrence((prev) => {
+                const next = !prev;
+                if (!next) {
+                  setForm((f) => ({ ...f, recurrence: "NONE" }));
+                }
+                return next;
+              })
+            }
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+              showRecurrence
+                ? "border-emerald-300 bg-emerald-400/20 text-white shadow-[0_0_20px_rgba(52,211,153,0.35)]"
+                : "border-white/20 bg-white/5 text-slate-300 hover:border-white/40"
+            }`}
+          >
+            {showRecurrence ? "Hide options" : "Recurring"}
+          </button>
+        </div>
+        {showRecurrence && (
+          <select
+            name="recurrence"
+            value={form.recurrence}
+            onChange={handleChange}
+            className="w-full rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white"
+          >
+            {recurrenceOptions.map((option) => (
+              <option key={option} value={option}>
+                {option === "NONE" ? "One-time" : option.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition hover:border-white/50 hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={!accounts.length}
+        >
+          Save investment
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function ExpensesSection({
   expenses,
+  expenseCategories,
   onAddExpenseClick,
+  onAttach,
+  displayCurrency,
+  onCycleCurrency,
+  onToggleRecurring,
 }: {
   expenses: ExpenseEntry[];
+  expenseCategories: MetadataCategory[];
   onAddExpenseClick: () => void;
+  onAttach: (expenseId: string, file: File) => void;
+  displayCurrency: string;
+  onCycleCurrency: () => void;
+  onToggleRecurring: (id: string, recurrence: Recurrence) => void;
 }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -1426,11 +2697,34 @@ function ExpensesSection({
     key: "date",
     direction: "desc",
   });
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
   const rowsPerPage = 8;
 
-  const categoryOptions = useMemo(
-    () => ["all", ...new Set(expenses.map((expense) => expense.category))],
+  const totalSpend = useMemo(() => expenses.reduce((sum, expense) => sum + expense.amount, 0), [expenses]);
+  const avgTicket = useMemo(() => (expenses.length ? totalSpend / expenses.length : 0), [expenses, totalSpend]);
+  const lastExpense = useMemo(
+    () =>
+      [...expenses].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0] ?? null,
     [expenses],
+  );
+  const topSubGroup = useMemo(() => {
+    const tally = expenses.reduce<Record<string, number>>((acc, expense) => {
+      acc[expense.category] = (acc[expense.category] ?? 0) + expense.amount;
+      return acc;
+    }, {});
+    const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+    return sorted[0]?.[0] ?? "—";
+  }, [expenses]);
+
+  const categoryOptions = useMemo(
+    () => {
+      const active = expenseCategories.filter((category) => category.isActive !== false);
+      if (active.length) {
+        return ["all", ...Array.from(new Set(active.map((category) => category.name)))];
+      }
+      return ["all", ...new Set(expenses.map((expense) => expense.category))];
+    },
+    [expenseCategories, expenses],
   );
   const filtered = useMemo(() => {
     const term = search.toLowerCase().trim();
@@ -1488,92 +2782,162 @@ function ExpensesSection({
     setPage(1);
   };
 
+  const handleAttachmentUpload = async (event: ChangeEvent<HTMLInputElement>, expenseId: string) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setUploadingId(expenseId);
+    try {
+      await onAttach(expenseId, file);
+    } finally {
+      setUploadingId(null);
+    }
+  };
+
   return (
-    <GlassPanel variant="cobalt" title="Expenses" subtitle="Track every shared spend">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-200">
-        <p>Logged expenses: {expenses.length}</p>
-        <button
-          type="button"
-          onClick={onAddExpenseClick}
-          className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:border-white/60"
-        >
-          <Sparkles className="h-4 w-4" /> + Expense
-        </button>
-      </div>
-      <div className="mb-4 flex flex-wrap gap-3 text-xs text-slate-200">
-        <label className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
-          <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Category</span>
-          <select
-            className="bg-transparent text-white focus:outline-none"
-            value={categoryFilter}
-            onChange={(event) => {
-              setCategoryFilter(event.target.value);
-              setPage(1);
-            }}
+    <div className="space-y-4">
+      <GlassPanel
+        variant="sunset"
+        title="Expenses overview"
+        subtitle="Personal spending snapshot"
+        actions={
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <button
+              type="button"
+              onClick={onCycleCurrency}
+              className="rounded-full border border-emerald-300/60 bg-emerald-400/10 px-3 py-1 font-semibold text-white shadow-[0_0_20px_rgba(52,211,153,0.35)] transition hover:border-emerald-200 hover:bg-emerald-400/20"
+            >
+              Currency: {displayCurrency}
+            </button>
+            <button
+              type="button"
+              onClick={onAddExpenseClick}
+              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:border-white/60"
+            >
+              <Sparkles className="h-4 w-4" /> + Expense
+            </button>
+          </div>
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <IncomeStatCard
+            label="Total spend"
+            value={formatINR(totalSpend)}
+            accent="bg-rose-500/20 text-rose-100"
+            icon={Wallet2}
+          />
+          <IncomeStatCard
+            label="Top sub-group"
+            value={topSubGroup}
+            accent="bg-indigo-500/20 text-indigo-200"
+            icon={ClipboardList}
+          />
+          <IncomeStatCard
+            label="Avg ticket"
+            value={formatINR(avgTicket)}
+            accent="bg-cyan-500/20 text-cyan-100"
+            icon={BarChart2}
+          />
+          <IncomeStatCard
+            label="Entries logged"
+            value={String(expenses.length)}
+            accent="bg-white/10 text-white"
+            icon={ListChecks}
+          />
+        </div>
+        {lastExpense && (
+          <p className="mt-3 text-xs text-slate-200">
+            Last entry · {formatDate(lastExpense.date)} · {lastExpense.description}
+          </p>
+        )}
+      </GlassPanel>
+
+      <GlassPanel variant="cobalt" title="Expenses" subtitle="Track every personal spend">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-200">
+          <p>Logged expenses: {expenses.length}</p>
+          <button
+            type="button"
+            onClick={onAddExpenseClick}
+            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:border-white/60"
           >
-            {categoryOptions.map((category) => (
-              <option key={category} value={category}>
-                {category === "all" ? "All" : category}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <TableToolbar
-        search={search}
-        onSearch={handleSearch}
-        page={currentPage}
-        totalPages={totalPages}
-        onPrev={() => setPage((prev) => Math.max(1, prev - 1))}
-        onNext={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-        placeholder="Search description, payer, project"
-      />
-      <div className="overflow-auto rounded-2xl border border-white/5">
-        <table className="w-full min-w-[720px] text-left text-sm text-slate-200">
-          <thead className="sticky top-0 bg-[color:var(--table-head-bg)] backdrop-blur">
-            <tr className="table-head text-xs uppercase tracking-wider">
-              <th className="px-3 py-2">
-                <SortableHeader label="Date" sortKey="date" sortState={sortState} onSort={handleSort} />
-              </th>
-              <th className="px-3 py-2">
-                <SortableHeader
-                  label="Description"
-                  sortKey="description"
-                  sortState={sortState}
-                  onSort={handleSort}
-                />
-              </th>
-              <th className="px-3 py-2">
-                <SortableHeader
-                  label="Category"
-                  sortKey="category"
-                  sortState={sortState}
-                  onSort={handleSort}
-                />
-              </th>
-              <th className="px-3 py-2 text-right">
-                <SortableHeader label="Amount" sortKey="amount" sortState={sortState} onSort={handleSort} />
-              </th>
-              <th className="px-3 py-2">
-                <SortableHeader label="Goal" sortKey="goal" sortState={sortState} onSort={handleSort} />
-              </th>
+            <Sparkles className="h-4 w-4" /> + Expense
+          </button>
+        </div>
+        <div className="mb-4 flex flex-wrap gap-3 text-xs text-slate-200">
+          <label className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
+            <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Category</span>
+            <select
+              className="bg-transparent text-white focus:outline-none"
+              value={categoryFilter}
+              onChange={(event) => {
+                setCategoryFilter(event.target.value);
+                setPage(1);
+              }}
+            >
+              {categoryOptions.map((category) => (
+                <option key={category} value={category}>
+                  {category === "all" ? "All" : category}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <TableToolbar
+          search={search}
+          onSearch={handleSearch}
+          page={currentPage}
+          totalPages={totalPages}
+          onPrev={() => setPage((prev) => Math.max(1, prev - 1))}
+          onNext={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+          placeholder="Search description, payer, project"
+        />
+        <div className="overflow-auto rounded-2xl border border-white/5">
+          <table className="w-full min-w-[720px] text-left text-sm text-slate-200">
+            <thead className="sticky top-0 bg-[color:var(--table-head-bg)] backdrop-blur">
+              <tr className="table-head text-xs uppercase tracking-wider">
+                <th className="px-3 py-2">
+                  <SortableHeader label="Date" sortKey="date" sortState={sortState} onSort={handleSort} />
+                </th>
+                <th className="px-3 py-2">
+                  <SortableHeader
+                    label="Description"
+                    sortKey="description"
+                    sortState={sortState}
+                    onSort={handleSort}
+                  />
+                </th>
+                <th className="px-3 py-2">
+                  <SortableHeader
+                    label="Category"
+                    sortKey="category"
+                    sortState={sortState}
+                    onSort={handleSort}
+                  />
+                </th>
+                <th className="px-3 py-2 text-right">
+                  <SortableHeader label="Amount" sortKey="amount" sortState={sortState} onSort={handleSort} />
+                </th>
+                <th className="px-3 py-2">
+                  <SortableHeader label="Goal" sortKey="goal" sortState={sortState} onSort={handleSort} />
+                </th>
               <th className="px-3 py-2">
                 <SortableHeader label="Notes" sortKey="notes" sortState={sortState} onSort={handleSort} />
               </th>
               <th className="px-3 py-2">
                 <SortableHeader label="Attachment" sortKey="attachment" sortState={sortState} onSort={handleSort} />
               </th>
+              <th className="px-3 py-2 text-center">Recurring</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200/60 dark:divide-white/5">
             {currentRows.map((expense) => (
               <tr key={expense.id}>
-                <td className="px-3 py-3">{formatDate(expense.date)}</td>
-                <td className="px-3 py-3 font-medium text-white">{expense.description}</td>
-                <td className="px-3 py-3">{expense.category}</td>
-                <td className="px-3 py-3 text-right">{formatINR(expense.amount)}</td>
-                <td className="px-3 py-3 text-xs text-slate-300">{expense.goal ?? "—"}</td>
-                <td className="px-3 py-3 text-xs text-slate-300">{expense.notes ?? "—"}</td>
+                  <td className="px-3 py-3">{formatDate(expense.date)}</td>
+                  <td className="px-3 py-3 font-medium text-white">{expense.description}</td>
+                  <td className="px-3 py-3">{expense.category}</td>
+                  <td className="px-3 py-3 text-right">{formatINR(expense.amount)}</td>
+                  <td className="px-3 py-3 text-xs text-slate-300">{expense.goal ?? "—"}</td>
+                  <td className="px-3 py-3 text-xs text-slate-300">{expense.notes ?? "—"}</td>
                 <td className="px-3 py-3 text-xs text-slate-300">
                   {expense.attachment ? (
                     <a
@@ -1585,15 +2949,40 @@ function ExpensesSection({
                       {expense.attachment.name}
                     </a>
                   ) : (
-                    "—"
+                    <div className="flex items-center gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-slate-200 hover:border-white/40">
+                        <FileUp className="h-3.5 w-3.5" />
+                        {uploadingId === expense.id ? "Attaching…" : "Attach"}
+                        <input
+                          type="file"
+                          className="hidden"
+                          onChange={(event) => void handleAttachmentUpload(event, expense.id)}
+                          disabled={uploadingId === expense.id}
+                        />
+                      </label>
+                    </div>
                   )}
+                </td>
+                <td className="px-3 py-3 text-center">
+                  <select
+                    value={expense.recurrence ?? "NONE"}
+                    onChange={(event) => onToggleRecurring(expense.id, event.target.value as Recurrence)}
+                    className="rounded-full border border-white/20 bg-white/5 px-2 py-1 text-xs text-white"
+                  >
+                    {recurrenceOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option === "NONE" ? "One-time" : option.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
+                      </option>
+                    ))}
+                  </select>
                 </td>
               </tr>
             ))}
-          </tbody>
-        </table>
-      </div>
-    </GlassPanel>
+            </tbody>
+          </table>
+        </div>
+      </GlassPanel>
+    </div>
   );
 }
 
@@ -2477,11 +3866,11 @@ function AddExpenseDialog({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur">
-      <div className="w-full max-w-3xl rounded-4xl border border-white/10 bg-slate-900/90 p-6 text-white shadow-2xl shadow-slate-900/50">
+      <div className="w-full max-w-2xl rounded-4xl border border-white/10 bg-slate-900/90 p-6 text-white shadow-2xl shadow-slate-900/50">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.4em] text-slate-300">New expense</p>
-            <p className="text-2xl font-semibold text-white">Log a shared cost</p>
+            <p className="text-2xl font-semibold text-white">Log a personal cost</p>
           </div>
           <button
             type="button"
@@ -2497,14 +3886,159 @@ function AddExpenseDialog({
   );
 }
 
+type AddTransferDialogProps = {
+  accounts: AccountItem[];
+  onClose: () => void;
+  onSubmit: (payload: { fromAccountId: string; toAccountId: string; amount: number; date: string; reference?: string }) => Promise<void> | void;
+};
+
+function AddTransferDialog({ accounts, onClose, onSubmit }: AddTransferDialogProps) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [form, setForm] = useState({
+    fromAccountId: accounts[0]?.id ?? "",
+    toAccountId: accounts[1]?.id ?? accounts[0]?.id ?? "",
+    amount: "",
+    date: today,
+    reference: "",
+  });
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    const amount = Number(form.amount);
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    await onSubmit({
+      fromAccountId: form.fromAccountId,
+      toAccountId: form.toAccountId,
+      amount,
+      date: form.date,
+      reference: form.reference || undefined,
+    });
+    onClose();
+  };
+
+  const filteredToAccounts = accounts.filter((acct) => acct.id !== form.fromAccountId);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur">
+      <div className="w-full max-w-xl rounded-4xl border border-white/10 bg-slate-900/90 p-6 text-white shadow-2xl shadow-slate-900/50">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-[0.4em] text-slate-300">Transfer</p>
+            <p className="text-2xl font-semibold text-white">Move funds between accounts</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full border border-white/20 px-3 py-1 text-xs uppercase tracking-[0.3em] text-slate-200"
+          >
+            Close
+          </button>
+        </div>
+        <form className="space-y-3 text-sm text-white" onSubmit={handleSubmit}>
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">From account</span>
+              <select
+                name="fromAccountId"
+                value={form.fromAccountId}
+                onChange={handleChange}
+                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+              >
+                {accounts.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.name} · {account.currency}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">To account</span>
+              <select
+                name="toAccountId"
+                value={form.toAccountId}
+                onChange={handleChange}
+                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+              >
+                {filteredToAccounts.length
+                  ? filteredToAccounts.map((account) => (
+                      <option key={account.id} value={account.id}>
+                        {account.name} · {account.currency}
+                      </option>
+                    ))
+                  : accounts.map((account) => (
+                      <option key={account.id} value={account.id}>
+                        {account.name} · {account.currency}
+                      </option>
+                    ))}
+              </select>
+            </label>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Amount</span>
+              <input
+                type="number"
+                name="amount"
+                value={form.amount}
+                onChange={handleChange}
+                min="0"
+                step="0.01"
+                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+                required
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Date</span>
+              <input
+                type="date"
+                name="date"
+                value={form.date}
+                onChange={handleChange}
+                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+                required
+              />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Reference</span>
+            <input
+              type="text"
+              name="reference"
+              value={form.reference}
+              onChange={handleChange}
+              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+              placeholder="Optional note"
+            />
+          </label>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={!accounts.length}
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition hover:border-white/50 hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Save transfer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 type AddPaymentDialogProps = {
   floors: string[];
   vendors: string[];
+  accounts: AccountItem[];
   onClose: () => void;
   onSubmit: (payload: PaymentFormSubmission) => Promise<void> | void;
 };
 
-function AddPaymentDialog({ floors, vendors, onClose, onSubmit }: AddPaymentDialogProps) {
+function AddPaymentDialog({ floors, vendors, accounts, onClose, onSubmit }: AddPaymentDialogProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur">
       <div
@@ -2524,9 +4058,345 @@ function AddPaymentDialog({ floors, vendors, onClose, onSubmit }: AddPaymentDial
             Close
           </button>
         </div>
-        <AddPaymentForm floors={floors} vendors={vendors} onSubmit={onSubmit} onSubmitted={onClose} />
+        <AddPaymentForm floors={floors} vendors={vendors} accounts={accounts} onSubmit={onSubmit} onSubmitted={onClose} />
       </div>
     </div>
+  );
+}
+
+type AddIncomeDialogProps = {
+  categories: MetadataCategory[];
+  accounts: AccountItem[];
+  defaultCurrency: string;
+  currencyOptions: string[];
+  onClose: () => void;
+  onSubmit: (payload: IncomeFormData) => Promise<void> | void;
+};
+
+function AddIncomeDialog({
+  categories,
+  accounts,
+  defaultCurrency,
+  currencyOptions,
+  onClose,
+  onSubmit,
+}: AddIncomeDialogProps) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur">
+      <div className="w-full max-w-2xl rounded-4xl border border-white/10 bg-slate-900/90 p-6 text-white shadow-2xl shadow-slate-900/50">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-[0.4em] text-slate-300">New income</p>
+            <p className="text-2xl font-semibold text-white">Log salary, bonus, or passive intake</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full border border-white/20 px-3 py-1 text-xs uppercase tracking-[0.3em] text-slate-200"
+          >
+            Close
+          </button>
+        </div>
+        <AddIncomeForm
+          categories={categories}
+          accounts={accounts}
+          defaultCurrency={defaultCurrency}
+          currencyOptions={currencyOptions}
+          onSubmit={onSubmit}
+          onSubmitted={onClose}
+        />
+      </div>
+    </div>
+  );
+}
+
+type AddInvestmentDialogProps = {
+  accounts: AccountItem[];
+  onClose: () => void;
+  onSubmit: (payload: {
+    date: string;
+    accountId: string | null;
+    amount: number;
+    note?: string;
+    description?: string;
+    recurrence?: Recurrence;
+  }) => void;
+};
+
+function AddInvestmentDialog({ accounts, onClose, onSubmit }: AddInvestmentDialogProps) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur">
+      <div className="w-full max-w-2xl rounded-4xl border border-white/10 bg-slate-900/90 p-6 text-white shadow-2xl shadow-slate-900/50">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-[0.4em] text-slate-300">New investment</p>
+            <p className="text-2xl font-semibold text-white">Log a contribution or buy</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full border border-white/20 px-3 py-1 text-xs uppercase tracking-[0.3em] text-slate-200"
+          >
+            Close
+          </button>
+        </div>
+        <AddInvestmentForm accounts={accounts} onSubmit={onSubmit} onSubmitted={onClose} />
+      </div>
+    </div>
+  );
+}
+
+type AddIncomeFormProps = {
+  categories: MetadataCategory[];
+  accounts: AccountItem[];
+  defaultCurrency: string;
+  currencyOptions: string[];
+  onSubmit: (payload: IncomeFormData) => Promise<void> | void;
+  onSubmitted: () => void;
+};
+
+function AddIncomeForm({
+  categories,
+  accounts,
+  defaultCurrency,
+  currencyOptions,
+  onSubmit,
+  onSubmitted,
+}: AddIncomeFormProps) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [form, setForm] = useState({
+    amount: "",
+    categoryId: categories[0]?.id ?? "",
+    accountId: accounts[0]?.id ?? "",
+    receivedDate: today,
+    currency: defaultCurrency,
+    description: "",
+    notes: "",
+    recurrence: "NONE",
+  });
+  const [showRecurrence, setShowRecurrence] = useState(false);
+
+  useEffect(() => {
+    if (!categories.length) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setForm((prev) => ({
+        ...prev,
+        categoryId: categories.find((category) => category.id === prev.categoryId)?.id ?? categories[0]?.id ?? "",
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [categories]);
+
+  useEffect(() => {
+    if (!accounts.length) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setForm((prev) => ({
+        ...prev,
+        accountId: accounts.find((account) => account.id === prev.accountId)?.id ?? accounts[0]?.id ?? "",
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [accounts]);
+
+  useEffect(() => {
+    if (!defaultCurrency) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setForm((prev) => ({
+        ...prev,
+        currency: defaultCurrency,
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [defaultCurrency]);
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value, type, checked } = event.target;
+    const nextValue = type === "checkbox" ? checked : value;
+    if (name === "recurrence") setShowRecurrence(true);
+    setForm((prev) => ({ ...prev, [name]: nextValue }));
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    const amountValue = Number(form.amount);
+    if (!Number.isFinite(amountValue) || amountValue <= 0) return;
+    const notes = form.notes.trim();
+    await onSubmit({
+      amount: amountValue,
+      categoryId: form.categoryId,
+      accountId: form.accountId || null,
+      receivedDate: form.receivedDate,
+      currency: form.currency,
+      description: form.description.trim(),
+      notes: notes || undefined,
+      recurrence: form.recurrence,
+    });
+    onSubmitted();
+  };
+
+  const currencyOptionsList = currencyOptions.length ? currencyOptions : ["INR"];
+  const canSubmit = Number(form.amount) > 0 && Boolean(form.categoryId) && Boolean(form.receivedDate);
+
+  return (
+    <form className="space-y-4 text-sm text-white" onSubmit={handleSubmit}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="space-y-1">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Amount</span>
+          <input
+            type="number"
+            name="amount"
+            value={form.amount}
+            onChange={handleChange}
+            className="w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white"
+            required
+            min="0"
+            step="0.01"
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Category</span>
+          <select
+            name="categoryId"
+            value={form.categoryId}
+            onChange={handleChange}
+            className="w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white"
+            required
+          >
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Account</span>
+          <select
+            name="accountId"
+            value={form.accountId}
+            onChange={handleChange}
+            className="w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white"
+          >
+            <option value="">Unassigned</option>
+            {accounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.name} · {account.currency}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Currency</span>
+          <select
+            name="currency"
+            value={form.currency}
+            onChange={handleChange}
+            className="w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white"
+          >
+            {currencyOptionsList.map((currency) => (
+              <option key={currency} value={currency}>
+                {currency}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <label className="space-y-1">
+        <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Received on</span>
+        <input
+          type="date"
+          name="receivedDate"
+          value={form.receivedDate}
+          onChange={handleChange}
+          className="w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white"
+          required
+        />
+      </label>
+
+      <label className="space-y-1">
+        <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Description</span>
+        <input
+          type="text"
+          name="description"
+          value={form.description}
+          onChange={handleChange}
+          className="w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white"
+          placeholder="e.g., Salary - Feb or ESOP bonus"
+        />
+      </label>
+
+      <label className="space-y-1">
+        <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Notes</span>
+        <textarea
+          name="notes"
+          value={form.notes}
+          onChange={handleChange}
+          className="w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white"
+          rows={3}
+          placeholder="Optional context or reference"
+        />
+      </label>
+
+      <div className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 px-3 py-3">
+        <div className="flex items-center justify-between">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Recurrence</span>
+          <button
+            type="button"
+            onClick={() =>
+              setShowRecurrence((prev) => {
+                const next = !prev;
+                if (!next) {
+                  setForm((f) => ({ ...f, recurrence: "NONE" }));
+                }
+                return next;
+              })
+            }
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
+              showRecurrence ? "border-white/70 bg-white/15 text-white" : "border-white/20 bg-white/5 text-slate-300"
+            }`}
+          >
+            {showRecurrence ? "Hide options" : "Recurring"}
+          </button>
+        </div>
+        {showRecurrence && (
+          <select
+            name="recurrence"
+            value={form.recurrence}
+            onChange={handleChange}
+            className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white"
+          >
+            {recurrenceOptions.map((option) => (
+              <option key={option} value={option}>
+                {option === "NONE" ? "One-time" : option.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={!canSubmit}
+          className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition hover:border-white/50 hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Save income
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -2637,11 +4507,12 @@ function EditProfileDialog({ profile, floors, onClose, onSave }: EditProfileDial
 type AddPaymentFormProps = {
   floors: string[];
   vendors: string[];
+  accounts: AccountItem[];
   onSubmit: (payload: PaymentFormSubmission) => Promise<void> | void;
   onSubmitted: () => void;
 };
 
-function AddPaymentForm({ floors, vendors, onSubmit, onSubmitted }: AddPaymentFormProps) {
+function AddPaymentForm({ floors, vendors, accounts, onSubmit, onSubmitted }: AddPaymentFormProps) {
   const today = new Date().toISOString().slice(0, 10);
   const [mode, setMode] = useState<"peer" | "vendor">("peer");
   const [peerData, setPeerData] = useState<PeerTransferFormData>({
@@ -2650,18 +4521,22 @@ function AddPaymentForm({ floors, vendors, onSubmit, onSubmitted }: AddPaymentFo
     amount: "",
     date: today,
     reference: "",
+    recurrence: "NONE",
   });
   const [vendorData, setVendorData] = useState<VendorPaymentFormData>({
     vendor: vendors[0] ?? "",
     service: "",
     amount: "",
     from: floors[0] ?? "",
+    accountId: "",
     invoiceDate: today,
     dueDate: today,
     method: "UPI",
     reference: "",
     status: "DUE",
+    recurrence: "NONE",
   });
+  const [showRecurrence, setShowRecurrence] = useState(false);
   useEffect(() => {
     if (!floors.length) return;
     let cancelled = false;
@@ -2678,12 +4553,13 @@ function AddPaymentForm({ floors, vendors, onSubmit, onSubmitted }: AddPaymentFo
       setVendorData((prev) => ({
         ...prev,
         from: floors.includes(prev.from) ? prev.from : floors[0],
+        accountId: accounts.find((acct) => acct.id === prev.accountId)?.id ?? accounts[0]?.id ?? "",
       }));
     });
     return () => {
       cancelled = true;
     };
-  }, [floors]);
+  }, [floors, accounts]);
   useEffect(() => {
     if (!vendors.length) return;
     let cancelled = false;
@@ -2712,6 +4588,7 @@ function AddPaymentForm({ floors, vendors, onSubmit, onSubmitted }: AddPaymentFo
     !vendorData.vendor ||
     !vendorData.service ||
     !vendorData.from ||
+    !vendorData.accountId ||
     Number(vendorData.amount) <= 0 ||
     !vendorData.invoiceDate ||
     !vendorData.dueDate;
@@ -2858,16 +4735,31 @@ function AddPaymentForm({ floors, vendors, onSubmit, onSubmitted }: AddPaymentFo
               required
             />
           </label>
-          <label className="space-y-1">
-            <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Service</span>
-            <input
-              type="text"
-              value={vendorData.service}
+            <label className="space-y-1">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Service</span>
+              <input
+                type="text"
+                value={vendorData.service}
               onChange={(event) => setVendorData((prev) => ({ ...prev, service: event.target.value }))}
               className="w-full rounded-2xl border border-white/20 bg-white/5 px-4 py-3 text-white"
               placeholder="e.g. Lift AMC"
               required
             />
+          </label>
+          <label className="space-y-1">
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Account</span>
+            <select
+              className="w-full rounded-2xl border border-white/20 bg-white/5 px-4 py-3 text-white"
+              value={vendorData.accountId}
+              onChange={(event) => setVendorData((prev) => ({ ...prev, accountId: event.target.value }))}
+            >
+              {accounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name} · {account.currency}
+                </option>
+              ))}
+              {!accounts.length && <option value="">No accounts</option>}
+            </select>
           </label>
           <label className="space-y-1">
             <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Amount</span>
@@ -2942,11 +4834,54 @@ function AddPaymentForm({ floors, vendors, onSubmit, onSubmitted }: AddPaymentFo
           </label>
         </div>
       )}
+      <div className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 px-3 py-3">
+        <div className="flex items-center justify-between">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Recurrence</span>
+          <button
+            type="button"
+            onClick={() =>
+              setShowRecurrence((prev) => {
+                const next = !prev;
+                if (!next) {
+                  setPeerData((p) => ({ ...p, recurrence: "NONE" }));
+                  setVendorData((v) => ({ ...v, recurrence: "NONE" }));
+                }
+                return next;
+              })
+            }
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
+              showRecurrence ? "border-white/70 bg-white/15 text-white" : "border-white/20 bg-white/5 text-slate-300"
+            }`}
+          >
+            {showRecurrence ? "Hide options" : "Recurring"}
+          </button>
+        </div>
+        {showRecurrence && (
+          <select
+            className="w-full rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white"
+            value={mode === "peer" ? peerData.recurrence : vendorData.recurrence}
+            onChange={(event) => {
+              const recurrence = event.target.value as Recurrence;
+              if (mode === "peer") {
+                setPeerData((prev) => ({ ...prev, recurrence }));
+              } else {
+                setVendorData((prev) => ({ ...prev, recurrence }));
+              }
+            }}
+          >
+            {recurrenceOptions.map((option) => (
+              <option key={option} value={option}>
+                {option === "NONE" ? "One-time" : option.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
       <div className="flex justify-end">
         <button
           type="submit"
           disabled={mode === "peer" ? peerDisabled : vendorDisabled}
-          className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-2 text-sm font-medium text-white hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-full bg-white text-slate-900 px-6 py-2 text-sm font-semibold shadow-lg shadow-indigo-500/20 transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Wallet2 className="h-4 w-4" /> Save payment
         </button>
@@ -3132,7 +5067,7 @@ function GoalDialog({
           </label>
           <button
             type="submit"
-            className="inline-flex items-center justify-center rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-slate-900 shadow-lg shadow-indigo-500/20 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center rounded-full bg-white text-slate-900 px-4 py-2 text-sm font-semibold shadow-lg shadow-indigo-500/20 transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {goal ? "Save changes" : "Save goal"}
           </button>
@@ -3143,101 +5078,91 @@ function GoalDialog({
 }
 
 function AddExpenseForm({
-  categories,
-  goals,
-  floors,
-  onAddCategory,
-  onAddGoal,
-  onUploadAttachment,
+  expenseCategories,
+  accounts,
   onSubmit,
   onSubmitted,
 }: AddExpenseFormComponentProps) {
+  const groupedExpenseCategories = useMemo(() => {
+    const groups = new Map<string, MetadataCategory[]>();
+    expenseCategories.forEach((category) => {
+      const group = category.group ?? "Other";
+      const list = groups.get(group) ?? [];
+      list.push(category);
+      groups.set(group, list);
+    });
+    return groups;
+  }, [expenseCategories]);
+  const groupOptions = useMemo(() => Array.from(groupedExpenseCategories.keys()), [groupedExpenseCategories]);
   const [form, setForm] = useState({
     date: new Date().toISOString().slice(0, 10),
     description: "",
-    category: categories[0] ?? "Miscellaneous",
+    group: groupOptions[0] ?? "Other",
+    categoryId: expenseCategories[0]?.id ?? "",
+    accountId: accounts[0]?.id ?? "",
     amount: "",
-    paidBy: floors[0] ?? "",
     notes: "",
-    goal: "",
+    recurrence: "NONE" as Recurrence,
   });
-  const [customCategory, setCustomCategory] = useState("");
-  const [customProject, setCustomProject] = useState("");
-  const [attachment, setAttachment] = useState<UploadedAttachment | null>(null);
-  const [uploading, setUploading] = useState(false);
-  useEffect(() => {
-    setForm((prev) => {
-      if (!floors.length) return prev;
-      return prev.paidBy && floors.includes(prev.paidBy) ? prev : { ...prev, paidBy: floors[0] };
-    });
-  }, [floors]);
+  const [showRecurrence, setShowRecurrence] = useState(false);
+  const [descriptionTouched, setDescriptionTouched] = useState(false);
+
+  const safeGroup = groupOptions.includes(form.group) ? form.group : groupOptions[0] ?? "Other";
+  const groupHeads = groupedExpenseCategories.get(safeGroup) ?? [];
+  const safeCategoryId =
+    groupHeads.find((category) => category.id === form.categoryId)?.id ?? groupHeads[0]?.id ?? form.categoryId;
+  const selectedCategoryName = groupHeads.find((category) => category.id === safeCategoryId)?.name ?? "";
+  const safeAccountId =
+    accounts.find((account) => account.id === form.accountId)?.id ??
+    accounts[0]?.id ??
+    form.accountId;
 
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => {
     const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleAttachmentChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    try {
-      setUploading(true);
-      const uploaded = await onUploadAttachment(file);
-      setAttachment(uploaded);
-    } catch (error) {
-      console.error("Failed to upload attachment", error);
-    } finally {
-      setUploading(false);
+    const nextValue = value;
+    if (name === "description") {
+      setDescriptionTouched(true);
     }
+    if (name === "recurrence") setShowRecurrence(true);
+    setForm((prev) => ({ ...prev, [name]: nextValue }));
   };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    let finalCategory = form.category;
-    if (finalCategory === CUSTOM_CATEGORY_VALUE) {
-      const normalized = customCategory.trim();
-      if (!normalized) return;
-      onAddCategory(normalized);
-      finalCategory = normalized;
-    }
-
-    let finalGoal = form.goal;
-    if (finalGoal === CUSTOM_GOAL_VALUE) {
-      const normalized = customProject.trim();
-      if (normalized) {
-        onAddGoal(normalized);
-        finalGoal = normalized;
-      } else {
-        finalGoal = "";
-      }
-    }
+    const selectedCategory = expenseCategories.find((category) => category.id === safeCategoryId);
+    if (!selectedCategory) return;
 
     onSubmit({
       date: form.date,
-      description: form.description,
-      category: finalCategory,
+      description: descriptionTouched ? form.description : descriptionSuggestion || `${safeGroup} · ${selectedCategoryName}`,
+      category: selectedCategory.name,
+      accountId: safeAccountId || null,
       amount: Number(form.amount),
       notes: form.notes,
-      goal: finalGoal || undefined,
-      attachment: attachment ?? undefined,
+      goal: undefined,
+      recurrence: form.recurrence,
     });
 
     setForm((prev) => ({
       ...prev,
       description: "",
       amount: "",
-      paidBy: floors[0] ?? "",
       notes: "",
-      goal: "",
-      category: categories[0] ?? "Miscellaneous",
+      group: safeGroup,
+      categoryId: safeCategoryId,
+      accountId: safeAccountId,
+      recurrence: "NONE",
     }));
-    setCustomCategory("");
-    setCustomProject("");
-    setAttachment(null);
+    setShowRecurrence(false);
+    setDescriptionTouched(false);
     onSubmitted?.();
   };
+
+  const descriptionSuggestion = [safeGroup || "", selectedCategoryName].filter(Boolean).join(" · ");
+
+  const descriptionValue = descriptionTouched ? form.description : descriptionSuggestion || form.description;
 
   return (
     <form className="grid gap-4 text-sm text-white" onSubmit={handleSubmit}>
@@ -3253,63 +5178,39 @@ function AddExpenseForm({
             required
           />
         </label>
+      </div>
+      <div className="grid gap-3 md:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Paid by</span>
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Group</span>
           <select
-            name="paidBy"
-            value={form.paidBy}
+            name="group"
+            value={safeGroup}
+            onChange={handleChange}
+            className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+          >
+            {groupOptions.map((group) => (
+              <option key={group} value={group}>
+                {group}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Sub-group</span>
+          <select
+            name="categoryId"
+            value={safeCategoryId}
             onChange={handleChange}
             className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
             required
           >
-            {floors.map((floor) => (
-              <option key={floor} value={floor}>
-                {floor}
+            {(groupedExpenseCategories.get(safeGroup) ?? []).map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
               </option>
             ))}
           </select>
         </label>
-      </div>
-      <label className="flex flex-col gap-1">
-        <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Description</span>
-        <input
-          type="text"
-          name="description"
-          value={form.description}
-          onChange={handleChange}
-          className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
-          placeholder="Short summary"
-          required
-        />
-      </label>
-      <div className="grid gap-3 md:grid-cols-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Category</span>
-          <select
-            name="category"
-            value={form.category}
-            onChange={handleChange}
-            className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
-          >
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-            <option value={CUSTOM_CATEGORY_VALUE}>Custom…</option>
-          </select>
-        </label>
-        {form.category === CUSTOM_CATEGORY_VALUE && (
-          <label className="flex flex-col gap-1">
-            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">New category</span>
-            <input
-              type="text"
-              value={customCategory}
-              onChange={(event) => setCustomCategory(event.target.value)}
-              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
-            />
-          </label>
-        )}
         <label className="flex flex-col gap-1">
           <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Amount</span>
           <input
@@ -3324,35 +5225,37 @@ function AddExpenseForm({
             required
           />
         </label>
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
         <label className="flex flex-col gap-1">
-          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Goal (optional)</span>
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account</span>
           <select
-            name="goal"
-            value={form.goal}
+            name="accountId"
+            value={safeAccountId}
             onChange={handleChange}
             className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
           >
-            <option value="">None</option>
-            {goals.map((goal) => (
-              <option key={goal} value={goal}>
-                {goal}
+            {accounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.name} · {account.currency}
               </option>
             ))}
-            <option value={CUSTOM_GOAL_VALUE}>New goal…</option>
+            {!accounts.length && <option value="">No accounts</option>}
           </select>
         </label>
-        {form.goal === CUSTOM_GOAL_VALUE && (
-          <label className="flex flex-col gap-1">
-            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Goal name</span>
-            <input
-              type="text"
-              value={customProject}
-              onChange={(event) => setCustomProject(event.target.value)}
-              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
-            />
-          </label>
-        )}
       </div>
+      <label className="flex flex-col gap-1">
+        <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Description</span>
+        <input
+          type="text"
+          name="description"
+          value={descriptionValue}
+          onChange={handleChange}
+          className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+          placeholder="Auto-filled from group/sub-group/amount — you can edit"
+          required
+        />
+      </label>
       <label className="flex flex-col gap-1">
         <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Notes</span>
         <textarea
@@ -3360,59 +5263,56 @@ function AddExpenseForm({
           value={form.notes}
           onChange={handleChange}
           className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
-          rows={3}
-          placeholder="Optional details"
-        />
+        rows={3}
+        placeholder="Optional details"
+      />
       </label>
-      <label className="flex flex-col gap-1">
-        <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Attachment</span>
-        <input
-          type="file"
-          onChange={handleAttachmentChange}
-          className="rounded-2xl border border-dashed border-white/30 bg-white/5 px-3 py-2 text-white file:text-white"
-        />
-        {uploading && <span className="text-[10px] uppercase tracking-[0.3em] text-slate-400">Uploading…</span>}
-        {!uploading && attachment && (
-          <span className="text-[10px] uppercase tracking-[0.3em] text-slate-400">Attached: {attachment.name}</span>
+      <div className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 px-3 py-3">
+        <div className="flex items-center justify-between">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Recurrence</span>
+          <button
+            type="button"
+            onClick={() =>
+              setShowRecurrence((prev) => {
+                const next = !prev;
+                if (!next) {
+                  setForm((f) => ({ ...f, recurrence: "NONE" }));
+                }
+                return next;
+              })
+            }
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
+              showRecurrence ? "border-white/70 bg-white/15 text-white" : "border-white/20 bg-white/5 text-slate-300"
+            }`}
+          >
+            {showRecurrence ? "Hide options" : "Recurring"}
+          </button>
+        </div>
+        {showRecurrence && (
+          <select
+            name="recurrence"
+            value={form.recurrence}
+            onChange={handleChange}
+            className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white"
+          >
+            {recurrenceOptions.map((option) => (
+              <option key={option} value={option}>
+                {option === "NONE" ? "One-time" : option.toLowerCase().replace(/\\b\\w/g, (c) => c.toUpperCase())}
+              </option>
+            ))}
+          </select>
         )}
-      </label>
+      </div>
+    <div className="flex justify-end">
       <button
         type="submit"
-        disabled={uploading || !floors.length}
-        className="inline-flex items-center justify-center rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-slate-900 shadow-lg shadow-indigo-500/20 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={!expenseCategories.length}
+        className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition hover:border-white/50 hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60"
       >
         Add expense
       </button>
-    </form>
-  );
-}
-
-function MetricRow({
-  label,
-  value,
-  trend,
-}: {
-  label: string;
-  value: string;
-  trend: "credit" | "debit";
-}) {
-  const isCredit = trend === "credit";
-  const trendStyles = isCredit
-    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-200"
-    : "bg-rose-500/10 text-rose-600 dark:text-rose-200";
-  const TrendIcon = isCredit ? ArrowUpRight : ArrowDownRight;
-
-  return (
-    <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-      <div className="pr-3">
-        <p className="text-xs uppercase tracking-[0.3em] text-slate-300">{label}</p>
-        <p className="text-lg font-semibold text-white">{value}</p>
-      </div>
-      <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs ${trendStyles}`}>
-        <TrendIcon className="h-3.5 w-3.5" />
-        {isCredit ? "Credit" : "Debit"}
-      </span>
     </div>
+    </form>
   );
 }
 
@@ -3516,18 +5416,6 @@ function SortableHeader<K extends string>({ label, sortKey, sortState, onSort }:
   );
 }
 
-function buildLedgerSummaryData(expenses: ExpenseEntry[], floors: FloorBalance[]): LedgerSummaryRow[] {
-  if (!floors.length) return [];
-  const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
-  const equalShare = floors.length ? total / floors.length : 0;
-  return floors.map((floor) => ({
-    id: floor.id,
-    floor: floor.floor,
-    totalShare: equalShare,
-    balance: floor.balance,
-  }));
-}
-
 function formatDate(dateString: string) {
   const date = new Date(dateString);
   if (Number.isNaN(date.getTime())) return dateString;
@@ -3581,3 +5469,14 @@ function formatMonthLabel(dateString: string) {
   const year = String(date.getUTCFullYear()).slice(-2);
   return `${month}-${year}`;
 }
+const blueprintMap = new Map(
+  (blueprint as { key: string; group: string }[]).map((entry) => [entry.key, entry.group]),
+);
+
+const deriveCategoryGroup = (slug: string) => {
+  if (blueprintMap.has(slug)) return blueprintMap.get(slug) ?? "Other";
+  for (const [key, group] of blueprintMap.entries()) {
+    if (slug.startsWith(key) || key.startsWith(slug)) return group;
+  }
+  return "Other";
+};

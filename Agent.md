@@ -112,6 +112,27 @@
   - **Change logging:** When an agent adds new capabilities (e.g., automation job, metadata field), append a short note to
   this file under the related section so future agents inherit the context.
 
+  ## Product Backlog (personal expense console)
+
+  - Capture: quick add for expenses/income/transfers, recurring rules, splits, receipt attachments, vendor/payee search,
+    tags/notes, multi-currency with FX per account.
+  - Accounts: multiple wallets/banks/cards, opening balances, transfers between accounts, reconciliation for uncleared
+    items, credit card statement/closing day + payoff tracking.
+  - Categories/budgets: editable category tree, weekly/monthly budgets with alerts, envelope/sinking funds, rollovers,
+    goals.
+  - Insights: timeline and category breakdowns, cashflow, burn rate, recurring vs one-time, top vendors, anomaly/spike
+    flags, trends vs prior periods.
+  - Filters/search: date, category, account, amount ranges, tag/vendor/text search, saved views.
+  - Imports/exports: CSV/Excel import, bank/OFX parsing when possible, bulk edits, export/backup/restore.
+  - Reminders/automation: bill-due reminders, rule engine (vendor → category/tag), autopost recurring, notifications.
+  - Collaboration/security: multi-user/household roles, audit trail, passcode/biometric lock, local-only with optional
+    sync, encryption at rest/in transit.
+  - UX polish: keyboard-first add dialog, mobile-friendly layout, undo/snackbar, quick actions, refined currency switcher.
+  - Integrations: API/webhooks, bank aggregators (where allowed), cloud storage for receipts, tax-prep exports.
+
+  Pending in the portal today: true multi-account balances + reconciliation, budgets/envelopes, imports/exports, rule-
+  based categorization, reminders/notifications, passcode/lock, audit trails, and attachment storage beyond local uploads.
+
   ## Quick Reference Commands
 
   ```bash

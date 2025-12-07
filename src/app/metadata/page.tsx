@@ -22,6 +22,20 @@ type MetadataAccount = {
   name: string;
   category: AccountCategory;
   currency: string;
+  balance?: {
+    available: number;
+    cleared: number;
+    pending: number;
+  };
+  recent?: {
+    id: string;
+    amount: number;
+    type: string;
+    description: string;
+    reference?: string | null;
+    cleared: boolean;
+    postedAt: string;
+  }[];
 };
 
 type MetadataResponse = {
@@ -54,12 +68,12 @@ const currencyDescriptions: Record<string, string> = {
   SGD: "Singapore Dollar",
 };
 const PRIMARY_EXPENSE_GROUP = "HOME";
-const accountCategoryMeta: { key: AccountCategory; label: string; description: string }[] = [
-  { key: "SAVINGS", label: "Savings", description: "Daily-use and emergency accounts" },
-  { key: "DEPOSIT", label: "Deposits", description: "Recurring deposits and term deposits" },
-  { key: "INVESTMENT", label: "Investments", description: "Brokerage, mutual fund, retirement accounts" },
-  { key: "CREDIT_CARD", label: "Credit Cards", description: "Cards to track repayments and statements" },
-];
+  const accountCategoryMeta: { key: AccountCategory; label: string; description: string }[] = [
+    { key: "SAVINGS", label: "Savings", description: "Daily-use and emergency accounts" },
+    { key: "DEPOSIT", label: "Deposits", description: "Recurring deposits and term deposits" },
+    { key: "INVESTMENT", label: "Investments", description: "Brokerage, mutual fund, retirement accounts" },
+    { key: "CREDIT_CARD", label: "Credit Cards", description: "Cards to track repayments and statements" },
+  ];
 
 // Group categories by their group field from blueprint
 function groupCategoriesByGroup(categories: MetadataCategory[]): Map<string, MetadataCategory[]> {
@@ -223,6 +237,22 @@ export default function MetadataPage() {
   );
 
   useEffect(() => {
+    const refreshAccountBalances = async () => {
+      try {
+        const response = await fetch("/api/accounts", { cache: "no-store" });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (Array.isArray(payload?.accounts)) {
+          setAccounts(payload.accounts);
+        }
+      } catch {
+        // best-effort; ignore
+      }
+    };
+    void refreshAccountBalances();
+  }, []);
+
+  useEffect(() => {
     setExpandedExpenseGroups((current) => {
       if (!expenseGroups.length) {
         return new Set<string>();
@@ -359,7 +389,7 @@ export default function MetadataPage() {
     const currency = draft.currency;
     setAccountBusyId(accountId);
     setError(null);
-    setSuccessMessage("");
+      setSuccessMessage("");
     try {
       const response = await fetch("/api/accounts", {
         method: "PUT",
@@ -404,6 +434,32 @@ export default function MetadataPage() {
       if (editingAccountId === accountId) {
         setEditingAccountId(null);
       }
+    }
+  };
+
+  const markAccountTransactionsCleared = async (ids: string[]) => {
+    if (!ids.length) return;
+    try {
+      const response = await fetch("/api/accounts/clear", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids }),
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.error ?? "Unable to clear transactions");
+      }
+      setSuccessMessage("Transactions marked cleared");
+      // Refresh accounts with latest balances
+      const refresh = await fetch("/api/accounts", { cache: "no-store" });
+      if (refresh.ok) {
+        const payload = await refresh.json();
+        if (Array.isArray(payload?.accounts)) {
+          setAccounts(payload.accounts);
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to clear transactions");
     }
   };
 
@@ -462,28 +518,68 @@ export default function MetadataPage() {
             </div>
           </div>
         ) : (
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-sm font-semibold text-white">{account.name}</p>
-              <p className="text-xs uppercase tracking-[0.3em] text-slate-400">{account.currency}</p>
+          <div className="space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-white">{account.name}</p>
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-400">{account.currency}</p>
+                {account.balance && (
+                  <p className="text-sm text-emerald-200">
+                    {account.balance.available.toLocaleString()} available{" "}
+                    <span className="text-[11px] text-slate-300">
+                      cleared {account.balance.cleared.toLocaleString()} · pending {account.balance.pending.toLocaleString()}
+                    </span>
+                  </p>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingAccountId(account.id)}
+                  className="rounded-full border border-white/20 p-1.5 text-slate-300 hover:border-white/40 hover:text-white"
+                >
+                  <PencilLine className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={accountBusyId === account.id}
+                  onClick={() => handleDeleteAccount(account.id)}
+                  className="rounded-full border border-white/20 p-1.5 text-rose-200 hover:border-rose-300 hover:text-rose-100 disabled:opacity-50"
+                >
+                  {accountBusyId === account.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                </button>
+              </div>
             </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setEditingAccountId(account.id)}
-                className="rounded-full border border-white/20 p-1.5 text-slate-300 hover:border-white/40 hover:text-white"
-              >
-                <PencilLine className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                disabled={accountBusyId === account.id}
-                onClick={() => handleDeleteAccount(account.id)}
-                className="rounded-full border border-white/20 p-1.5 text-rose-200 hover:border-rose-300 hover:text-rose-100 disabled:opacity-50"
-              >
-                {accountBusyId === account.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-              </button>
-            </div>
+            {account.recent && account.recent.length > 0 && (
+              <div className="space-y-1 rounded-xl border border-white/5 bg-white/5 p-2 text-xs text-slate-200">
+                <div className="flex items-center justify-between">
+                  <span className="uppercase tracking-[0.3em] text-slate-300">Recent</span>
+                  <span className="text-[11px] text-slate-400">Cleared?</span>
+                </div>
+                {account.recent.map((tx) => (
+                  <div key={tx.id} className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-white">
+                        {tx.amount >= 0 ? "+" : ""}
+                        {tx.amount.toLocaleString()} · {new Date(tx.postedAt).toISOString().slice(0, 10)}
+                      </p>
+                      <p className="text-[11px] text-slate-300">{tx.description}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => markAccountTransactionsCleared([tx.id])}
+                      className={`rounded-full border px-2 py-1 text-[11px] font-semibold ${
+                        tx.cleared
+                          ? "border-emerald-300 bg-emerald-400/20 text-emerald-100"
+                          : "border-white/30 bg-white/10 text-white hover:border-white/60"
+                      }`}
+                    >
+                      {tx.cleared ? "Cleared" : "Mark"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

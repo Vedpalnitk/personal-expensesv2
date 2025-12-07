@@ -37,6 +37,7 @@ export type VendorPaymentSumAggregateOutputType = {
 export type VendorPaymentMinAggregateOutputType = {
   id: string | null
   userId: string | null
+  accountId: string | null
   vendor: string | null
   service: string | null
   amount: runtime.Decimal | null
@@ -52,6 +53,7 @@ export type VendorPaymentMinAggregateOutputType = {
 export type VendorPaymentMaxAggregateOutputType = {
   id: string | null
   userId: string | null
+  accountId: string | null
   vendor: string | null
   service: string | null
   amount: runtime.Decimal | null
@@ -67,6 +69,7 @@ export type VendorPaymentMaxAggregateOutputType = {
 export type VendorPaymentCountAggregateOutputType = {
   id: number
   userId: number
+  accountId: number
   vendor: number
   service: number
   amount: number
@@ -92,6 +95,7 @@ export type VendorPaymentSumAggregateInputType = {
 export type VendorPaymentMinAggregateInputType = {
   id?: true
   userId?: true
+  accountId?: true
   vendor?: true
   service?: true
   amount?: true
@@ -107,6 +111,7 @@ export type VendorPaymentMinAggregateInputType = {
 export type VendorPaymentMaxAggregateInputType = {
   id?: true
   userId?: true
+  accountId?: true
   vendor?: true
   service?: true
   amount?: true
@@ -122,6 +127,7 @@ export type VendorPaymentMaxAggregateInputType = {
 export type VendorPaymentCountAggregateInputType = {
   id?: true
   userId?: true
+  accountId?: true
   vendor?: true
   service?: true
   amount?: true
@@ -224,6 +230,7 @@ export type VendorPaymentGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type VendorPaymentGroupByOutputType = {
   id: string
   userId: string
+  accountId: string | null
   vendor: string
   service: string
   amount: runtime.Decimal
@@ -262,6 +269,7 @@ export type VendorPaymentWhereInput = {
   NOT?: Prisma.VendorPaymentWhereInput | Prisma.VendorPaymentWhereInput[]
   id?: Prisma.StringFilter<"VendorPayment"> | string
   userId?: Prisma.StringFilter<"VendorPayment"> | string
+  accountId?: Prisma.StringNullableFilter<"VendorPayment"> | string | null
   vendor?: Prisma.StringFilter<"VendorPayment"> | string
   service?: Prisma.StringFilter<"VendorPayment"> | string
   amount?: Prisma.DecimalFilter<"VendorPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -273,11 +281,13 @@ export type VendorPaymentWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"VendorPayment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"VendorPayment"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  account?: Prisma.XOR<Prisma.UserAccountNullableScalarRelationFilter, Prisma.UserAccountWhereInput> | null
 }
 
 export type VendorPaymentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrderInput | Prisma.SortOrder
   vendor?: Prisma.SortOrder
   service?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -289,6 +299,7 @@ export type VendorPaymentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  account?: Prisma.UserAccountOrderByWithRelationInput
 }
 
 export type VendorPaymentWhereUniqueInput = Prisma.AtLeast<{
@@ -297,6 +308,7 @@ export type VendorPaymentWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.VendorPaymentWhereInput[]
   NOT?: Prisma.VendorPaymentWhereInput | Prisma.VendorPaymentWhereInput[]
   userId?: Prisma.StringFilter<"VendorPayment"> | string
+  accountId?: Prisma.StringNullableFilter<"VendorPayment"> | string | null
   vendor?: Prisma.StringFilter<"VendorPayment"> | string
   service?: Prisma.StringFilter<"VendorPayment"> | string
   amount?: Prisma.DecimalFilter<"VendorPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -308,11 +320,13 @@ export type VendorPaymentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"VendorPayment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"VendorPayment"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  account?: Prisma.XOR<Prisma.UserAccountNullableScalarRelationFilter, Prisma.UserAccountWhereInput> | null
 }, "id">
 
 export type VendorPaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrderInput | Prisma.SortOrder
   vendor?: Prisma.SortOrder
   service?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -336,6 +350,7 @@ export type VendorPaymentScalarWhereWithAggregatesInput = {
   NOT?: Prisma.VendorPaymentScalarWhereWithAggregatesInput | Prisma.VendorPaymentScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"VendorPayment"> | string
   userId?: Prisma.StringWithAggregatesFilter<"VendorPayment"> | string
+  accountId?: Prisma.StringNullableWithAggregatesFilter<"VendorPayment"> | string | null
   vendor?: Prisma.StringWithAggregatesFilter<"VendorPayment"> | string
   service?: Prisma.StringWithAggregatesFilter<"VendorPayment"> | string
   amount?: Prisma.DecimalWithAggregatesFilter<"VendorPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -361,11 +376,13 @@ export type VendorPaymentCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutVendorPaymentsInput
+  account?: Prisma.UserAccountCreateNestedOneWithoutVendorPaymentsInput
 }
 
 export type VendorPaymentUncheckedCreateInput = {
   id?: string
   userId: string
+  accountId?: string | null
   vendor: string
   service: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -391,11 +408,13 @@ export type VendorPaymentUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutVendorPaymentsNestedInput
+  account?: Prisma.UserAccountUpdateOneWithoutVendorPaymentsNestedInput
 }
 
 export type VendorPaymentUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.StringFieldUpdateOperationsInput | string
   service?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -411,6 +430,7 @@ export type VendorPaymentUncheckedUpdateInput = {
 export type VendorPaymentCreateManyInput = {
   id?: string
   userId: string
+  accountId?: string | null
   vendor: string
   service: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -440,6 +460,7 @@ export type VendorPaymentUpdateManyMutationInput = {
 export type VendorPaymentUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.StringFieldUpdateOperationsInput | string
   service?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -465,6 +486,7 @@ export type VendorPaymentOrderByRelationAggregateInput = {
 export type VendorPaymentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
   service?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -484,6 +506,7 @@ export type VendorPaymentAvgOrderByAggregateInput = {
 export type VendorPaymentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
   service?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -499,6 +522,7 @@ export type VendorPaymentMaxOrderByAggregateInput = {
 export type VendorPaymentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
   service?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -561,6 +585,48 @@ export type EnumVendorPaymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.VendorPaymentStatus
 }
 
+export type VendorPaymentCreateNestedManyWithoutAccountInput = {
+  create?: Prisma.XOR<Prisma.VendorPaymentCreateWithoutAccountInput, Prisma.VendorPaymentUncheckedCreateWithoutAccountInput> | Prisma.VendorPaymentCreateWithoutAccountInput[] | Prisma.VendorPaymentUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.VendorPaymentCreateOrConnectWithoutAccountInput | Prisma.VendorPaymentCreateOrConnectWithoutAccountInput[]
+  createMany?: Prisma.VendorPaymentCreateManyAccountInputEnvelope
+  connect?: Prisma.VendorPaymentWhereUniqueInput | Prisma.VendorPaymentWhereUniqueInput[]
+}
+
+export type VendorPaymentUncheckedCreateNestedManyWithoutAccountInput = {
+  create?: Prisma.XOR<Prisma.VendorPaymentCreateWithoutAccountInput, Prisma.VendorPaymentUncheckedCreateWithoutAccountInput> | Prisma.VendorPaymentCreateWithoutAccountInput[] | Prisma.VendorPaymentUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.VendorPaymentCreateOrConnectWithoutAccountInput | Prisma.VendorPaymentCreateOrConnectWithoutAccountInput[]
+  createMany?: Prisma.VendorPaymentCreateManyAccountInputEnvelope
+  connect?: Prisma.VendorPaymentWhereUniqueInput | Prisma.VendorPaymentWhereUniqueInput[]
+}
+
+export type VendorPaymentUpdateManyWithoutAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.VendorPaymentCreateWithoutAccountInput, Prisma.VendorPaymentUncheckedCreateWithoutAccountInput> | Prisma.VendorPaymentCreateWithoutAccountInput[] | Prisma.VendorPaymentUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.VendorPaymentCreateOrConnectWithoutAccountInput | Prisma.VendorPaymentCreateOrConnectWithoutAccountInput[]
+  upsert?: Prisma.VendorPaymentUpsertWithWhereUniqueWithoutAccountInput | Prisma.VendorPaymentUpsertWithWhereUniqueWithoutAccountInput[]
+  createMany?: Prisma.VendorPaymentCreateManyAccountInputEnvelope
+  set?: Prisma.VendorPaymentWhereUniqueInput | Prisma.VendorPaymentWhereUniqueInput[]
+  disconnect?: Prisma.VendorPaymentWhereUniqueInput | Prisma.VendorPaymentWhereUniqueInput[]
+  delete?: Prisma.VendorPaymentWhereUniqueInput | Prisma.VendorPaymentWhereUniqueInput[]
+  connect?: Prisma.VendorPaymentWhereUniqueInput | Prisma.VendorPaymentWhereUniqueInput[]
+  update?: Prisma.VendorPaymentUpdateWithWhereUniqueWithoutAccountInput | Prisma.VendorPaymentUpdateWithWhereUniqueWithoutAccountInput[]
+  updateMany?: Prisma.VendorPaymentUpdateManyWithWhereWithoutAccountInput | Prisma.VendorPaymentUpdateManyWithWhereWithoutAccountInput[]
+  deleteMany?: Prisma.VendorPaymentScalarWhereInput | Prisma.VendorPaymentScalarWhereInput[]
+}
+
+export type VendorPaymentUncheckedUpdateManyWithoutAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.VendorPaymentCreateWithoutAccountInput, Prisma.VendorPaymentUncheckedCreateWithoutAccountInput> | Prisma.VendorPaymentCreateWithoutAccountInput[] | Prisma.VendorPaymentUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.VendorPaymentCreateOrConnectWithoutAccountInput | Prisma.VendorPaymentCreateOrConnectWithoutAccountInput[]
+  upsert?: Prisma.VendorPaymentUpsertWithWhereUniqueWithoutAccountInput | Prisma.VendorPaymentUpsertWithWhereUniqueWithoutAccountInput[]
+  createMany?: Prisma.VendorPaymentCreateManyAccountInputEnvelope
+  set?: Prisma.VendorPaymentWhereUniqueInput | Prisma.VendorPaymentWhereUniqueInput[]
+  disconnect?: Prisma.VendorPaymentWhereUniqueInput | Prisma.VendorPaymentWhereUniqueInput[]
+  delete?: Prisma.VendorPaymentWhereUniqueInput | Prisma.VendorPaymentWhereUniqueInput[]
+  connect?: Prisma.VendorPaymentWhereUniqueInput | Prisma.VendorPaymentWhereUniqueInput[]
+  update?: Prisma.VendorPaymentUpdateWithWhereUniqueWithoutAccountInput | Prisma.VendorPaymentUpdateWithWhereUniqueWithoutAccountInput[]
+  updateMany?: Prisma.VendorPaymentUpdateManyWithWhereWithoutAccountInput | Prisma.VendorPaymentUpdateManyWithWhereWithoutAccountInput[]
+  deleteMany?: Prisma.VendorPaymentScalarWhereInput | Prisma.VendorPaymentScalarWhereInput[]
+}
+
 export type VendorPaymentCreateWithoutUserInput = {
   id?: string
   vendor: string
@@ -573,10 +639,12 @@ export type VendorPaymentCreateWithoutUserInput = {
   dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  account?: Prisma.UserAccountCreateNestedOneWithoutVendorPaymentsInput
 }
 
 export type VendorPaymentUncheckedCreateWithoutUserInput = {
   id?: string
+  accountId?: string | null
   vendor: string
   service: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -621,6 +689,7 @@ export type VendorPaymentScalarWhereInput = {
   NOT?: Prisma.VendorPaymentScalarWhereInput | Prisma.VendorPaymentScalarWhereInput[]
   id?: Prisma.StringFilter<"VendorPayment"> | string
   userId?: Prisma.StringFilter<"VendorPayment"> | string
+  accountId?: Prisma.StringNullableFilter<"VendorPayment"> | string | null
   vendor?: Prisma.StringFilter<"VendorPayment"> | string
   service?: Prisma.StringFilter<"VendorPayment"> | string
   amount?: Prisma.DecimalFilter<"VendorPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -633,8 +702,65 @@ export type VendorPaymentScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"VendorPayment"> | Date | string
 }
 
+export type VendorPaymentCreateWithoutAccountInput = {
+  id?: string
+  vendor: string
+  service: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.VendorPaymentStatus
+  method: string
+  reference?: string | null
+  invoiceDate: Date | string
+  dueDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutVendorPaymentsInput
+}
+
+export type VendorPaymentUncheckedCreateWithoutAccountInput = {
+  id?: string
+  userId: string
+  vendor: string
+  service: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.VendorPaymentStatus
+  method: string
+  reference?: string | null
+  invoiceDate: Date | string
+  dueDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type VendorPaymentCreateOrConnectWithoutAccountInput = {
+  where: Prisma.VendorPaymentWhereUniqueInput
+  create: Prisma.XOR<Prisma.VendorPaymentCreateWithoutAccountInput, Prisma.VendorPaymentUncheckedCreateWithoutAccountInput>
+}
+
+export type VendorPaymentCreateManyAccountInputEnvelope = {
+  data: Prisma.VendorPaymentCreateManyAccountInput | Prisma.VendorPaymentCreateManyAccountInput[]
+  skipDuplicates?: boolean
+}
+
+export type VendorPaymentUpsertWithWhereUniqueWithoutAccountInput = {
+  where: Prisma.VendorPaymentWhereUniqueInput
+  update: Prisma.XOR<Prisma.VendorPaymentUpdateWithoutAccountInput, Prisma.VendorPaymentUncheckedUpdateWithoutAccountInput>
+  create: Prisma.XOR<Prisma.VendorPaymentCreateWithoutAccountInput, Prisma.VendorPaymentUncheckedCreateWithoutAccountInput>
+}
+
+export type VendorPaymentUpdateWithWhereUniqueWithoutAccountInput = {
+  where: Prisma.VendorPaymentWhereUniqueInput
+  data: Prisma.XOR<Prisma.VendorPaymentUpdateWithoutAccountInput, Prisma.VendorPaymentUncheckedUpdateWithoutAccountInput>
+}
+
+export type VendorPaymentUpdateManyWithWhereWithoutAccountInput = {
+  where: Prisma.VendorPaymentScalarWhereInput
+  data: Prisma.XOR<Prisma.VendorPaymentUpdateManyMutationInput, Prisma.VendorPaymentUncheckedUpdateManyWithoutAccountInput>
+}
+
 export type VendorPaymentCreateManyUserInput = {
   id?: string
+  accountId?: string | null
   vendor: string
   service: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -659,10 +785,12 @@ export type VendorPaymentUpdateWithoutUserInput = {
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.UserAccountUpdateOneWithoutVendorPaymentsNestedInput
 }
 
 export type VendorPaymentUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.StringFieldUpdateOperationsInput | string
   service?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -677,6 +805,67 @@ export type VendorPaymentUncheckedUpdateWithoutUserInput = {
 
 export type VendorPaymentUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  service?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumVendorPaymentStatusFieldUpdateOperationsInput | $Enums.VendorPaymentStatus
+  method?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type VendorPaymentCreateManyAccountInput = {
+  id?: string
+  userId: string
+  vendor: string
+  service: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.VendorPaymentStatus
+  method: string
+  reference?: string | null
+  invoiceDate: Date | string
+  dueDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type VendorPaymentUpdateWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  service?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumVendorPaymentStatusFieldUpdateOperationsInput | $Enums.VendorPaymentStatus
+  method?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutVendorPaymentsNestedInput
+}
+
+export type VendorPaymentUncheckedUpdateWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  vendor?: Prisma.StringFieldUpdateOperationsInput | string
+  service?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumVendorPaymentStatusFieldUpdateOperationsInput | $Enums.VendorPaymentStatus
+  method?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type VendorPaymentUncheckedUpdateManyWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   vendor?: Prisma.StringFieldUpdateOperationsInput | string
   service?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -694,6 +883,7 @@ export type VendorPaymentUncheckedUpdateManyWithoutUserInput = {
 export type VendorPaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  accountId?: boolean
   vendor?: boolean
   service?: boolean
   amount?: boolean
@@ -705,11 +895,13 @@ export type VendorPaymentSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.VendorPayment$accountArgs<ExtArgs>
 }, ExtArgs["result"]["vendorPayment"]>
 
 export type VendorPaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  accountId?: boolean
   vendor?: boolean
   service?: boolean
   amount?: boolean
@@ -721,11 +913,13 @@ export type VendorPaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.VendorPayment$accountArgs<ExtArgs>
 }, ExtArgs["result"]["vendorPayment"]>
 
 export type VendorPaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  accountId?: boolean
   vendor?: boolean
   service?: boolean
   amount?: boolean
@@ -737,11 +931,13 @@ export type VendorPaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.VendorPayment$accountArgs<ExtArgs>
 }, ExtArgs["result"]["vendorPayment"]>
 
 export type VendorPaymentSelectScalar = {
   id?: boolean
   userId?: boolean
+  accountId?: boolean
   vendor?: boolean
   service?: boolean
   amount?: boolean
@@ -754,25 +950,30 @@ export type VendorPaymentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type VendorPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "vendor" | "service" | "amount" | "status" | "method" | "reference" | "invoiceDate" | "dueDate" | "createdAt" | "updatedAt", ExtArgs["result"]["vendorPayment"]>
+export type VendorPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "accountId" | "vendor" | "service" | "amount" | "status" | "method" | "reference" | "invoiceDate" | "dueDate" | "createdAt" | "updatedAt", ExtArgs["result"]["vendorPayment"]>
 export type VendorPaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.VendorPayment$accountArgs<ExtArgs>
 }
 export type VendorPaymentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.VendorPayment$accountArgs<ExtArgs>
 }
 export type VendorPaymentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.VendorPayment$accountArgs<ExtArgs>
 }
 
 export type $VendorPaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "VendorPayment"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    account: Prisma.$UserAccountPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
+    accountId: string | null
     vendor: string
     service: string
     amount: runtime.Decimal
@@ -1178,6 +1379,7 @@ readonly fields: VendorPaymentFieldRefs;
 export interface Prisma__VendorPaymentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  account<T extends Prisma.VendorPayment$accountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.VendorPayment$accountArgs<ExtArgs>>): Prisma.Prisma__UserAccountClient<runtime.Types.Result.GetResult<Prisma.$UserAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1209,6 +1411,7 @@ export interface Prisma__VendorPaymentClient<T, Null = never, ExtArgs extends ru
 export interface VendorPaymentFieldRefs {
   readonly id: Prisma.FieldRef<"VendorPayment", 'String'>
   readonly userId: Prisma.FieldRef<"VendorPayment", 'String'>
+  readonly accountId: Prisma.FieldRef<"VendorPayment", 'String'>
   readonly vendor: Prisma.FieldRef<"VendorPayment", 'String'>
   readonly service: Prisma.FieldRef<"VendorPayment", 'String'>
   readonly amount: Prisma.FieldRef<"VendorPayment", 'Decimal'>
@@ -1612,6 +1815,25 @@ export type VendorPaymentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many VendorPayments to delete.
    */
   limit?: number
+}
+
+/**
+ * VendorPayment.account
+ */
+export type VendorPayment$accountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserAccount
+   */
+  select?: Prisma.UserAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserAccount
+   */
+  omit?: Prisma.UserAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserAccountInclude<ExtArgs> | null
+  where?: Prisma.UserAccountWhereInput
 }
 
 /**

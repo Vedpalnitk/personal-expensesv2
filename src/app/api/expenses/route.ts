@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
-import { Prisma, ExpenseType } from "@/generated/prisma/client";
+import { Prisma, ExpenseType, Recurrence } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getPrimaryUserId } from "@/lib/user";
 import { ensureMetadataBootstrap } from "@/lib/metadata";
+import { ensureDemoData } from "@/lib/demo-data";
+
+const recurrenceOptions: Recurrence[] = ["NONE", "WEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"];
+const parseRecurrence = (value: unknown): Recurrence =>
+  recurrenceOptions.includes(value as Recurrence) ? (value as Recurrence) : "NONE";
 
 const toAttachment = (value: string) => {
   const normalized = value.startsWith("http") || value.startsWith("/") ? value : `/${value}`;
@@ -19,6 +24,7 @@ const mapExpense = (expense: Awaited<ReturnType<typeof prisma.expense.findFirst<
   include: {
     category: true;
     goal: true;
+    account: true;
   };
 }>>>) => {
   if (!expense) return null;
@@ -30,6 +36,9 @@ const mapExpense = (expense: Awaited<ReturnType<typeof prisma.expense.findFirst<
     amount: Number(expense.amount),
     notes: expense.notes ?? undefined,
     goal: expense.goal?.name ?? undefined,
+    recurrence: expense.recurrence ?? "NONE",
+    accountId: expense.accountId ?? null,
+    accountName: expense.account?.name ?? null,
     attachment: expense.attachmentKeys[0] ? toAttachment(expense.attachmentKeys[0]) : undefined,
   };
 };
@@ -51,6 +60,7 @@ export async function GET() {
   try {
     const userId = await getPrimaryUserId();
     await ensureMetadataBootstrap(userId);
+    await ensureDemoData(userId);
     const expenses = await prisma.expense.findMany({
       where: { userId },
       orderBy: { date: "desc" },
@@ -78,6 +88,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const amount = Number(body.amount);
+    const accountId = typeof body.accountId === "string" ? body.accountId : undefined;
     if (!body.date || !body.description || !body.category || Number.isNaN(amount) || amount <= 0) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
@@ -116,10 +127,21 @@ export async function POST(request: Request) {
     }
 
     const attachmentKey = body.attachment?.url && typeof body.attachment.url === "string" ? body.attachment.url : undefined;
+    const recurrence = parseRecurrence(body.recurrence);
+    let accountIdToUse: string | undefined;
+    if (accountId) {
+      const account = await prisma.userAccount.findFirst({ where: { id: accountId, userId } });
+      if (account) accountIdToUse = account.id;
+    }
+    if (!accountIdToUse) {
+      const fallback = await prisma.userAccount.findFirst({ where: { userId }, orderBy: { createdAt: "asc" } });
+      accountIdToUse = fallback?.id;
+    }
     const expense = await prisma.expense.create({
       data: {
         userId,
         categoryId: category.id,
+        accountId: accountIdToUse ?? null,
         date: new Date(body.date),
         description: body.description,
         amount: new Prisma.Decimal(amount.toFixed(2)),
@@ -127,6 +149,7 @@ export async function POST(request: Request) {
         notes: body.notes ?? null,
         attachmentKeys: attachmentKey ? [attachmentKey] : [],
         goalId,
+        recurrence,
       },
     });
 
@@ -147,15 +170,58 @@ export async function POST(request: Request) {
       include: {
         category: true,
         goal: true,
+        account: true,
       },
     });
     const ledgerEntry = await prisma.ledgerEntry.findFirst({
       where: { expenseId: expense.id },
       orderBy: { createdAt: "desc" },
     });
+    if (accountIdToUse) {
+      await prisma.accountTransaction.create({
+        data: {
+          userId,
+          accountId: accountIdToUse,
+          amount: new Prisma.Decimal(amount.toFixed(2)),
+          type: "DEBIT",
+          description: body.description,
+          reference: body.notes ?? null,
+          postedAt: new Date(body.date),
+          cleared: false,
+        },
+      });
+    }
     return NextResponse.json({ expense: mapExpense(fullExpense), ledgerEntry: mapLedgerEntry(ledgerEntry) });
   } catch (error) {
     console.error("Failed to create expense", error);
     return NextResponse.json({ error: "Unable to create expense" }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const userId = await getPrimaryUserId();
+    const payload = await request.json();
+    const id = typeof payload.id === "string" ? payload.id : "";
+    const attachmentKey = typeof payload.attachmentKey === "string" ? payload.attachmentKey : "";
+    if (!id || !attachmentKey) {
+      return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+    }
+    const existing = await prisma.expense.findUnique({
+      where: { id },
+      include: { category: true, goal: true },
+    });
+    if (!existing || existing.userId !== userId) {
+      return NextResponse.json({ error: "Expense not found" }, { status: 404 });
+    }
+    const updated = await prisma.expense.update({
+      where: { id },
+      data: { attachmentKeys: [attachmentKey] },
+      include: { category: true, goal: true },
+    });
+    return NextResponse.json({ expense: mapExpense(updated) });
+  } catch (error) {
+    console.error("Failed to update expense", error);
+    return NextResponse.json({ error: "Unable to update expense" }, { status: 500 });
   }
 }

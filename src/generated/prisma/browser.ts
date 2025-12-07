@@ -58,7 +58,17 @@ export type UserSettings = Prisma.UserSettingsModel
  */
 export type TransactionCategory = Prisma.TransactionCategoryModel
 /**
+ * Model Income
+ * 
+ */
+export type Income = Prisma.IncomeModel
+/**
  * Model UserAccount
  * 
  */
 export type UserAccount = Prisma.UserAccountModel
+/**
+ * Model AccountTransaction
+ * 
+ */
+export type AccountTransaction = Prisma.AccountTransactionModel
