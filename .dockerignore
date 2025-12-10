@@ -1,0 +1,30 @@
+# Node/Next build artefacts
+.next
+node_modules
+dist
+coverage
+playwright-report
+test-results
+
+# Local env + logs
+.env
+.env.local
+.env.production
+.env.development
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# OS/editor
+.DS_Store
+.vscode
+.idea
+
+# Git
+.git
+.gitignore
+
+# Uploads/cache
+public/uploads
+tmp
+*.sqlite

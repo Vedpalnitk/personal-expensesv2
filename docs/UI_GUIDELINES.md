@@ -999,4 +999,4 @@ rounded-2xl border border-white/10 bg-white/5 px-4 py-3
 For questions or suggestions, open an issue in the repository. As the design evolves, update this document to reflect new patterns and components.
 
 **Maintained by:** Home Expenses Console Team
-**Repository:** [GitHub](https://github.com/yourusername/home-expensesv2)
+**Repository:** [GitHub](https://github.com/yourusername/personal-expensev1)

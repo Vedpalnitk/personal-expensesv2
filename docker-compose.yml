@@ -1,25 +1,59 @@
+version: "3.9"
+
 services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: personal-expense-app
+    env_file:
+      - .env
+    environment:
+      PORT: ${FRONTEND_PORT:-5112}
+      NODE_ENV: production
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:${FRONTEND_PORT:-5112}}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:${FRONTEND_PORT:-5112}}
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-advtryn}:${POSTGRES_PASSWORD:-.}@postgres:5432/${POSTGRES_DB:-personal_expense_v1}?schema=public"
+    ports:
+      - "${FRONTEND_PORT:-5112}:5112"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:5112').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+
   postgres:
     image: postgres:16-alpine
-    container_name: home-expenses-postgres
-    restart: unless-stopped
+    container_name: personal-expense-postgres
     environment:
       POSTGRES_USER: "${POSTGRES_USER:-advtryn}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-.}"
-      POSTGRES_DB: "${POSTGRES_DB:-home_expenses_v2}"
+      POSTGRES_DB: "${POSTGRES_DB:-personal_expense_v1}"
     ports:
       - "${POSTGRES_PORT:-5442}:5432"
     volumes:
-      - home-expenses-db:/var/lib/postgresql/data
+      - personal-expense-db:/var/lib/postgresql/data
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER:-advtryn} -d ${POSTGRES_DB:-home_expenses_v2}",
+          "pg_isready -U ${POSTGRES_USER:-advtryn} -d ${POSTGRES_DB:-personal_expense_v1}",
         ]
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
 volumes:
-  home-expenses-db:
+  personal-expense-db:
