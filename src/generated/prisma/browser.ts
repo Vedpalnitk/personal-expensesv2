@@ -72,3 +72,8 @@ export type UserAccount = Prisma.UserAccountModel
  * 
  */
 export type AccountTransaction = Prisma.AccountTransactionModel
+/**
+ * Model Investment
+ * 
+ */
+export type Investment = Prisma.InvestmentModel

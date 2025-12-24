@@ -3,23 +3,27 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "cross-env PORT=5112 next dev",
-    "build": "next build",
-    "start": "cross-env PORT=5112 next start",
+    "dev": "cross-env PORT=5001 next dev",
+    "build": "next build --webpack",
+    "start": "cross-env PORT=5001 next start",
     "lint": "eslint",
     "test": "playwright test",
     "seed": "tsx prisma/seed.ts",
     "sync:categories": "python3 scripts/extract_categories.py"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.0",
+    "@anthropic-ai/sdk": "^0.71.2",
+    "@prisma/client": "6.19.0",
     "clsx": "^2.1.1",
+    "echarts": "^5.5.1",
+    "echarts-for-react": "^3.0.2",
     "lucide-react": "^0.553.0",
-    "next": "16.0.1",
-    "prisma": "^6.19.0",
+    "next": "^16.0.10",
+    "pdf-parse": "^2.4.5",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "tailwind-merge": "^3.4.0"
+    "tailwind-merge": "^3.4.0",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
@@ -27,9 +31,11 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "baseline-browser-mapping": "^2.9.9",
     "cross-env": "^10.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.0.1",
+    "prisma": "6.19.0",
     "tailwindcss": "^4",
     "tsx": "^4.20.6",
     "typescript": "^5"

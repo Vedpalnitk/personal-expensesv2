@@ -3,6 +3,7 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
 }
 
 datasource db {
@@ -88,6 +89,7 @@ model User {
   expenses              Expense[]
   goals                 Goal[]
   vendorPayments        VendorPayment[]
+  investments           Investment[]
   ledgerEntries         LedgerEntry[]
   categories            ExpenseCategory[]
   userSettings          UserSettings?
@@ -271,6 +273,7 @@ model UserAccount {
   accountTransactions  AccountTransaction[]
   expenses             Expense[]
   vendorPayments       VendorPayment[]
+  investments          Investment[]
 
   @@map("user_account")
 }
@@ -294,4 +297,24 @@ model AccountTransaction {
   @@index([userId, accountId])
   @@index([transferGroup])
   @@map("account_transaction")
+}
+
+model Investment {
+  id          String     @id @default(cuid())
+  userId      String
+  accountId   String?
+  amount      Decimal    @db.Decimal(12, 2)
+  currency    Currency
+  date        DateTime
+  description String
+  note        String?
+  recurrence  Recurrence @default(NONE)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account UserAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@map("investment")
 }

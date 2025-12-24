@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getPrimaryUserId } from "@/lib/user";
 import type { AccountTransactionType } from "@/generated/prisma/client";
-import { ensureDemoData } from "@/lib/demo-data";
+import { ensureStatementData } from "@/lib/statement-seed";
 
 const debitTypes: AccountTransactionType[] = ["DEBIT", "TRANSFER_OUT"];
 
 export async function GET() {
   try {
     const userId = await getPrimaryUserId();
-    await ensureDemoData(userId);
+    await ensureStatementData(userId);
 
     const [accounts, transactions] = await Promise.all([
       prisma.userAccount.findMany({

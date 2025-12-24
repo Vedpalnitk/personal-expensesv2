@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getPrimaryUserId } from "@/lib/user";
 import { getOrCreateUserSettings } from "@/lib/settings";
 import { ensureMetadataBootstrap } from "@/lib/metadata";
-import { ensureDemoData } from "@/lib/demo-data";
+import { ensureStatementData } from "@/lib/statement-seed";
 
 const currencyOptions: Currency[] = ["INR", "USD", "EUR", "GBP", "SGD"];
 
@@ -12,7 +12,7 @@ export async function GET() {
   try {
     const userId = await getPrimaryUserId();
     await ensureMetadataBootstrap(userId);
-    await ensureDemoData(userId);
+    await ensureStatementData(userId);
     const settings = await getOrCreateUserSettings(userId);
     const categories = await prisma.transactionCategory.findMany({
       where: { userId },
@@ -22,12 +22,29 @@ export async function GET() {
       where: { userId },
       orderBy: [{ category: "asc" }, { createdAt: "asc" }],
     });
+    const accountCurrencies = Array.from(new Set(accounts.map((account) => account.currency)));
+
+    let selectedPrimary = settings.primaryCurrency;
+    let selectedSecondary = settings.secondaryCurrency ?? null;
+    if (!accountCurrencies.includes(selectedPrimary) && accountCurrencies.length > 0) {
+      selectedPrimary = accountCurrencies[0];
+    }
+    if (!selectedSecondary && accountCurrencies.length > 1) {
+      selectedSecondary = accountCurrencies.find((cur) => cur !== selectedPrimary) ?? null;
+    }
+    if (selectedPrimary !== settings.primaryCurrency || selectedSecondary !== settings.secondaryCurrency) {
+      await prisma.userSettings.update({
+        where: { userId },
+        data: { primaryCurrency: selectedPrimary, secondaryCurrency: selectedSecondary },
+      });
+    }
+
     return NextResponse.json({
       currencies: {
         available: currencyOptions,
         selected: {
-          primary: settings.primaryCurrency,
-          secondary: settings.secondaryCurrency,
+          primary: selectedPrimary,
+          secondary: selectedSecondary,
         },
       },
       categories: {

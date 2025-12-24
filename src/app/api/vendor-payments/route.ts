@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { Prisma, VendorPaymentStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getPrimaryUserId } from "@/lib/user";
-import { ensureDemoData } from "@/lib/demo-data";
+import { ensureStatementData } from "@/lib/statement-seed";
 
-const mapVendorPayment = (payment: Awaited<ReturnType<typeof prisma.vendorPayment.findFirst>>) => {
+type VendorPaymentWithAccount = Prisma.VendorPaymentGetPayload<{ include: { account: true } }>;
+
+const mapVendorPayment = (payment: VendorPaymentWithAccount | null) => {
   if (!payment) return null;
   return {
     id: payment.id,
@@ -25,7 +27,7 @@ const mapVendorPayment = (payment: Awaited<ReturnType<typeof prisma.vendorPaymen
 export async function GET() {
   try {
     const userId = await getPrimaryUserId();
-    await ensureDemoData(userId);
+    await ensureStatementData(userId);
     const vendorPayments = await prisma.vendorPayment.findMany({
       where: { userId },
       orderBy: { invoiceDate: "desc" },

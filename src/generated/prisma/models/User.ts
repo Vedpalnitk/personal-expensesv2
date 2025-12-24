@@ -201,6 +201,7 @@ export type UserWhereInput = {
   expenses?: Prisma.ExpenseListRelationFilter
   goals?: Prisma.GoalListRelationFilter
   vendorPayments?: Prisma.VendorPaymentListRelationFilter
+  investments?: Prisma.InvestmentListRelationFilter
   ledgerEntries?: Prisma.LedgerEntryListRelationFilter
   categories?: Prisma.ExpenseCategoryListRelationFilter
   userSettings?: Prisma.XOR<Prisma.UserSettingsNullableScalarRelationFilter, Prisma.UserSettingsWhereInput> | null
@@ -221,6 +222,7 @@ export type UserOrderByWithRelationInput = {
   expenses?: Prisma.ExpenseOrderByRelationAggregateInput
   goals?: Prisma.GoalOrderByRelationAggregateInput
   vendorPayments?: Prisma.VendorPaymentOrderByRelationAggregateInput
+  investments?: Prisma.InvestmentOrderByRelationAggregateInput
   ledgerEntries?: Prisma.LedgerEntryOrderByRelationAggregateInput
   categories?: Prisma.ExpenseCategoryOrderByRelationAggregateInput
   userSettings?: Prisma.UserSettingsOrderByWithRelationInput
@@ -244,6 +246,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   expenses?: Prisma.ExpenseListRelationFilter
   goals?: Prisma.GoalListRelationFilter
   vendorPayments?: Prisma.VendorPaymentListRelationFilter
+  investments?: Prisma.InvestmentListRelationFilter
   ledgerEntries?: Prisma.LedgerEntryListRelationFilter
   categories?: Prisma.ExpenseCategoryListRelationFilter
   userSettings?: Prisma.XOR<Prisma.UserSettingsNullableScalarRelationFilter, Prisma.UserSettingsWhereInput> | null
@@ -290,6 +293,7 @@ export type UserCreateInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
@@ -310,6 +314,7 @@ export type UserUncheckedCreateInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
@@ -330,6 +335,7 @@ export type UserUpdateInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
@@ -350,6 +356,7 @@ export type UserUncheckedUpdateInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
@@ -580,6 +587,20 @@ export type UserUpdateOneRequiredWithoutAccountTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccountTransactionsInput, Prisma.UserUpdateWithoutAccountTransactionsInput>, Prisma.UserUncheckedUpdateWithoutAccountTransactionsInput>
 }
 
+export type UserCreateNestedOneWithoutInvestmentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInvestmentsInput, Prisma.UserUncheckedCreateWithoutInvestmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInvestmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutInvestmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInvestmentsInput, Prisma.UserUncheckedCreateWithoutInvestmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInvestmentsInput
+  upsert?: Prisma.UserUpsertWithoutInvestmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutInvestmentsInput, Prisma.UserUpdateWithoutInvestmentsInput>, Prisma.UserUncheckedUpdateWithoutInvestmentsInput>
+}
+
 export type UserCreateWithoutCategoriesInput = {
   id?: string
   email: string
@@ -591,6 +612,7 @@ export type UserCreateWithoutCategoriesInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
@@ -610,6 +632,7 @@ export type UserUncheckedCreateWithoutCategoriesInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
@@ -645,6 +668,7 @@ export type UserUpdateWithoutCategoriesInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
@@ -664,6 +688,7 @@ export type UserUncheckedUpdateWithoutCategoriesInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
@@ -682,6 +707,7 @@ export type UserCreateWithoutExpensesInput = {
   lastSeen?: Date | string | null
   goals?: Prisma.GoalCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
@@ -701,6 +727,7 @@ export type UserUncheckedCreateWithoutExpensesInput = {
   lastSeen?: Date | string | null
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
@@ -736,6 +763,7 @@ export type UserUpdateWithoutExpensesInput = {
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
@@ -755,6 +783,7 @@ export type UserUncheckedUpdateWithoutExpensesInput = {
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
@@ -774,6 +803,7 @@ export type UserCreateWithoutGoalsInput = {
   lastSeen?: Date | string | null
   expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
@@ -793,6 +823,7 @@ export type UserUncheckedCreateWithoutGoalsInput = {
   lastSeen?: Date | string | null
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
@@ -828,6 +859,7 @@ export type UserUpdateWithoutGoalsInput = {
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
@@ -847,6 +879,7 @@ export type UserUncheckedUpdateWithoutGoalsInput = {
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
@@ -866,6 +899,7 @@ export type UserCreateWithoutVendorPaymentsInput = {
   lastSeen?: Date | string | null
   expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
@@ -885,6 +919,7 @@ export type UserUncheckedCreateWithoutVendorPaymentsInput = {
   lastSeen?: Date | string | null
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
@@ -920,6 +955,7 @@ export type UserUpdateWithoutVendorPaymentsInput = {
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
@@ -939,6 +975,7 @@ export type UserUncheckedUpdateWithoutVendorPaymentsInput = {
   lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
@@ -959,6 +996,7 @@ export type UserCreateWithoutLedgerEntriesInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
@@ -978,6 +1016,7 @@ export type UserUncheckedCreateWithoutLedgerEntriesInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
@@ -1013,6 +1052,7 @@ export type UserUpdateWithoutLedgerEntriesInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
@@ -1032,6 +1072,7 @@ export type UserUncheckedUpdateWithoutLedgerEntriesInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
@@ -1051,6 +1092,7 @@ export type UserCreateWithoutUserSettingsInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
   transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
@@ -1070,6 +1112,7 @@ export type UserUncheckedCreateWithoutUserSettingsInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
   transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
@@ -1105,6 +1148,7 @@ export type UserUpdateWithoutUserSettingsInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
   transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
@@ -1124,6 +1168,7 @@ export type UserUncheckedUpdateWithoutUserSettingsInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
   transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
@@ -1143,6 +1188,7 @@ export type UserCreateWithoutTransactionCategoriesInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
@@ -1162,6 +1208,7 @@ export type UserUncheckedCreateWithoutTransactionCategoriesInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
@@ -1197,6 +1244,7 @@ export type UserUpdateWithoutTransactionCategoriesInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
@@ -1216,6 +1264,7 @@ export type UserUncheckedUpdateWithoutTransactionCategoriesInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
@@ -1235,6 +1284,7 @@ export type UserCreateWithoutIncomesInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
@@ -1254,6 +1304,7 @@ export type UserUncheckedCreateWithoutIncomesInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
@@ -1289,6 +1340,7 @@ export type UserUpdateWithoutIncomesInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
@@ -1308,6 +1360,7 @@ export type UserUncheckedUpdateWithoutIncomesInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
@@ -1327,6 +1380,7 @@ export type UserCreateWithoutAccountsInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
@@ -1346,6 +1400,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
@@ -1381,6 +1436,7 @@ export type UserUpdateWithoutAccountsInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
@@ -1400,6 +1456,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
@@ -1419,6 +1476,7 @@ export type UserCreateWithoutAccountTransactionsInput = {
   expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
@@ -1438,6 +1496,7 @@ export type UserUncheckedCreateWithoutAccountTransactionsInput = {
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
   vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
   categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
@@ -1473,6 +1532,7 @@ export type UserUpdateWithoutAccountTransactionsInput = {
   expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
@@ -1492,12 +1552,109 @@ export type UserUncheckedUpdateWithoutAccountTransactionsInput = {
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
   vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
   categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.UserAccountUncheckedUpdateManyWithoutUserNestedInput
   incomes?: Prisma.IncomeUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutInvestmentsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryCreateNestedManyWithoutUserInput
+  accounts?: Prisma.UserAccountCreateNestedManyWithoutUserInput
+  incomes?: Prisma.IncomeCreateNestedManyWithoutUserInput
+  accountTransactions?: Prisma.AccountTransactionCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutInvestmentsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastSeen?: Date | string | null
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedCreateNestedManyWithoutUserInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.UserAccountUncheckedCreateNestedManyWithoutUserInput
+  incomes?: Prisma.IncomeUncheckedCreateNestedManyWithoutUserInput
+  accountTransactions?: Prisma.AccountTransactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutInvestmentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutInvestmentsInput, Prisma.UserUncheckedCreateWithoutInvestmentsInput>
+}
+
+export type UserUpsertWithoutInvestmentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutInvestmentsInput, Prisma.UserUncheckedUpdateWithoutInvestmentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutInvestmentsInput, Prisma.UserUncheckedCreateWithoutInvestmentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutInvestmentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutInvestmentsInput, Prisma.UserUncheckedUpdateWithoutInvestmentsInput>
+}
+
+export type UserUpdateWithoutInvestmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.UserAccountUpdateManyWithoutUserNestedInput
+  incomes?: Prisma.IncomeUpdateManyWithoutUserNestedInput
+  accountTransactions?: Prisma.AccountTransactionUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutInvestmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeen?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  vendorPayments?: Prisma.VendorPaymentUncheckedUpdateManyWithoutUserNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactionCategories?: Prisma.TransactionCategoryUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.UserAccountUncheckedUpdateManyWithoutUserNestedInput
+  incomes?: Prisma.IncomeUncheckedUpdateManyWithoutUserNestedInput
+  accountTransactions?: Prisma.AccountTransactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1509,6 +1666,7 @@ export type UserCountOutputType = {
   expenses: number
   goals: number
   vendorPayments: number
+  investments: number
   ledgerEntries: number
   categories: number
   transactionCategories: number
@@ -1521,6 +1679,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   expenses?: boolean | UserCountOutputTypeCountExpensesArgs
   goals?: boolean | UserCountOutputTypeCountGoalsArgs
   vendorPayments?: boolean | UserCountOutputTypeCountVendorPaymentsArgs
+  investments?: boolean | UserCountOutputTypeCountInvestmentsArgs
   ledgerEntries?: boolean | UserCountOutputTypeCountLedgerEntriesArgs
   categories?: boolean | UserCountOutputTypeCountCategoriesArgs
   transactionCategories?: boolean | UserCountOutputTypeCountTransactionCategoriesArgs
@@ -1558,6 +1717,13 @@ export type UserCountOutputTypeCountGoalsArgs<ExtArgs extends runtime.Types.Exte
  */
 export type UserCountOutputTypeCountVendorPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.VendorPaymentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountInvestmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvestmentWhereInput
 }
 
 /**
@@ -1614,6 +1780,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   expenses?: boolean | Prisma.User$expensesArgs<ExtArgs>
   goals?: boolean | Prisma.User$goalsArgs<ExtArgs>
   vendorPayments?: boolean | Prisma.User$vendorPaymentsArgs<ExtArgs>
+  investments?: boolean | Prisma.User$investmentsArgs<ExtArgs>
   ledgerEntries?: boolean | Prisma.User$ledgerEntriesArgs<ExtArgs>
   categories?: boolean | Prisma.User$categoriesArgs<ExtArgs>
   userSettings?: boolean | Prisma.User$userSettingsArgs<ExtArgs>
@@ -1659,6 +1826,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   expenses?: boolean | Prisma.User$expensesArgs<ExtArgs>
   goals?: boolean | Prisma.User$goalsArgs<ExtArgs>
   vendorPayments?: boolean | Prisma.User$vendorPaymentsArgs<ExtArgs>
+  investments?: boolean | Prisma.User$investmentsArgs<ExtArgs>
   ledgerEntries?: boolean | Prisma.User$ledgerEntriesArgs<ExtArgs>
   categories?: boolean | Prisma.User$categoriesArgs<ExtArgs>
   userSettings?: boolean | Prisma.User$userSettingsArgs<ExtArgs>
@@ -1677,6 +1845,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     expenses: Prisma.$ExpensePayload<ExtArgs>[]
     goals: Prisma.$GoalPayload<ExtArgs>[]
     vendorPayments: Prisma.$VendorPaymentPayload<ExtArgs>[]
+    investments: Prisma.$InvestmentPayload<ExtArgs>[]
     ledgerEntries: Prisma.$LedgerEntryPayload<ExtArgs>[]
     categories: Prisma.$ExpenseCategoryPayload<ExtArgs>[]
     userSettings: Prisma.$UserSettingsPayload<ExtArgs> | null
@@ -2090,6 +2259,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   expenses<T extends Prisma.User$expensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   goals<T extends Prisma.User$goalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$goalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   vendorPayments<T extends Prisma.User$vendorPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$vendorPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VendorPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  investments<T extends Prisma.User$investmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$investmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ledgerEntries<T extends Prisma.User$ledgerEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ledgerEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LedgerEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   categories<T extends Prisma.User$categoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userSettings<T extends Prisma.User$userSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userSettingsArgs<ExtArgs>>): Prisma.Prisma__UserSettingsClient<runtime.Types.Result.GetResult<Prisma.$UserSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2590,6 +2760,30 @@ export type User$vendorPaymentsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.VendorPaymentScalarFieldEnum | Prisma.VendorPaymentScalarFieldEnum[]
+}
+
+/**
+ * User.investments
+ */
+export type User$investmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Investment
+   */
+  select?: Prisma.InvestmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Investment
+   */
+  omit?: Prisma.InvestmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvestmentInclude<ExtArgs> | null
+  where?: Prisma.InvestmentWhereInput
+  orderBy?: Prisma.InvestmentOrderByWithRelationInput | Prisma.InvestmentOrderByWithRelationInput[]
+  cursor?: Prisma.InvestmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvestmentScalarFieldEnum | Prisma.InvestmentScalarFieldEnum[]
 }
 
 /**

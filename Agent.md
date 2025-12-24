@@ -15,6 +15,11 @@
   - **Ops:** Dockerized PostgreSQL via `docker-compose.yml`, Cloudflare Tunnel for secure remote sharing (see README).
   - **Testing:** Playwright (`tests/e2e`, `playwright.config.ts`) with `npm test`.
 
+  **AI/LLM selection:** Default to a high-context model with strong tool-use for financial data. Prefer `claude-3.5-sonnet`
+  for statement parsing + classification (best price-to-quality, strong structured output), with `gpt-4o` as a validated
+  fallback. Route via a provider that supports JSON mode, rate limits, and encrypted transport. Keep prompt/response
+  payloads off logs; redact PII before persistence.
+
   ## Agent Profiles
 
   ### 1. Glass Console UI Agent (Theme Guardian)
@@ -29,6 +34,10 @@
   - **Panels & components:** Always wrap new sections in `GlassPanel` variants (`src/components/glass-panel.tsx`).
   Colors and shadows must come from variant tokens—do not introduce ad-hoc Tailwind colors. Status chips should reuse
   `StatusBadge` to keep credit/debit semantics consistent.
+  - **Charts:** Use the `EChartsChart` wrapper (`src/components/charts/echarts-chart.tsx`) and the `--chart-*` CSS tokens
+  in `src/app/globals.css` so light/dark themes stay aligned.
+  - **Smart Insights panel:** The dashboard must include a `Smart Insights` panel powered by AI summaries of spending
+  history. Use existing card primitives, keep theme tokens, and source insights via the AI service described below.
   - **Theme handling:** Respect the `theme` state + `window.localStorage` logic already present in `src/app/page.tsx`. If
   you add controls, they must call the existing setter so the `html[data-theme]` switch defined in `globals.css` can do
   the work.
@@ -58,6 +67,19 @@
   - **Ledger symmetry:** Whenever a mutation creates an expense, ensure a ledger entry is added (see the POST handler in `/
   api/expenses`). If you introduce new transaction types, detail how ledger synchronization works inside this doc.
 
+  - **AI ingestion architecture:** Bank statement ingestion flows through `src/app/api/imports` (new) to `src/lib/ai-
+  ingestion.ts`:
+    - Parse: extract text from PDF/CSV/OFX to normalized rows (account holder, account number, currency, date, amount,
+      description, reference).
+    - Account mapping: LLM-classify the statement to an internal account using deterministic prompts + validation against
+      known account IDs; reject if confidence is low.
+    - Transaction classification: send batched rows to the LLM with schema-bound JSON output (income/investment/expense
+      categories, tags, notes). Always run model output through strict zod validation before writes.
+    - Persistence: write transactions to `ledger`/`expenses` tables with `Prisma.Decimal` and upsert vendor metadata; log
+      trace IDs only (no statement text) for auditability.
+    - Metadata refresh: call `ensureMetadataBootstrap` first, then update category usage counts and dynamic metadata
+      attributes (e.g., top vendors per category) in a single transaction to avoid drift.
+
   ### 3. Metadata & Taxonomy Agent
 
   **Mission:** Keep currencies and category vocabularies in sync with the spreadsheet source without disturbing runtime
@@ -73,13 +95,15 @@
   `Currency`). Maintain slug uniqueness via `slugify` helpers in `src/lib/metadata.ts`.
   - **Guardrails:** If you add new metadata kinds or category groups, document how they map back to blueprint groups so the
   `groupCategoriesByGroup` helper keeps working.
+  - **Dynamic metadata updates:** When AI classification introduces new category usage, ensure metadata counts and
+  frequently used tags are updated in one transaction; never let AI create new categories without explicit admin review.
 
   ### 4. Automation & Ops Agent
 
   **Mission:** Provide reproducible environment setup and background jobs without diverging from the documented workflow.
 
   - **Local environment:** Follow the README flow (`cp .env.example .env`, `docker compose up postgres`, `npm install`,
-  `npx prisma migrate dev`, `npm run seed`, `npm run dev`). All scripts assume Postgres on port 5442 and app on port 5112—
+  `npx prisma migrate dev`, `npm run seed`, `npm run dev`). All scripts assume Postgres on port 5442 and app on port 5001—
   coordinate changes here and in `.env`.
   - **Seeds & sync jobs:** Extend `prisma/seed.ts` for any baseline data. Batch imports from spreadsheets should live in
   `scripts/` and emit structured JSON or Prisma writes (see `scripts/extract_categories.py` for style).
@@ -98,6 +122,22 @@
   is added, expand coverage to include success + failure states plus toast visibility.
   - **Artifacts:** Traces/videos are enabled on retry (see README). Attach them to bug reports so UI agents can reproduce
   issues without restyling the app.
+
+  ### 6. AI Ingestion & Insights Agent
+
+  **Mission:** Operate and evolve the LLM-driven ingestion and insights stack without compromising security or data
+  quality.
+
+  - **Models:** Primary `claude-3.5-sonnet` with JSON output for structure; fallback `gpt-4o` behind the same interface.
+    Keep model choice configurable via env vars and version-pin prompts.
+  - **Pipelines:** Run ingestion as an idempotent job: extract → normalize → account map → classify → validate → persist.
+    Implement rate limiting and retry with exponential backoff; cap batch sizes to avoid context bloat.
+  - **Smart Insights:** Generate daily summaries (cashflow deltas, top categories/vendors, anomalies) and store normalized
+    insights for the UI panel to render. Never store raw model prompts/responses containing PII.
+  - **Security & compliance:** Redact PANs/account numbers before LLM calls, sign requests, and ensure transport is TLS.
+    Enforce data residency if required by deployment target. Keep an audit trail of model version + prompt hash + trace ID.
+  - **Evaluation:** Maintain regression prompts and golden statements under `tests/ai-fixtures`. Add automated validators
+    to ensure classifications align with existing categories and currency rules.
 
   ## Collaboration & Guardrails
 
@@ -136,7 +176,7 @@
   ## Quick Reference Commands
 
   ```bash
-  npm run dev          # Next.js dev server on http://localhost:5112
+  npm run dev          # Next.js dev server on http://localhost:5001
   docker compose up postgres -d
   npx prisma migrate dev --name <change>
   npm run seed

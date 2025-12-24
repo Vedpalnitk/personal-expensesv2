@@ -1,0 +1,144 @@
+{
+  "accountType": "checking",
+  "accountNumber": "3676",
+  "statementPeriod": {
+    "start": "2025-07-22",
+    "end": "2025-08-20"
+  },
+  "openingBalance": 2188.6,
+  "closingBalance": 5065.8,
+  "transactions": [
+    {
+      "date": "2025-07-25",
+      "description": "Infosys Limited Payroll",
+      "amount": 12976.75,
+      "type": "credit",
+      "category": "payroll",
+      "balance": 15165.35
+    },
+    {
+      "date": "2025-07-25",
+      "description": "Infosys Limited Payroll",
+      "amount": 4370.58,
+      "type": "credit",
+      "category": "payroll",
+      "balance": 19535.93
+    },
+    {
+      "date": "2025-07-25",
+      "description": "Zelle Payment To Tinku Jpm99Bgx7Bat",
+      "amount": 5000,
+      "type": "debit",
+      "category": "transfer",
+      "balance": 14535.93
+    },
+    {
+      "date": "2025-07-28",
+      "description": "Zelle Payment To Tinku Jpm99Bh2Rd7Y",
+      "amount": 5000,
+      "type": "debit",
+      "category": "transfer",
+      "balance": 9535.93
+    },
+    {
+      "date": "2025-07-31",
+      "description": "Card Purchase Ysi Carillon Acquisiti FL Card",
+      "amount": 2179.23,
+      "type": "debit",
+      "category": "shopping",
+      "balance": 7356.7
+    },
+    {
+      "date": "2025-07-31",
+      "description": "Santander Billpay",
+      "amount": 615.36,
+      "type": "debit",
+      "category": "payment",
+      "balance": 6741.34
+    },
+    {
+      "date": "2025-08-01",
+      "description": "Payment To Chase Card Ending IN 1191",
+      "amount": 1253.41,
+      "type": "debit",
+      "category": "payment",
+      "balance": 5487.93
+    },
+    {
+      "date": "2025-08-01",
+      "description": "American Express ACH Pmt M8000",
+      "amount": 463.12,
+      "type": "debit",
+      "category": "payment",
+      "balance": 5024.81
+    },
+    {
+      "date": "2025-08-04",
+      "description": "Zelle Payment From Manvendra Chauhan",
+      "amount": 65,
+      "type": "credit",
+      "category": "transfer",
+      "balance": 5089.81
+    },
+    {
+      "date": "2025-08-04",
+      "description": "State Farm Ro 27 Sfpp",
+      "amount": 210.19,
+      "type": "debit",
+      "category": "insurance",
+      "balance": 4879.62
+    },
+    {
+      "date": "2025-08-04",
+      "description": "Zelle Payment To Deepika USA",
+      "amount": 65,
+      "type": "debit",
+      "category": "transfer",
+      "balance": 4814.62
+    },
+    {
+      "date": "2025-08-05",
+      "description": "Dukeenergycorpor Web_Pay",
+      "amount": 126.96,
+      "type": "debit",
+      "category": "utilities",
+      "balance": 4687.66
+    },
+    {
+      "date": "2025-08-08",
+      "description": "Infosys Limited Payroll",
+      "amount": 4375.54,
+      "type": "credit",
+      "category": "payroll",
+      "balance": 9063.2
+    },
+    {
+      "date": "2025-08-11",
+      "description": "Continental Exc Dd70315",
+      "amount": 2000,
+      "type": "debit",
+      "category": "payment",
+      "balance": 7063.2
+    },
+    {
+      "date": "2025-08-11",
+      "description": "Applecard Gsbank Payment",
+      "amount": 987.68,
+      "type": "debit",
+      "category": "payment",
+      "balance": 6075.52
+    },
+    {
+      "date": "2025-08-14",
+      "description": "Payment To Chase Card Ending IN 2533",
+      "amount": 1009.72,
+      "type": "debit",
+      "category": "payment",
+      "balance": 5065.8
+    }
+  ],
+  "summary": {
+    "totalCredits": 21787.87,
+    "totalDebits": 18910.67
+  }
+}

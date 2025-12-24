@@ -1,0 +1,170 @@
+{
+  "accountType": "credit_card",
+  "accountNumber": "1191",
+  "statementPeriod": {
+    "start": "2025-09-19",
+    "end": "2025-10-18"
+  },
+  "openingBalance": 2069.03,
+  "closingBalance": 2190.97,
+  "transactions": [
+    {
+      "date": "2025-10-06",
+      "description": "Payment Thank You-Mobile",
+      "amount": 2069.03,
+      "type": "credit",
+      "category": "payment"
+    },
+    {
+      "date": "2025-09-18",
+      "description": "ATLANTA MARRIOTT NORTH ATLANTA GA",
+      "amount": 197.52,
+      "type": "debit",
+      "category": "travel"
+    },
+    {
+      "date": "2025-09-21",
+      "description": "Spectrum 855-707-7328 MO",
+      "amount": 5.35,
+      "type": "debit",
+      "category": "utilities"
+    },
+    {
+      "date": "2025-09-20",
+      "description": "NORTHGATE CAR WASH- SAINT PETERSB FL",
+      "amount": 11,
+      "type": "debit",
+      "category": "auto"
+    },
+    {
+      "date": "2025-09-23",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 15.07,
+      "type": "debit",
+      "category": "auto"
+    },
+    {
+      "date": "2025-09-23",
+      "description": "CVS/PHARMACY #00574 ST PETERSBURG FL",
+      "amount": 46,
+      "type": "debit",
+      "category": "drugstore"
+    },
+    {
+      "date": "2025-09-27",
+      "description": "WAL-MART #2627 TAMPA FL",
+      "amount": 11.03,
+      "type": "debit",
+      "category": "shopping"
+    },
+    {
+      "date": "2025-09-28",
+      "description": "TARGET 00011312 SAINT PETERSB FL",
+      "amount": 117.63,
+      "type": "debit",
+      "category": "shopping"
+    },
+    {
+      "date": "2025-09-29",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 18.23,
+      "type": "debit",
+      "category": "auto"
+    },
+    {
+      "date": "2025-09-30",
+      "description": "Spectrum Mobile 855-707-7328 MO",
+      "amount": 70,
+      "type": "debit",
+      "category": "utilities"
+    },
+    {
+      "date": "2025-10-01",
+      "description": "YMCA OF GREATER ST PETER WWW.STPETEYMC FL",
+      "amount": 95,
+      "type": "debit",
+      "category": "membership"
+    },
+    {
+      "date": "2025-10-01",
+      "description": "BRITISH SWIM SCHOOL OF PI 727-3354467 FL",
+      "amount": 139.99,
+      "type": "debit",
+      "category": "education"
+    },
+    {
+      "date": "2025-10-01",
+      "description": "COSTCO *ANNUAL RENEWAL 800-774-2678 WA",
+      "amount": 65,
+      "type": "debit",
+      "category": "membership"
+    },
+    {
+      "date": "2025-10-01",
+      "description": "SPRINGHILL SUITES SUWA SUWANEE GA",
+      "amount": 128.05,
+      "type": "debit",
+      "category": "travel"
+    },
+    {
+      "date": "2025-10-03",
+      "description": "SPRINGHILL SUITES SUWA SUWANEE GA",
+      "amount": 128.05,
+      "type": "debit",
+      "category": "travel"
+    },
+    {
+      "date": "2025-10-06",
+      "description": "ALL FLORIDA ORTHO CLINIC 727-5275272 FL",
+      "amount": 461.32,
+      "type": "debit",
+      "category": "medical"
+    },
+    {
+      "date": "2025-10-11",
+      "description": "WAL-MART #1390 PINELLAS PARK FL",
+      "amount": 124.45,
+      "type": "debit",
+      "category": "shopping"
+    },
+    {
+      "date": "2025-10-10",
+      "description": "YSI*Grand Reserve 410-2964800 FL",
+      "amount": 420,
+      "type": "debit",
+      "category": "entertainment"
+    },
+    {
+      "date": "2025-10-10",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 14.06,
+      "type": "debit",
+      "category": "auto"
+    },
+    {
+      "date": "2025-10-12",
+      "description": "SHOPIFY* 430164017 DUBLIN 4",
+      "amount": 1,
+      "type": "debit",
+      "category": "shopping"
+    },
+    {
+      "date": "2025-10-17",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 16.29,
+      "type": "debit",
+      "category": "auto"
+    },
+    {
+      "date": "2025-10-16",
+      "description": "TESLA SUBSCRIPTION US PALO ALTO CA",
+      "amount": 105.93,
+      "type": "debit",
+      "category": "subscription"
+    }
+  ],
+  "summary": {
+    "totalCredits": 2069.03,
+    "totalDebits": 2190.97
+  }
+}

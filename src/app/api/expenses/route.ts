@@ -3,7 +3,7 @@ import { Prisma, ExpenseType, Recurrence } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getPrimaryUserId } from "@/lib/user";
 import { ensureMetadataBootstrap } from "@/lib/metadata";
-import { ensureDemoData } from "@/lib/demo-data";
+import { ensureStatementData } from "@/lib/statement-seed";
 
 const recurrenceOptions: Recurrence[] = ["NONE", "WEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"];
 const parseRecurrence = (value: unknown): Recurrence =>
@@ -34,6 +34,7 @@ const mapExpense = (expense: Awaited<ReturnType<typeof prisma.expense.findFirst<
     description: expense.description,
     category: expense.category?.name ?? "Miscellaneous",
     amount: Number(expense.amount),
+    currency: expense.account?.currency ?? null,
     notes: expense.notes ?? undefined,
     goal: expense.goal?.name ?? undefined,
     recurrence: expense.recurrence ?? "NONE",
@@ -60,13 +61,14 @@ export async function GET() {
   try {
     const userId = await getPrimaryUserId();
     await ensureMetadataBootstrap(userId);
-    await ensureDemoData(userId);
+    await ensureStatementData(userId);
     const expenses = await prisma.expense.findMany({
       where: { userId },
       orderBy: { date: "desc" },
       include: {
         category: true,
         goal: true,
+        account: true,
       },
     });
     const categories = await prisma.transactionCategory.findMany({
@@ -209,7 +211,7 @@ export async function PATCH(request: Request) {
     }
     const existing = await prisma.expense.findUnique({
       where: { id },
-      include: { category: true, goal: true },
+      include: { category: true, goal: true, account: true },
     });
     if (!existing || existing.userId !== userId) {
       return NextResponse.json({ error: "Expense not found" }, { status: 404 });
@@ -217,7 +219,7 @@ export async function PATCH(request: Request) {
     const updated = await prisma.expense.update({
       where: { id },
       data: { attachmentKeys: [attachmentKey] },
-      include: { category: true, goal: true },
+      include: { category: true, goal: true, account: true },
     });
     return NextResponse.json({ expense: mapExpense(updated) });
   } catch (error) {

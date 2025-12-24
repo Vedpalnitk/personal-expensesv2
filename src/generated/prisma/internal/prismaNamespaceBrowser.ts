@@ -59,7 +59,8 @@ export const ModelName = {
   TransactionCategory: 'TransactionCategory',
   Income: 'Income',
   UserAccount: 'UserAccount',
-  AccountTransaction: 'AccountTransaction'
+  AccountTransaction: 'AccountTransaction',
+  Investment: 'Investment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -255,6 +256,23 @@ export const AccountTransactionScalarFieldEnum = {
 } as const
 
 export type AccountTransactionScalarFieldEnum = (typeof AccountTransactionScalarFieldEnum)[keyof typeof AccountTransactionScalarFieldEnum]
+
+
+export const InvestmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  accountId: 'accountId',
+  amount: 'amount',
+  currency: 'currency',
+  date: 'date',
+  description: 'description',
+  note: 'note',
+  recurrence: 'recurrence',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InvestmentScalarFieldEnum = (typeof InvestmentScalarFieldEnum)[keyof typeof InvestmentScalarFieldEnum]
 
 
 export const SortOrder = {

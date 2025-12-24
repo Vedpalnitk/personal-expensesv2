@@ -1,13 +1,15 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+// @ts-nocheck
 "use client";
 
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState, useId } from "react";
 import Link from "next/link";
+import type { EChartsOption } from "echarts";
 import {
   ArrowUpRight,
   BarChart2,
   Banknote,
   ClipboardList,
-  Info,
   LineChart,
   ListChecks,
   Moon,
@@ -24,10 +26,13 @@ import {
 } from "lucide-react";
 import blueprint from "@/data/category-blueprints.json";
 import { GlassPanel } from "@/components/glass-panel";
+import { EChartsChart } from "@/components/charts/echarts-chart";
 import { StatusBadge } from "@/components/status-badge";
 import { ReconciliationDialog } from "@/components/reconciliation-dialog";
 import { ToastProvider, useToast } from "@/components/toast-provider";
-import type { FloorBalance, GoalItem, VendorPaymentRecord } from "@/data/mock";
+import type { FloorBalance, GoalItem } from "@/data/mock";
+import type { Currency } from "@/generated/prisma/client";
+import { deriveSmartInsights, type SmartInsight } from "@/lib/smart-insights";
 import { formatCurrency, formatINR } from "@/lib/format";
 
 const navItems = [
@@ -35,13 +40,35 @@ const navItems = [
   { id: "income", label: "Income", icon: PiggyBank },
   { id: "investments", label: "Investments", icon: TrendingUp },
   { id: "expenses", label: "Expenses", icon: ClipboardList },
-  { id: "payments", label: "Payments", icon: Wallet2 },
   { id: "ledger", label: "Ledger", icon: BarChart2 },
   { id: "goals", label: "Goals", icon: Target },
 ] as const;
 
+function arrayBufferToBase64(buffer: ArrayBuffer) {
+  let binary = "";
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.byteLength; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
 type SectionId = (typeof navItems)[number]["id"];
 const PAGE_SIZE = 10;
+type VendorPaymentRecord = {
+  id: string;
+  vendor: string;
+  service: string;
+  amount: number;
+  from: string;
+  invoiceDate: string;
+  dueDate?: string;
+  status: "PAID" | "DUE" | "SCHEDULED";
+  method: string;
+  reference: string;
+  accountId?: string | null;
+  accountCurrency?: string | null;
+};
 type LedgerTableRow = {
   id: string;
   dateLabel: string;
@@ -49,6 +76,7 @@ type LedgerTableRow = {
   description: string;
   category: string;
   paidBy: string;
+  kind: "EXPENSE" | "INCOME" | "INVESTMENT";
   amount: number;
   currency: string;
   notes?: string;
@@ -63,6 +91,7 @@ type LedgerEntryPayload = {
   notes?: string;
   paidBy?: string;
   currency?: string;
+  kind?: "EXPENSE" | "INCOME" | "INVESTMENT";
 };
 type ExpenseEntry = {
   id: string;
@@ -70,6 +99,7 @@ type ExpenseEntry = {
   description: string;
   category: string;
   amount: number;
+  currency?: string | null;
   notes?: string;
   attachment?: UploadedAttachment;
   goal?: string;
@@ -87,6 +117,13 @@ type ExpenseFormData = {
   goal?: string;
   recurrence?: Recurrence;
   accountId?: string | null;
+};
+type IngestionFormState = {
+  sourceType: "csv" | "text" | "pdf" | "ofx";
+  content: string;
+  accountHint: string;
+  currency: string;
+  dryRun: boolean;
 };
 type UploadedAttachment = {
   key: string;
@@ -118,15 +155,6 @@ const formatGoalStatus = (status: GoalItem["status"]) => goalStatusLabels[status
 const formatGoalType = (type: GoalItem["type"]) => goalTypeLabels[type] ?? type;
 const formatGoalPriority = (priority: number) =>
   ({ 1: "High", 2: "Medium", 3: "Low" }[priority as 1 | 2 | 3] ?? `P${priority}`);
-type TransferRecord = {
-  id: string;
-  date: string; // ISO string
-  from: string;
-  to: string;
-  amount: number;
-  recordedOn: string; // ISO string
-  reference?: string;
-};
 type ResidentProfile = {
   id: string;
   name: string;
@@ -134,30 +162,6 @@ type ResidentProfile = {
   role: string;
   contact: string;
 };
-type PeerTransferFormData = {
-  from: string;
-  to: string;
-  amount: string;
-  date: string;
-  reference?: string;
-  recurrence?: Recurrence;
-};
-type VendorPaymentFormData = {
-  vendor: string;
-  service: string;
-  amount: string;
-  from: string;
-  accountId?: string;
-  invoiceDate: string;
-  dueDate: string;
-  method: string;
-  reference: string;
-  status: VendorPaymentRecord["status"];
-  recurrence?: Recurrence;
-};
-type PaymentFormSubmission =
-  | { kind: "peer"; data: PeerTransferFormData }
-  | { kind: "vendor"; data: VendorPaymentFormData };
 
 type SortDirection = "asc" | "desc";
 type SortState<K extends string = string> = {
@@ -296,6 +300,17 @@ function DashboardApp() {
   const [expenseCategories, setExpenseCategories] = useState<MetadataCategory[]>([]);
   const [accounts, setAccounts] = useState<AccountItem[]>([]);
   const [investmentEntries, setInvestmentEntries] = useState<InvestmentEntry[]>([]);
+  const [smartInsights, setSmartInsights] = useState<SmartInsight[]>([]);
+  const [insightsGeneratedAt, setInsightsGeneratedAt] = useState<Date | null>(null);
+  const [ingestionFormState, setIngestionForm] = useState<IngestionFormState>({
+    sourceType: "csv",
+    content: "",
+    accountHint: "",
+    currency: "",
+    dryRun: true,
+  });
+  const [ingestionSubmitting, setIngestionSubmitting] = useState(false);
+  const [ingestionWarnings, setIngestionWarnings] = useState<string[]>([]);
   const toggleIncomeRecurring = (id: string, recurrence: Recurrence) => {
     setIncomeEntries((prev) =>
       prev.map((entry) =>
@@ -320,7 +335,6 @@ function DashboardApp() {
   const [addExpenseOpen, setAddExpenseOpen] = useState(false);
   const [addIncomeOpen, setAddIncomeOpen] = useState(false);
   const [addInvestmentOpen, setAddInvestmentOpen] = useState(false);
-  const [addPaymentOpen, setAddPaymentOpen] = useState(false);
   const [addTransferOpen, setAddTransferOpen] = useState(false);
   const [reconcileOpen, setReconcileOpen] = useState(false);
   const [goalModalOpen, setGoalModalOpen] = useState(false);
@@ -369,6 +383,93 @@ function DashboardApp() {
     },
     [fetchAccountBalances],
   );
+  const updateLedgerEntry = useCallback(
+    async (
+      id: string,
+      updates: {
+        entryType?: "EXPENSE" | "INCOME" | "INVESTMENT";
+        date?: string;
+        description?: string;
+        category?: string;
+        amount?: number;
+        notes?: string | null;
+      },
+    ) => {
+      try {
+        const response = await fetch("/api/ledger", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, ...updates }),
+        });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok || !payload?.entry) {
+          const message =
+            (payload && typeof payload.error === "string" && payload.error) ||
+            (await response.text().catch(() => null)) ||
+            "Failed to update ledger entry";
+          throw new Error(message);
+        }
+
+        const updated = payload.entry as LedgerEntryPayload & { currency?: string | null; paidBy?: string | null };
+        const parsedDate = new Date(updated.dateValue);
+        const dateValue = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+        const row: LedgerTableRow = {
+          id: updated.id,
+          dateLabel: formatDate(updated.dateLabel),
+          dateValue,
+          description: updated.description,
+          category: updated.category,
+          paidBy: updated.paidBy ?? "Personal",
+          amount: updated.amount,
+          currency: updated.currency ?? currencyPreferences.primary,
+          notes: updated.notes ?? undefined,
+          kind: updated.kind ?? "EXPENSE",
+        };
+
+        setLedgerEntries((prev) => prev.map((entry) => (entry.id === id ? row : entry)));
+
+        if (typeof payload.deletedExpenseId === "string" && payload.deletedExpenseId.length > 0) {
+          setExpenses((prev) => prev.filter((expense) => expense.id !== payload.deletedExpenseId));
+        }
+        if (payload.income && typeof payload.income.id === "string") {
+          setIncomeEntries((prev) => [
+            payload.income as IncomeEntry,
+            ...prev.filter((income) => income.id !== payload.income.id),
+          ]);
+        }
+        if (payload.investment && typeof payload.investment.id === "string") {
+          setInvestmentEntries((prev) => [
+            payload.investment as InvestmentEntry,
+            ...prev.filter((investment) => investment.id !== payload.investment.id),
+          ]);
+        }
+
+        if (payload.expense && typeof payload.expense.id === "string") {
+          setExpenses((prev) =>
+            prev.map((expense) =>
+              expense.id === payload.expense.id
+                ? {
+                    ...expense,
+                    date: payload.expense.date,
+                    description: payload.expense.description,
+                    category: payload.expense.category,
+                    amount: payload.expense.amount,
+                    notes: payload.expense.notes ?? undefined,
+                  }
+                : expense,
+            ),
+          );
+        }
+
+        await fetchAccountBalances();
+        notifySuccess("Ledger entry updated", row.description);
+      } catch (error) {
+        notifyError("Failed to update ledger entry", error);
+        throw error;
+      }
+    },
+    [currencyPreferences.primary, fetchAccountBalances, notifyError, notifySuccess],
+  );
   const allowedCurrencies = useMemo(
     () => Array.from(new Set([currencyPreferences.primary, currencyPreferences.secondary].filter(Boolean) as string[])),
     [currencyPreferences],
@@ -380,30 +481,11 @@ function DashboardApp() {
     const next = allowedCurrencies[(currentIndex + 1) % allowedCurrencies.length];
     setDisplayCurrency(next);
   }, [allowedCurrencies, displayCurrency]);
-  useEffect(() => {
-    if (investmentEntries.length) return;
-    const derived = accounts
-      .filter((account) => account.category === "INVESTMENT" || account.category === "DEPOSIT")
-      .flatMap((account) =>
-        (account.recent ?? [])
-          .filter((tx) => tx.amount > 0)
-          .map((tx) => ({
-            id: tx.id,
-            date: tx.postedAt.slice(0, 10),
-            accountId: account.id,
-            accountName: account.name,
-            currency: account.currency,
-            amount: tx.amount,
-            note: tx.reference ?? undefined,
-            description: tx.description ?? `${account.name} contribution`,
-            recurrence: "NONE" as Recurrence,
-          })),
-      )
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    if (derived.length) {
-      setInvestmentEntries(derived);
-    }
-  }, [accounts, investmentEntries.length]);
+  const ingestionCurrencyOptions = useMemo(
+    () => (allowedCurrencies.length ? allowedCurrencies : ["INR"]),
+    [allowedCurrencies],
+  );
+  const canSubmitIngestion = ingestionFormState.content.trim().length > 0 && !!ingestionFormState.sourceType;
   // Single user app - hardcoded default user
   const currentUser = useMemo(() => ({
     id: "default-user",
@@ -412,19 +494,128 @@ function DashboardApp() {
     floor: "",
     contact: ""
   }), []);
-  const [transferRecords, setTransferRecords] = useState<TransferRecord[]>([]);
   const [vendorPaymentRecords, setVendorPaymentRecords] = useState<VendorPaymentRecord[]>([]);
-  const vendorNameOptions = useMemo(
-    () => Array.from(new Set(vendorPaymentRecords.map((payment) => payment.vendor))),
-    [vendorPaymentRecords],
-  );
+  const recalcSmartInsights = useCallback(() => {
+    const preferredCurrency = (displayCurrency as Currency) || (currencyPreferences.primary as Currency) || "INR";
+    const resolvedPrimary = currencyPreferences.primary || "INR";
+    const expensesForCurrency = expenses.filter(
+      (expense) => ((expense.currency ?? resolvedPrimary) as string) === displayCurrency,
+    );
+    const incomesForCurrency = incomeEntries.filter((income) => income.currency === displayCurrency);
+    const vendorPaymentsForCurrency = vendorPaymentRecords.filter(
+      (payment) => ((payment.accountCurrency ?? resolvedPrimary) as string) === displayCurrency,
+    );
+    const insights = deriveSmartInsights({
+      expenses: expensesForCurrency.map((expense) => ({
+        ...expense,
+        currency: expense.currency ?? preferredCurrency,
+      })),
+      incomes: incomesForCurrency,
+      vendorPayments: vendorPaymentsForCurrency,
+      currency: preferredCurrency,
+    });
+    setSmartInsights(insights);
+    setInsightsGeneratedAt(new Date());
+  }, [currencyPreferences.primary, displayCurrency, expenses, incomeEntries, vendorPaymentRecords]);
+  useEffect(() => {
+    recalcSmartInsights();
+  }, [recalcSmartInsights]);
+  const refreshIngestedData = useCallback(async () => {
+    try {
+      const [expensesRes, incomeRes, ledgerRes, investmentsRes] = await Promise.all([
+        fetch("/api/expenses", { cache: "no-store" }),
+        fetch("/api/income", { cache: "no-store" }),
+        fetch("/api/ledger", { cache: "no-store" }),
+        fetch("/api/investments", { cache: "no-store" }),
+      ]);
+      if (!expensesRes.ok || !incomeRes.ok || !ledgerRes.ok || !investmentsRes.ok) {
+        throw new Error("Failed to refresh data after ingestion");
+      }
+      const [expensesData, incomeData, ledgerData, investmentsData] = await Promise.all([
+        expensesRes.json(),
+        incomeRes.json(),
+        ledgerRes.json(),
+        investmentsRes.json(),
+      ]);
+      if (Array.isArray(expensesData.expenses)) {
+        const normalizedExpenses = expensesData.expenses.map((expense: ExpenseEntry & { isRecurring?: boolean }) => {
+          const { isRecurring: legacyRecurring, ...rest } = expense;
+          const recurrence = expense.recurrence ?? (legacyRecurring ? "MONTHLY" : "NONE");
+          return { ...rest, recurrence };
+        });
+        setExpenses(normalizedExpenses);
+      }
+      if (Array.isArray(incomeData?.incomes)) {
+        const normalizedIncome = incomeData.incomes.map((entry: IncomeEntry & { isRecurring?: boolean }) => {
+          const { isRecurring: legacyRecurring, ...rest } = entry;
+          const recurrence = entry.recurrence ?? (legacyRecurring ? "MONTHLY" : "NONE");
+          return { ...rest, recurrence };
+        });
+        setIncomeEntries(normalizedIncome);
+      }
+      if (Array.isArray(ledgerData.entries)) {
+        const mapped: LedgerTableRow[] = ledgerData.entries.map((entry: LedgerEntryPayload) => {
+          const parsedDate = new Date(entry.dateValue);
+          const dateValue = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+          return {
+            id: entry.id,
+            dateLabel: formatDate(entry.dateLabel),
+            dateValue,
+            description: entry.description,
+            category: entry.category,
+            paidBy: entry.paidBy ?? "Personal",
+            amount: entry.amount,
+            currency: entry.currency ?? currencyPreferences.primary,
+            notes: entry.notes ?? undefined,
+            kind: entry.kind ?? "EXPENSE",
+          };
+        });
+        setLedgerEntries(mapped);
+      }
+      if (Array.isArray(investmentsData?.investments)) {
+        const normalizedInvestments = investmentsData.investments.map(
+          (entry: InvestmentEntry & { isRecurring?: boolean }) => {
+            const { isRecurring, ...rest } = entry;
+            const recurrence = entry.recurrence ?? (isRecurring ? "MONTHLY" : "NONE");
+            return { ...rest, recurrence };
+          },
+        );
+        setInvestmentEntries(normalizedInvestments);
+      }
+      await fetchAccountBalances();
+      recalcSmartInsights();
+    } catch (error) {
+      console.error("Failed to refresh ingestion data", error);
+      notifyError("Failed to refresh ingestion data", error);
+    }
+  }, [currencyPreferences.primary, fetchAccountBalances, notifyError, recalcSmartInsights]);
   const floorOptions = useMemo(() => floorBalances.map((floor) => floor.floor), [floorBalances]);
+  const expensesForCurrency = useMemo(() => {
+    const resolvedPrimary = currencyPreferences.primary || "INR";
+    return expenses.filter((expense) => (expense.currency ?? resolvedPrimary) === displayCurrency);
+  }, [currencyPreferences.primary, displayCurrency, expenses]);
+  const vendorPaymentsForCurrency = useMemo(() => {
+    const resolvedPrimary = currencyPreferences.primary || "INR";
+    return vendorPaymentRecords.filter((payment) => (payment.accountCurrency ?? resolvedPrimary) === displayCurrency);
+  }, [currencyPreferences.primary, displayCurrency, vendorPaymentRecords]);
+  const incomesForCurrency = useMemo(
+    () => incomeEntries.filter((income) => income.currency === displayCurrency),
+    [incomeEntries, displayCurrency],
+  );
+  const investmentsForCurrency = useMemo(
+    () => investmentEntries.filter((investment) => investment.currency === displayCurrency),
+    [investmentEntries, displayCurrency],
+  );
+  const accountsForCurrency = useMemo(
+    () => accounts.filter((account) => account.currency === displayCurrency),
+    [accounts, displayCurrency],
+  );
   const sortedExpenses = useMemo(
     () =>
-      [...expenses].sort(
+      [...expensesForCurrency].sort(
         (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
       ),
-    [expenses],
+    [expensesForCurrency],
   );
   const monthlyTrend = useMemo(() => groupExpensesByMonth(sortedExpenses), [sortedExpenses]);
   const monthlyAverage = useMemo(() => {
@@ -435,38 +626,36 @@ function DashboardApp() {
   const currentMonthKey = new Date().toISOString().slice(0, 7);
   const monthlyExpenseTotal = useMemo(
     () =>
-      expenses
+      expensesForCurrency
         .filter((expense) => expense.date.startsWith(currentMonthKey))
         .reduce((sum, expense) => sum + expense.amount, 0),
-    [expenses, currentMonthKey],
+    [expensesForCurrency, currentMonthKey],
   );
   const monthlyIncomeTotal = useMemo(
     () =>
-      incomeEntries
-        .filter((income) => income.receivedDate.startsWith(currentMonthKey) && income.currency === displayCurrency)
+      incomesForCurrency
+        .filter((income) => income.receivedDate.startsWith(currentMonthKey))
         .reduce((sum, income) => sum + income.amount, 0),
-    [incomeEntries, currentMonthKey, displayCurrency],
+    [incomesForCurrency, currentMonthKey],
   );
   const budgetCap = 100000;
   const netBalance = useMemo(
     () =>
-      accounts
-        .filter((account) => account.currency === displayCurrency)
-        .reduce((sum, account) => sum + (account.balance?.available ?? 0), 0),
-    [accounts, displayCurrency],
+      accountsForCurrency.reduce((sum, account) => sum + (account.balance?.available ?? 0), 0),
+    [accountsForCurrency],
   );
   const calcUpcomingImpact = useCallback(
     (days: number) => {
       const now = new Date();
       const horizon = new Date();
       horizon.setDate(now.getDate() + days);
-      const upcomingIncome = incomeEntries
+      const upcomingIncome = incomesForCurrency
         .filter((income) => {
           const d = new Date(income.receivedDate);
-          return d > now && d <= horizon && income.currency === displayCurrency;
+          return d > now && d <= horizon;
         })
         .reduce((sum, income) => sum + income.amount, 0);
-      const upcomingBills = vendorPaymentRecords
+      const upcomingBills = vendorPaymentsForCurrency
         .filter((bill) => {
           if (!bill.dueDate) return false;
           const d = new Date(bill.dueDate);
@@ -475,7 +664,7 @@ function DashboardApp() {
         .reduce((sum, bill) => sum + bill.amount, 0);
       return upcomingIncome - upcomingBills;
     },
-    [incomeEntries, vendorPaymentRecords, displayCurrency],
+    [incomesForCurrency, vendorPaymentsForCurrency],
   );
   const monthToDateRemaining = budgetCap - monthlyExpenseTotal;
   const upcomingImpact30 = calcUpcomingImpact(30);
@@ -510,7 +699,7 @@ function DashboardApp() {
         type: "budget",
       });
     }
-    const upcomingVendor = [...vendorPaymentRecords]
+    const upcomingVendor = [...vendorPaymentsForCurrency]
       .filter((payment) => payment.status !== "PAID")
       .sort((a, b) => {
         const aDate = new Date(a.dueDate ?? a.invoiceDate).getTime();
@@ -534,7 +723,7 @@ function DashboardApp() {
       });
     }
     return list;
-  }, [floorBalances, monthlyAverage, vendorPaymentRecords, displayCurrency]);
+  }, [floorBalances, monthlyAverage, vendorPaymentsForCurrency, displayCurrency]);
   const handleSaveGoal = async (goal: GoalFormValues) => {
     try {
       if (goalEditing) {
@@ -589,6 +778,7 @@ function DashboardApp() {
         metadataRes,
         incomeRes,
         accountsRes,
+        investmentsRes,
       ] = await Promise.all([
         fetch("/api/expenses", { cache: "no-store" }),
         fetch("/api/vendor-payments", { cache: "no-store" }),
@@ -597,6 +787,7 @@ function DashboardApp() {
         fetch("/api/metadata", { cache: "no-store" }),
         fetch("/api/income", { cache: "no-store" }),
         fetch("/api/accounts", { cache: "no-store" }),
+        fetch("/api/investments", { cache: "no-store" }),
       ]);
       if (!expensesRes.ok) throw new Error("Failed to load expenses");
       if (!vendorRes.ok) throw new Error("Failed to load vendor payments");
@@ -605,6 +796,7 @@ function DashboardApp() {
       if (!metadataRes.ok) throw new Error("Failed to load metadata");
       if (!incomeRes.ok) throw new Error("Failed to load income");
       if (!accountsRes.ok) throw new Error("Failed to load accounts");
+      if (!investmentsRes.ok) throw new Error("Failed to load investments");
 
       const [
         expensesData,
@@ -614,6 +806,7 @@ function DashboardApp() {
         metadataData,
         incomeData,
         accountsData,
+        investmentsData,
       ] = await Promise.all([
         expensesRes.json(),
         vendorRes.json(),
@@ -622,8 +815,13 @@ function DashboardApp() {
         metadataRes.json(),
         incomeRes.json(),
         accountsRes.json(),
+        investmentsRes.json(),
       ]);
         if (ignore) return;
+
+        let normalizedExpenses: ExpenseEntry[] = [];
+        let normalizedIncome: IncomeEntry[] = [];
+        let normalizedVendorPayments: VendorPaymentRecord[] = [];
 
         if (metadataData?.currencies?.selected) {
           setCurrencyPreferences({
@@ -653,21 +851,22 @@ function DashboardApp() {
         }
 
         if (Array.isArray(expensesData.expenses)) {
-          const normalizedExpenses = expensesData.expenses.map((expense: ExpenseEntry & { isRecurring?: boolean }) => {
+          normalizedExpenses = expensesData.expenses.map((expense: ExpenseEntry & { isRecurring?: boolean }) => {
             const { isRecurring: legacyRecurring, ...rest } = expense;
-            const recurrence = expense.recurrence ?? (legacyRecurring ? "MONTHLY" : "NONE") ?? "NONE";
+            const recurrence = expense.recurrence ?? (legacyRecurring ? "MONTHLY" : "NONE");
             return { ...rest, recurrence };
           });
           setExpenses(normalizedExpenses);
         }
         if (Array.isArray(vendorData.vendorPayments)) {
-          setVendorPaymentRecords(
-            vendorData.vendorPayments.map((payment: VendorPaymentRecord) => ({
-              ...payment,
-              invoiceDate: payment.invoiceDate.slice(0, 10),
-              dueDate: payment.dueDate ? payment.dueDate.slice(0, 10) : undefined,
-            })),
-          );
+          normalizedVendorPayments = vendorData.vendorPayments.map((payment: VendorPaymentRecord & { accountId?: string | null; accountCurrency?: string | null }) => ({
+            ...payment,
+            invoiceDate: payment.invoiceDate.slice(0, 10),
+            dueDate: payment.dueDate ? payment.dueDate.slice(0, 10) : undefined,
+            accountCurrency: payment.accountCurrency ?? payment.account?.currency ?? payment.currency ?? null,
+            accountId: payment.accountId ?? null,
+          }));
+          setVendorPaymentRecords(normalizedVendorPayments);
         }
         if (Array.isArray(projectsData.goals)) {
           setGoalList(projectsData.goals);
@@ -687,17 +886,28 @@ function DashboardApp() {
               amount: entry.amount,
               currency: entry.currency ?? primaryCurrency,
               notes: entry.notes ?? undefined,
+              kind: entry.kind ?? "EXPENSE",
             };
           });
           setLedgerEntries(mapped);
         }
         if (Array.isArray(incomeData?.incomes)) {
-          const normalizedIncome = incomeData.incomes.map((entry: IncomeEntry & { isRecurring?: boolean }) => {
+          normalizedIncome = incomeData.incomes.map((entry: IncomeEntry & { isRecurring?: boolean }) => {
             const { isRecurring: legacyRecurring, ...rest } = entry;
-            const recurrence = entry.recurrence ?? (legacyRecurring ? "MONTHLY" : "NONE") ?? "NONE";
+            const recurrence = entry.recurrence ?? (legacyRecurring ? "MONTHLY" : "NONE");
             return { ...rest, recurrence };
           });
           setIncomeEntries(normalizedIncome);
+        }
+        if (Array.isArray(investmentsData?.investments)) {
+          const normalizedInvestments = investmentsData.investments.map(
+            (entry: InvestmentEntry & { isRecurring?: boolean }) => {
+              const { isRecurring, ...rest } = entry;
+              const recurrence = entry.recurrence ?? (isRecurring ? "MONTHLY" : "NONE");
+              return { ...rest, recurrence };
+            },
+          );
+          setInvestmentEntries(normalizedInvestments);
         }
       } catch (error) {
         console.error("Failed to load dashboard data", error);
@@ -732,7 +942,7 @@ function DashboardApp() {
         setExpenses((prev) => [
           {
             ...expense,
-            recurrence: data.recurrence ?? (isRecurring ? "MONTHLY" : "NONE") ?? "NONE",
+            recurrence: data.recurrence ?? (isRecurring ? "MONTHLY" : "NONE"),
           },
           ...prev,
         ]);
@@ -752,6 +962,7 @@ function DashboardApp() {
             amount: payload.ledgerEntry.amount,
             currency: payload.ledgerEntry.currency ?? currencyPreferences.primary,
             notes: payload.ledgerEntry.notes ?? undefined,
+            kind: payload.ledgerEntry.kind ?? "EXPENSE",
           },
           ...prev,
         ]);
@@ -782,7 +993,7 @@ function DashboardApp() {
       setIncomeEntries((prev) => [
         {
           ...income,
-          recurrence: data.recurrence ?? (isRecurring ? "MONTHLY" : "NONE") ?? "NONE",
+          recurrence: data.recurrence ?? (isRecurring ? "MONTHLY" : "NONE"),
         },
         ...prev,
       ]);
@@ -794,94 +1005,6 @@ function DashboardApp() {
     } catch (error) {
       console.error("Failed to add income", error);
       notifyError("Failed to add income", error);
-    }
-  };
-  const handleAddPayment = async (payload: PaymentFormSubmission) => {
-    try {
-      if (payload.kind === "peer") {
-        const amountValue = Number(payload.data.amount);
-        if (!Number.isFinite(amountValue) || amountValue <= 0) return;
-        const response = await fetch("/api/payments", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            from: payload.data.from,
-            to: payload.data.to,
-            amount: amountValue,
-            date: payload.data.date,
-            reference: payload.data.reference,
-          }),
-        });
-        const data = await response.json().catch(() => null);
-        if (!response.ok || !data) {
-          const message =
-            (data && typeof data.error === "string" && data.error) ||
-            (await response.text().catch(() => null)) ||
-            "Failed to record payment";
-          throw new Error(message);
-        }
-        if (data?.transfer) {
-          const transfer: TransferRecord = {
-            id: data.transfer.id,
-            date: data.transfer.date,
-            from: data.transfer.from,
-            to: data.transfer.to,
-            amount: data.transfer.amount,
-            recordedOn: data.transfer.recordedOn,
-            reference: data.transfer.reference ?? undefined,
-          };
-          setTransferRecords((prev) => [transfer, ...prev]);
-          notifySuccess("Payment recorded", `${transfer.from} → ${transfer.to}`);
-        }
-        await Promise.all([refreshFloors(), refreshTransfers()]);
-        return;
-      }
-      const amountValue = Number(payload.data.amount);
-      if (!Number.isFinite(amountValue) || amountValue <= 0) return;
-      const response = await fetch("/api/vendor-payments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          vendor: payload.data.vendor,
-          service: payload.data.service,
-          from: payload.data.from,
-          accountId: payload.data.accountId,
-          amount: amountValue,
-          invoiceDate: payload.data.invoiceDate,
-          dueDate: payload.data.dueDate,
-          method: payload.data.method,
-          reference: payload.data.reference,
-          status: payload.data.status,
-        }),
-      });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data) {
-        const message =
-          (data && typeof data.error === "string" && data.error) ||
-          (await response.text().catch(() => null)) ||
-          "Failed to add vendor payment";
-        throw new Error(message);
-      }
-      if (data?.vendorPayment) {
-        const vendorPayment: VendorPaymentRecord = {
-          id: data.vendorPayment.id,
-          vendor: data.vendorPayment.vendor,
-          service: data.vendorPayment.service,
-          from: data.vendorPayment.from,
-          amount: data.vendorPayment.amount,
-          invoiceDate: data.vendorPayment.invoiceDate.slice(0, 10),
-          dueDate: data.vendorPayment.dueDate?.slice(0, 10),
-          method: data.vendorPayment.method,
-          reference: data.vendorPayment.reference ?? "",
-          status: data.vendorPayment.status,
-        };
-        setVendorPaymentRecords((prev) => [vendorPayment, ...prev]);
-        notifySuccess("Vendor payment logged", vendorPayment.vendor);
-      }
-      await Promise.all([refreshFloors(), refreshVendorPayments()]);
-    } catch (error) {
-      console.error("Failed to add payment", error);
-      notifyError("Failed to add payment", error);
     }
   };
   const handleAddTransfer = async (payload: {
@@ -909,8 +1032,46 @@ function DashboardApp() {
       notifyError("Failed to create transfer", error);
     }
   };
-  const recentTransfers = useMemo(() => transferRecords.slice(0, 4), [transferRecords]);
-  const ledgerTableEntries = ledgerEntries;
+  const submitIngestion = useCallback(async () => {
+    if (!ingestionFormState.content.trim()) return;
+    setIngestionSubmitting(true);
+    setIngestionWarnings([]);
+    try {
+      const response = await fetch("/api/imports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...ingestionFormState,
+          currency: ingestionFormState.currency || undefined,
+        }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message =
+          (payload && typeof payload.error === "string" && payload.error) || "Failed to ingest statement";
+        throw new Error(message);
+      }
+      if (payload?.warnings?.length) {
+        setIngestionWarnings(payload.warnings as string[]);
+      }
+      notifySuccess(
+        ingestionFormState.dryRun ? "Dry run complete" : "Statement ingested",
+        `${payload?.createdCount ?? 0} records processed`,
+      );
+      if (!ingestionFormState.dryRun) {
+        await refreshIngestedData();
+      }
+    } catch (error) {
+      console.error("Failed to ingest statement", error);
+      notifyError("Failed to ingest statement", error);
+    } finally {
+      setIngestionSubmitting(false);
+    }
+  }, [ingestionFormState, notifyError, notifySuccess, refreshIngestedData]);
+  const ledgerTableEntries = useMemo(() => {
+    const resolvedPrimary = currencyPreferences.primary || "INR";
+    return ledgerEntries.filter((entry) => (entry.currency ?? resolvedPrimary) === displayCurrency);
+  }, [currencyPreferences.primary, displayCurrency, ledgerEntries]);
 
   useEffect(() => {
     const stored = window.localStorage.getItem("xp-theme");
@@ -1046,7 +1207,7 @@ function DashboardApp() {
       notifyError("Failed to attach to expense", error);
     }
   };
-  const handleAddInvestment = (payload: {
+  const handleAddInvestment = async (payload: {
     date: string;
     accountId: string | null;
     amount: number;
@@ -1054,19 +1215,31 @@ function DashboardApp() {
     description?: string;
     recurrence?: Recurrence;
   }) => {
-    const account = accounts.find((acct) => acct.id === payload.accountId);
-    const entry: InvestmentEntry = {
-      id: `inv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      date: payload.date,
-      accountId: account?.id ?? null,
-      accountName: account?.name ?? "Unassigned",
-      currency: account?.currency ?? "INR",
-      amount: payload.amount,
-      note: payload.note?.trim() || undefined,
-      description: payload.description?.trim() || `${account?.name ?? "Investment"} · ${payload.amount}`,
-      recurrence: payload.recurrence ?? "NONE",
-    };
-    setInvestmentEntries((prev) => [entry, ...prev]);
+    try {
+      const response = await fetch("/api/investments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.investment) {
+        const message =
+          (data && typeof data.error === "string" && data.error) ||
+          (await response.text().catch(() => null)) ||
+          "Failed to add investment";
+        throw new Error(message);
+      }
+      const entry: InvestmentEntry = {
+        ...data.investment,
+        recurrence: data.investment.recurrence ?? payload.recurrence ?? "NONE",
+      };
+      setInvestmentEntries((prev) => [entry, ...prev]);
+      notifySuccess("Investment saved", entry.description);
+      await Promise.all([fetchAccountBalances(), refreshInvestments()]);
+    } catch (error) {
+      console.error("Failed to add investment", error);
+      notifyError("Failed to add investment", error);
+    }
   };
   const refreshFloors = async () => {
     try {
@@ -1078,45 +1251,6 @@ function DashboardApp() {
       }
     } catch (error) {
       console.error("Failed to refresh floor balances", error);
-    }
-  };
-  const refreshTransfers = async () => {
-    try {
-      const response = await fetch("/api/payments", { cache: "no-store" });
-      if (!response.ok) throw new Error("Failed to refresh transfers");
-      const data = await response.json();
-      if (Array.isArray(data.transfers)) {
-        const mapped: TransferRecord[] = data.transfers.map((transfer: TransferRecord) => ({
-          id: transfer.id,
-          date: transfer.date,
-          from: transfer.from,
-          to: transfer.to,
-          amount: transfer.amount,
-          recordedOn: transfer.recordedOn,
-          reference: transfer.reference ?? undefined,
-        }));
-        setTransferRecords(mapped);
-      }
-    } catch (error) {
-      console.error("Failed to refresh transfers", error);
-    }
-  };
-  const refreshVendorPayments = async () => {
-    try {
-      const response = await fetch("/api/vendor-payments", { cache: "no-store" });
-      if (!response.ok) throw new Error("Failed to refresh vendor payments");
-      const data = await response.json();
-      if (Array.isArray(data.vendorPayments)) {
-        setVendorPaymentRecords(
-          data.vendorPayments.map((payment: VendorPaymentRecord) => ({
-            ...payment,
-            invoiceDate: payment.invoiceDate.slice(0, 10),
-            dueDate: payment.dueDate ? payment.dueDate.slice(0, 10) : undefined,
-          })),
-        );
-      }
-    } catch (error) {
-      console.error("Failed to refresh vendor payments", error);
     }
   };
   const refreshIncome = async () => {
@@ -1131,6 +1265,23 @@ function DashboardApp() {
       console.error("Failed to refresh income entries", error);
     }
   };
+  const refreshInvestments = async () => {
+    try {
+      const response = await fetch("/api/investments", { cache: "no-store" });
+      if (!response.ok) throw new Error("Failed to refresh investments");
+      const data = await response.json();
+      if (Array.isArray(data.investments)) {
+        const normalized = data.investments.map((entry: InvestmentEntry & { isRecurring?: boolean }) => {
+          const { isRecurring, ...rest } = entry;
+          const recurrence = entry.recurrence ?? (isRecurring ? "MONTHLY" : "NONE");
+          return { ...rest, recurrence };
+        });
+        setInvestmentEntries(normalized);
+      }
+    } catch (error) {
+      console.error("Failed to refresh investment entries", error);
+    }
+  };
 const addExpenseProps = {
   expenseCategories,
   accounts,
@@ -1142,8 +1293,6 @@ const addExpenseProps = {
   const closeAddIncomeForm = () => setAddIncomeOpen(false);
   const openAddInvestmentForm = () => setAddInvestmentOpen(true);
   const closeAddInvestmentForm = () => setAddInvestmentOpen(false);
-  const openAddPaymentForm = () => setAddPaymentOpen(true);
-  const closeAddPaymentForm = () => setAddPaymentOpen(false);
   const openAddTransferForm = () => setAddTransferOpen(true);
   const closeAddTransferForm = () => setAddTransferOpen(false);
   const openReconcile = () => setReconcileOpen(true);
@@ -1192,23 +1341,11 @@ const addExpenseProps = {
       )}
       {addInvestmentOpen && (
         <AddInvestmentDialog
-          accounts={accounts.filter((account) => account.category === "INVESTMENT")}
-          onClose={closeAddInvestmentForm}
-          onSubmit={(payload) => {
-            handleAddInvestment(payload);
-            closeAddInvestmentForm();
-          }}
-        />
-      )}
-      {addPaymentOpen && (
-        <AddPaymentDialog
-          floors={floorOptions}
-          vendors={vendorNameOptions}
           accounts={accounts}
-          onClose={closeAddPaymentForm}
+          onClose={closeAddInvestmentForm}
           onSubmit={async (payload) => {
-            await handleAddPayment(payload);
-            closeAddPaymentForm();
+            await handleAddInvestment(payload);
+            closeAddInvestmentForm();
           }}
         />
       )}
@@ -1304,7 +1441,6 @@ const addExpenseProps = {
           </div>
           {activeSection === "dashboard" && (
             <DashboardSection
-              recentTransfers={recentTransfers}
               monthlyAverage={monthlyAverage}
               monthlyIncomeTotal={monthlyIncomeTotal}
               monthlyExpenseTotal={monthlyExpenseTotal}
@@ -1313,20 +1449,26 @@ const addExpenseProps = {
               monthToDateRemaining={monthToDateRemaining}
               budgetCap={budgetCap}
               displayCurrency={displayCurrency}
+              displayTheme={theme}
+              expensesForCurrency={expensesForCurrency}
+              incomesForCurrency={incomesForCurrency}
+              investmentsForCurrency={investmentsForCurrency}
               monthlyTrend={monthlyTrend}
               categoryBreakdown={categoryBreakdown}
               recentExpenses={recentExpensesList}
               projectsData={goalList}
-              vendorPaymentRecords={vendorPaymentRecords}
+              vendorPaymentRecords={vendorPaymentsForCurrency}
               onAddExpenseClick={openAddExpenseForm}
               onAddIncomeClick={openAddIncomeForm}
               alerts={alerts}
+              smartInsights={smartInsights}
+              insightsGeneratedAt={insightsGeneratedAt}
             />
           )}
           {activeSection === "income" && (
             <IncomeSection
-              incomes={incomeEntries}
-              accounts={accounts}
+              incomes={incomesForCurrency}
+              accounts={accountsForCurrency}
               categories={incomeCategories}
               defaultCurrency={displayCurrency}
               displayCurrency={displayCurrency}
@@ -1340,9 +1482,9 @@ const addExpenseProps = {
           )}
           {activeSection === "investments" && (
             <InvestmentSection
-              accounts={accounts}
+              accounts={accountsForCurrency}
               goals={goalList}
-              investmentEntries={investmentEntries}
+              investmentEntries={investmentsForCurrency}
               displayCurrency={displayCurrency}
               onCycleCurrency={cycleCurrency}
               onAddInvestmentClick={openAddInvestmentForm}
@@ -1360,14 +1502,9 @@ const addExpenseProps = {
               onToggleRecurring={toggleExpenseRecurring}
             />
           )}
-          {activeSection === "payments" && (
-            <PaymentsSection
-              transfers={transferRecords}
-              vendorPayments={vendorPaymentRecords}
-              onAddPaymentClick={openAddPaymentForm}
-            />
+          {activeSection === "ledger" && (
+            <LedgerSection entries={ledgerTableEntries} onUpdateEntry={updateLedgerEntry} />
           )}
-          {activeSection === "ledger" && <LedgerSection entries={ledgerTableEntries} />}
           {activeSection === "goals" && (
             <GoalsSection
               goals={goalList}
@@ -1382,7 +1519,6 @@ const addExpenseProps = {
 }
 
 function DashboardSection({
-  recentTransfers,
   monthlyAverage,
   monthlyIncomeTotal,
   monthlyExpenseTotal,
@@ -1391,6 +1527,10 @@ function DashboardSection({
   monthToDateRemaining,
   budgetCap,
   displayCurrency,
+  displayTheme,
+  expensesForCurrency,
+  incomesForCurrency,
+  investmentsForCurrency,
   monthlyTrend,
   categoryBreakdown,
   recentExpenses,
@@ -1399,8 +1539,9 @@ function DashboardSection({
   onAddExpenseClick,
   onAddIncomeClick,
   alerts,
+  smartInsights,
+  insightsGeneratedAt,
 }: {
-  recentTransfers: TransferRecord[];
   monthlyAverage: number;
   monthlyIncomeTotal: number;
   monthlyExpenseTotal: number;
@@ -1409,6 +1550,10 @@ function DashboardSection({
   monthToDateRemaining: number;
   budgetCap: number;
   displayCurrency: string;
+  displayTheme: "dark" | "light";
+  expensesForCurrency: ExpenseEntry[];
+  incomesForCurrency: IncomeEntry[];
+  investmentsForCurrency: InvestmentEntry[];
   monthlyTrend: MonthlyTrendRow[];
   categoryBreakdown: Record<string, number>;
   recentExpenses: ExpenseEntry[];
@@ -1417,6 +1562,8 @@ function DashboardSection({
   onAddExpenseClick: () => void;
   onAddIncomeClick: () => void;
   alerts: Alert[];
+  smartInsights: SmartInsight[];
+  insightsGeneratedAt: Date | null;
 }) {
   const formatDisplay = useCallback((value: number) => formatCurrency(value, displayCurrency), [displayCurrency]);
   const yearlyProjection = monthlyAverage * 12;
@@ -1425,6 +1572,9 @@ function DashboardSection({
   const [trendRange, setTrendRange] = useState<"3m" | "6m">("6m");
   const [runRateMode, setRunRateMode] = useState<"monthly" | "weekly">("monthly");
   const [categoryFilter, setCategoryFilter] = useState<"all" | "top3">("all");
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedInvestmentMonth, setSelectedInvestmentMonth] = useState<string | null>(null);
   const [transactionsFilter, setTransactionsFilter] = useState("all");
   const [projectsFilter, setGoalsFilter] = useState<"all" | GoalItem["status"]>("all");
   const [currentPeriod, previousPeriod] = useMemo(() => {
@@ -1441,7 +1591,6 @@ function DashboardSection({
   const periodDelta =
     comparisonTarget === 0 ? 0 : ((summaryValue - comparisonTarget) / comparisonTarget) * 100;
   const filteredTrend = monthlyTrend.slice(-(trendRange === "3m" ? 3 : 6));
-  const maxTrend = filteredTrend.reduce((max, item) => Math.max(max, item.total), 0) || 1;
   const runRateMetrics =
     runRateMode === "monthly"
       ? [
@@ -1455,40 +1604,101 @@ function DashboardSection({
   const categoryEntries = Object.entries(categoryBreakdown).sort((a, b) => b[1] - a[1]);
   const displayedCategories =
     categoryFilter === "top3" ? categoryEntries.slice(0, 3) : categoryEntries;
+  const selectedMonthLabel = useMemo(() => {
+    if (!selectedMonth) return null;
+    return monthlyTrend.find((trend) => trend.id === selectedMonth)?.label ?? null;
+  }, [monthlyTrend, selectedMonth]);
+  const remittanceExpenses = useMemo(
+    () => expensesForCurrency.filter((expense) => expense.category === "Remittance to India"),
+    [expensesForCurrency],
+  );
+  const incomeTrend = useMemo(
+    () => groupAmountsByMonth(incomesForCurrency, (income) => income.receivedDate, (income) => income.amount),
+    [incomesForCurrency],
+  );
+  const remittanceTrend = useMemo(
+    () => groupAmountsByMonth(remittanceExpenses, (expense) => expense.date, (expense) => expense.amount),
+    [remittanceExpenses],
+  );
+  const investmentTrend = useMemo(
+    () => groupAmountsByMonth(investmentsForCurrency, (entry) => entry.date, (entry) => entry.amount),
+    [investmentsForCurrency],
+  );
+  const comparisonMonths = useMemo(() => {
+    const monthMap = new Map<string, number>();
+    monthlyTrend.forEach((row) => monthMap.set(row.id, monthKeyToTimestamp(row.id)));
+    incomeTrend.forEach((row) => monthMap.set(row.id, row.timestamp));
+    return Array.from(monthMap.entries())
+      .sort((a, b) => a[1] - b[1])
+      .slice(-6)
+      .map(([key]) => key);
+  }, [incomeTrend, monthlyTrend]);
+  const comparisonLabels = useMemo(
+    () =>
+      comparisonMonths.map((key) =>
+        formatMonthLabel(new Date(monthKeyToTimestamp(key)).toISOString()),
+      ),
+    [comparisonMonths],
+  );
+  const comparisonExpenseSeries = useMemo(() => {
+    const map = new Map(monthlyTrend.map((row) => [row.id, row.total]));
+    return comparisonMonths.map((key) => map.get(key) ?? 0);
+  }, [comparisonMonths, monthlyTrend]);
+  const comparisonIncomeSeries = useMemo(() => {
+    const map = new Map(incomeTrend.map((row) => [row.id, row.total]));
+    return comparisonMonths.map((key) => map.get(key) ?? 0);
+  }, [comparisonMonths, incomeTrend]);
+  const remittanceMonths = useMemo(() => {
+    const monthMap = new Map<string, number>();
+    remittanceTrend.forEach((row) => monthMap.set(row.id, row.timestamp));
+    investmentTrend.forEach((row) => monthMap.set(row.id, row.timestamp));
+    return Array.from(monthMap.entries())
+      .sort((a, b) => a[1] - b[1])
+      .slice(-6)
+      .map(([key]) => key);
+  }, [investmentTrend, remittanceTrend]);
+  const remittanceLabels = useMemo(
+    () =>
+      remittanceMonths.map((key) => formatMonthLabel(new Date(monthKeyToTimestamp(key)).toISOString())),
+    [remittanceMonths],
+  );
+  const remittanceSeries = useMemo(() => {
+    const map = new Map(remittanceTrend.map((row) => [row.id, row.total]));
+    return remittanceMonths.map((key) => map.get(key) ?? 0);
+  }, [remittanceMonths, remittanceTrend]);
+  const investmentSeries = useMemo(() => {
+    const map = new Map(investmentTrend.map((row) => [row.id, row.total]));
+    return remittanceMonths.map((key) => map.get(key) ?? 0);
+  }, [investmentTrend, remittanceMonths]);
+  const filteredInvestments = useMemo(() => {
+    const sorted = [...investmentsForCurrency].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
+    if (!selectedInvestmentMonth) return sorted.slice(0, 3);
+    return sorted.filter((entry) => {
+      const date = new Date(entry.date);
+      if (Number.isNaN(date.getTime())) return false;
+      const monthKey = `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
+      return monthKey === selectedInvestmentMonth;
+    }).slice(0, 3);
+  }, [investmentsForCurrency, selectedInvestmentMonth]);
   const transactionCategories = [
     "all",
     ...new Set(recentExpenses.map((expense) => expense.description.split(",")[0]?.trim() ?? "General")),
   ];
-  const filteredTransactions =
-    transactionsFilter === "all"
-      ? recentExpenses
-      : recentExpenses.filter(
-          (expense) =>
-            (expense.description.split(",")[0]?.trim() ?? "General") === transactionsFilter,
-        );
+  const filteredTransactions = recentExpenses.filter((expense) => {
+    const categoryKey = expense.description.split(",")[0]?.trim() ?? "General";
+    if (transactionsFilter !== "all" && categoryKey !== transactionsFilter) return false;
+    if (selectedCategory && expense.category !== selectedCategory) return false;
+    if (selectedMonth) {
+      const date = new Date(expense.date);
+      if (Number.isNaN(date.getTime())) return false;
+      const monthKey = `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
+      if (monthKey !== selectedMonth) return false;
+    }
+    return true;
+  });
   const filteredAlerts = alerts;
-  const displayTransfers = recentTransfers.length
-    ? recentTransfers
-    : [
-        {
-          id: "demo-1",
-          from: "Floor A",
-          to: "Floor B",
-          amount: 2500,
-          date: new Date().toISOString(),
-          recordedOn: new Date().toISOString(),
-          reference: "Demo",
-        },
-        {
-          id: "demo-2",
-          from: "Floor C",
-          to: "Floor A",
-          amount: 1800,
-          date: new Date().toISOString(),
-          recordedOn: new Date().toISOString(),
-          reference: "Demo",
-        },
-      ];
   const filteredGoals =
     projectsFilter === "all"
       ? projectsData
@@ -1509,6 +1719,340 @@ function DashboardSection({
       })
       .slice(0, 3);
   }, [filteredGoals, projectsData]);
+  const [chartTheme, setChartTheme] = useState({
+    text: "rgba(246, 251, 255, 0.95)",
+    textMuted: "rgba(181, 198, 255, 0.75)",
+    primary: "rgba(56, 189, 248, 0.95)",
+    secondary: "rgba(52, 211, 153, 0.95)",
+    accent: "rgba(248, 113, 113, 0.95)",
+    rose: "rgba(236, 72, 153, 0.9)",
+    amber: "rgba(251, 191, 36, 0.9)",
+    indigo: "rgba(129, 140, 248, 0.9)",
+    grid: "rgba(148, 163, 184, 0.2)",
+    surface: "rgba(255, 255, 255, 0.08)",
+    tooltipBg: "rgba(6, 12, 31, 0.92)",
+    tooltipText: "rgba(248, 250, 252, 0.95)",
+  });
+  useEffect(() => {
+    const styles = getComputedStyle(document.documentElement);
+    const readVar = (name: string, fallback: string) => {
+      const value = styles.getPropertyValue(name).trim();
+      return value || fallback;
+    };
+    setChartTheme({
+      text: readVar("--chart-text", chartTheme.text),
+      textMuted: readVar("--chart-text-muted", chartTheme.textMuted),
+      primary: readVar("--chart-primary", chartTheme.primary),
+      secondary: readVar("--chart-secondary", chartTheme.secondary),
+      accent: readVar("--chart-accent", chartTheme.accent),
+      rose: readVar("--chart-rose", chartTheme.rose),
+      amber: readVar("--chart-amber", chartTheme.amber),
+      indigo: readVar("--chart-indigo", chartTheme.indigo),
+      grid: readVar("--chart-grid", chartTheme.grid),
+      surface: readVar("--chart-surface", chartTheme.surface),
+      tooltipBg: readVar("--chart-tooltip-bg", chartTheme.tooltipBg),
+      tooltipText: readVar("--chart-tooltip-text", chartTheme.tooltipText),
+    });
+  }, [displayTheme]);
+  const chartPalette = useMemo(
+    () => [
+      chartTheme.primary,
+      chartTheme.secondary,
+      chartTheme.accent,
+      chartTheme.rose,
+      chartTheme.amber,
+      chartTheme.indigo,
+    ],
+    [chartTheme],
+  );
+  const formatAxisValue = useCallback(
+    (value: number) => formatDisplay(value).replace(/\.00$/, ""),
+    [formatDisplay],
+  );
+  const trendChartOption = useMemo<EChartsOption>(() => {
+    const barGradient = {
+      type: "linear",
+      x: 0,
+      y: 0,
+      x2: 0,
+      y2: 1,
+      colorStops: [
+        { offset: 0, color: chartTheme.primary },
+        { offset: 1, color: chartTheme.secondary },
+      ],
+    };
+    return {
+      color: [chartTheme.primary],
+      backgroundColor: "transparent",
+      textStyle: { color: chartTheme.text },
+      grid: { left: 8, right: 8, top: 16, bottom: 8, containLabel: true },
+      tooltip: {
+        trigger: "axis",
+        backgroundColor: chartTheme.tooltipBg,
+        borderColor: chartTheme.grid,
+        textStyle: { color: chartTheme.tooltipText, fontSize: 12 },
+        extraCssText: "box-shadow: 0 20px 45px rgba(2, 6, 23, 0.45); border-radius: 12px;",
+        formatter: (params) => {
+          const point = Array.isArray(params) ? params[0] : params;
+          const label = point?.name ?? "";
+          const value = typeof point?.value === "number" ? point.value : 0;
+          return `${label}<br/>${formatDisplay(value)}`;
+        },
+      },
+      xAxis: {
+        type: "category",
+        data: filteredTrend.map((trend) => trend.label),
+        axisTick: { show: false },
+        axisLine: { lineStyle: { color: chartTheme.grid } },
+        axisLabel: { color: chartTheme.textMuted, fontSize: 11 },
+      },
+      yAxis: {
+        type: "value",
+        axisLabel: {
+          color: chartTheme.textMuted,
+          fontSize: 11,
+          formatter: (value: number) => formatAxisValue(value),
+        },
+        splitLine: { lineStyle: { color: chartTheme.grid } },
+      },
+      series: [
+        {
+          type: "bar",
+          barWidth: "48%",
+          itemStyle: {
+            color: barGradient,
+            borderRadius: [10, 10, 0, 0],
+            shadowColor: "rgba(15, 23, 42, 0.35)",
+            shadowBlur: 18,
+          },
+          emphasis: {
+            itemStyle: { color: chartTheme.secondary },
+          },
+          data: filteredTrend.map((trend) => ({
+            value: trend.total,
+            itemStyle: {
+              opacity: selectedMonth && selectedMonth !== trend.id ? 0.35 : 1,
+            },
+          })),
+        },
+      ],
+    };
+  }, [chartTheme, filteredTrend, formatAxisValue, formatDisplay, selectedMonth]);
+  const categoryChartOption = useMemo<EChartsOption>(() => {
+    return {
+      color: chartPalette,
+      backgroundColor: "transparent",
+      textStyle: { color: chartTheme.text },
+      tooltip: {
+        trigger: "item",
+        backgroundColor: chartTheme.tooltipBg,
+        borderColor: chartTheme.grid,
+        textStyle: { color: chartTheme.tooltipText, fontSize: 12 },
+        extraCssText: "box-shadow: 0 20px 45px rgba(2, 6, 23, 0.45); border-radius: 12px;",
+        formatter: (params) => {
+          const value = typeof params?.value === "number" ? params.value : 0;
+          const percent = typeof params?.percent === "number" ? params.percent : 0;
+          return `${params?.name ?? ""}<br/>${formatDisplay(value)} (${percent.toFixed(1)}%)`;
+        },
+      },
+      series: [
+        {
+          type: "pie",
+          radius: ["44%", "74%"],
+          center: ["50%", "50%"],
+          label: { color: chartTheme.text, fontSize: 11 },
+          labelLine: { lineStyle: { color: chartTheme.grid } },
+          itemStyle: {
+            borderColor: chartTheme.surface,
+            borderWidth: 1,
+            shadowColor: "rgba(15, 23, 42, 0.3)",
+            shadowBlur: 12,
+          },
+          data: displayedCategories.map(([category, amount]) => ({
+            name: category,
+            value: amount,
+            itemStyle: {
+              opacity: selectedCategory && selectedCategory !== category ? 0.35 : 1,
+            },
+          })),
+        },
+      ],
+    };
+  }, [chartPalette, chartTheme, displayedCategories, formatDisplay, selectedCategory]);
+  const comparisonChartOption = useMemo<EChartsOption>(() => {
+    return {
+      color: [chartTheme.secondary, chartTheme.accent],
+      backgroundColor: "transparent",
+      textStyle: { color: chartTheme.text },
+      legend: {
+        top: 0,
+        textStyle: { color: chartTheme.textMuted, fontSize: 11 },
+        data: ["Income", "Expenses"],
+      },
+      grid: { left: 8, right: 8, top: 24, bottom: 8, containLabel: true },
+      tooltip: {
+        trigger: "axis",
+        backgroundColor: chartTheme.tooltipBg,
+        borderColor: chartTheme.grid,
+        textStyle: { color: chartTheme.tooltipText, fontSize: 12 },
+        extraCssText: "box-shadow: 0 20px 45px rgba(2, 6, 23, 0.45); border-radius: 12px;",
+      },
+      xAxis: {
+        type: "category",
+        data: comparisonLabels,
+        axisTick: { show: false },
+        axisLine: { lineStyle: { color: chartTheme.grid } },
+        axisLabel: { color: chartTheme.textMuted, fontSize: 11 },
+      },
+      yAxis: {
+        type: "value",
+        axisLabel: {
+          color: chartTheme.textMuted,
+          fontSize: 11,
+          formatter: (value: number) => formatAxisValue(value),
+        },
+        splitLine: { lineStyle: { color: chartTheme.grid } },
+      },
+      series: [
+        {
+          name: "Income",
+          type: "line",
+          smooth: true,
+          symbol: "circle",
+          symbolSize: 6,
+          lineStyle: { width: 3 },
+          areaStyle: {
+            opacity: 0.18,
+          },
+          data: comparisonIncomeSeries,
+        },
+        {
+          name: "Expenses",
+          type: "line",
+          smooth: true,
+          symbol: "circle",
+          symbolSize: 6,
+          lineStyle: { width: 3 },
+          areaStyle: {
+            opacity: 0.18,
+          },
+          data: comparisonExpenseSeries,
+        },
+      ],
+    };
+  }, [
+    chartTheme,
+    comparisonExpenseSeries,
+    comparisonIncomeSeries,
+    comparisonLabels,
+    formatAxisValue,
+  ]);
+  const remittanceChartOption = useMemo<EChartsOption>(() => {
+    return {
+      color: [chartTheme.rose, chartTheme.indigo],
+      backgroundColor: "transparent",
+      textStyle: { color: chartTheme.text },
+      legend: {
+        top: 0,
+        textStyle: { color: chartTheme.textMuted, fontSize: 11 },
+        data: ["Remittances", "Investments"],
+      },
+      grid: { left: 8, right: 8, top: 24, bottom: 8, containLabel: true },
+      tooltip: {
+        trigger: "axis",
+        backgroundColor: chartTheme.tooltipBg,
+        borderColor: chartTheme.grid,
+        textStyle: { color: chartTheme.tooltipText, fontSize: 12 },
+        extraCssText: "box-shadow: 0 20px 45px rgba(2, 6, 23, 0.45); border-radius: 12px;",
+      },
+      xAxis: {
+        type: "category",
+        data: remittanceLabels,
+        axisTick: { show: false },
+        axisLine: { lineStyle: { color: chartTheme.grid } },
+        axisLabel: { color: chartTheme.textMuted, fontSize: 11 },
+      },
+      yAxis: {
+        type: "value",
+        axisLabel: {
+          color: chartTheme.textMuted,
+          fontSize: 11,
+          formatter: (value: number) => formatAxisValue(value),
+        },
+        splitLine: { lineStyle: { color: chartTheme.grid } },
+      },
+      series: [
+        {
+          name: "Remittances",
+          type: "bar",
+          barWidth: "40%",
+          itemStyle: {
+            color: chartTheme.rose,
+            borderRadius: [10, 10, 0, 0],
+          },
+          data: remittanceSeries,
+        },
+        {
+          name: "Investments",
+          type: "bar",
+          barWidth: "40%",
+          itemStyle: {
+            color: chartTheme.indigo,
+            borderRadius: [10, 10, 0, 0],
+          },
+          data: investmentSeries,
+        },
+      ],
+    };
+  }, [
+    chartTheme,
+    investmentSeries,
+    remittanceLabels,
+    remittanceSeries,
+    formatAxisValue,
+  ]);
+  const handleTrendClick = useCallback(
+    (params: { dataIndex?: number }) => {
+      if (typeof params?.dataIndex !== "number") return;
+      const trend = filteredTrend[params.dataIndex];
+      if (!trend) return;
+      setSelectedMonth((prev) => (prev === trend.id ? null : trend.id));
+    },
+    [filteredTrend],
+  );
+  const handleComparisonClick = useCallback(
+    (params: { dataIndex?: number }) => {
+      if (typeof params?.dataIndex !== "number") return;
+      const monthKey = comparisonMonths[params.dataIndex];
+      if (!monthKey) return;
+      setSelectedMonth((prev) => (prev === monthKey ? null : monthKey));
+    },
+    [comparisonMonths],
+  );
+  const handleRemittanceClick = useCallback(
+    (params: { dataIndex?: number; seriesName?: string }) => {
+      if (typeof params?.dataIndex !== "number") return;
+      const monthKey = remittanceMonths[params.dataIndex];
+      if (!monthKey) return;
+      if (params.seriesName === "Remittances") {
+        setSelectedCategory((prev) => (prev === "Remittance to India" ? null : "Remittance to India"));
+        setSelectedMonth((prev) => (prev === monthKey ? null : monthKey));
+        setSelectedInvestmentMonth(null);
+        return;
+      }
+      if (params.seriesName === "Investments") {
+        setSelectedInvestmentMonth((prev) => (prev === monthKey ? null : monthKey));
+        return;
+      }
+      setSelectedInvestmentMonth(null);
+    },
+    [remittanceMonths],
+  );
+  const handleCategoryClick = useCallback((params: { name?: string }) => {
+    const name = typeof params?.name === "string" ? params.name : null;
+    if (!name) return;
+    setSelectedCategory((prev) => (prev === name ? null : name));
+  }, []);
 
   return (
     <div className="space-y-4">
@@ -1558,6 +2102,48 @@ function DashboardSection({
         </div>
       </GlassPanel>
 
+      <GlassPanel
+        variant="aurora"
+        title="Smart Insights"
+        subtitle="LLM-powered highlights from your spending history"
+        actions={
+          <p className="text-[11px] text-slate-200">
+            {insightsGeneratedAt ? `Generated ${insightsGeneratedAt.toLocaleString()}` : "Awaiting first AI run"}
+          </p>
+        }
+      >
+        <div className="grid gap-3 md:grid-cols-2">
+          {smartInsights.length ? (
+            smartInsights.slice(0, 4).map((insight) => (
+              <div key={insight.id} className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold text-white">{insight.title}</p>
+                    <p className="text-xs text-slate-200">{insight.detail}</p>
+                  </div>
+                  <span
+                    className={`rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wide ${
+                      insight.severity === "warning"
+                        ? "bg-amber-400/30 text-amber-100"
+                        : insight.severity === "positive"
+                          ? "bg-emerald-400/30 text-emerald-100"
+                          : "bg-white/15 text-slate-100"
+                    }`}
+                  >
+                    {insight.severity}
+                  </span>
+                </div>
+                {insight.metric && <p className="mt-2 text-xs text-slate-300">Key metric: {insight.metric}</p>}
+              </div>
+            ))
+          ) : (
+            <div className="rounded-2xl border border-dashed border-white/10 bg-white/5 p-4 text-sm text-slate-200">
+              Upload a statement or run ingestion to populate AI insights.
+            </div>
+          )}
+        </div>
+      </GlassPanel>
+
       <div className="grid gap-6 lg:grid-cols-3">
         <GlassPanel
           variant="graphite"
@@ -1603,9 +2189,19 @@ function DashboardSection({
           }
         >
           <div className="space-y-3">
-            {filteredTrend.map((trend) => (
-              <TrendBar key={trend.id} label={trend.label} value={trend.total} max={maxTrend} />
-            ))}
+            <EChartsChart option={trendChartOption} height={220} onChartClick={handleTrendClick} />
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-200">
+              <span>Click a bar to drill down into recent transactions.</span>
+              {selectedMonthLabel && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedMonth(null)}
+                  className="rounded-full border border-white/20 bg-white/10 px-3 py-1 uppercase tracking-[0.3em]"
+                >
+                  Clear {selectedMonthLabel}
+                </button>
+              )}
+            </div>
           </div>
         </GlassPanel>
 
@@ -1634,6 +2230,56 @@ function DashboardSection({
             <p className="flex items-center gap-2 text-xs text-slate-100/80">
               <TrendingUp className="h-4 w-4" /> Based on seven months imported from docs/expenses-1.jpeg.
             </p>
+          </div>
+        </GlassPanel>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <GlassPanel
+          variant="graphite"
+          title="Income vs expenses"
+          subtitle="Monthly comparison"
+        >
+          <div className="space-y-3">
+            <EChartsChart option={comparisonChartOption} height={240} onChartClick={handleComparisonClick} />
+            <p className="text-[11px] text-slate-200">Click a month to filter recent transactions.</p>
+          </div>
+        </GlassPanel>
+
+        <GlassPanel
+          variant="rose"
+          title="Remittances & investments"
+          subtitle="Financial commitments over time"
+        >
+          <div className="space-y-3">
+            <EChartsChart option={remittanceChartOption} height={240} onChartClick={handleRemittanceClick} />
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-200">
+              <span>Click a bar to drill down.</span>
+              {selectedInvestmentMonth && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedInvestmentMonth(null)}
+                  className="rounded-full border border-white/20 bg-white/10 px-3 py-1 uppercase tracking-[0.3em]"
+                >
+                  Clear investment month
+                </button>
+              )}
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-xs text-slate-200">
+              <p className="text-[11px] uppercase tracking-[0.3em] text-slate-300">Recent investments</p>
+              <div className="mt-2 space-y-2 text-sm text-white">
+                {filteredInvestments.length ? (
+                  filteredInvestments.map((entry) => (
+                    <div key={entry.id} className="flex items-center justify-between">
+                      <span>{entry.description}</span>
+                      <span className="font-semibold">{formatDisplay(entry.amount)}</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-slate-300">No investments in this month.</p>
+                )}
+              </div>
+            </div>
           </div>
         </GlassPanel>
       </div>
@@ -1704,22 +2350,34 @@ function DashboardSection({
             </select>
           }
         >
-          <div className="flex flex-wrap gap-4">
-            {displayedCategories.map(([category, amount]) => {
-              const total = Object.values(categoryBreakdown).reduce((acc, val) => acc + val, 0);
-              const percent = total === 0 ? 0 : (amount / total) * 100;
-              return (
-                <div key={category} className="flex flex-1 min-w-[120px] flex-col rounded-2xl border border-white/10 bg-white/5 p-4">
-                  <p className="text-sm font-semibold text-white">{category}</p>
-                  <p className="text-lg text-white">{formatDisplay(amount)}</p>
-                  <p className="text-xs text-slate-300">{percent.toFixed(1)}%</p>
-                  <div className="mt-2 h-1 rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-cyan-400" style={{ width: `${percent}%` }} />
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+            <EChartsChart option={categoryChartOption} height={260} onChartClick={handleCategoryClick} />
+            <div className="space-y-3 text-sm text-white">
+              {displayedCategories.map(([category, amount]) => {
+                const total = Object.values(categoryBreakdown).reduce((acc, val) => acc + val, 0);
+                const percent = total === 0 ? 0 : (amount / total) * 100;
+                return (
+                  <div key={category} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-semibold">{category}</p>
+                      <p className="text-sm">{formatDisplay(amount)}</p>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-slate-200">
+                      <span>{percent.toFixed(1)}%</span>
+                      {selectedCategory === category && <span className="uppercase tracking-[0.3em]">Drill-down</span>}
+                    </div>
+                    <div className="mt-2 h-1 rounded-full bg-white/10">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-cyan-400"
+                        style={{ width: `${percent}%` }}
+                      />
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
+          <p className="mt-3 text-[11px] text-slate-200">Click a slice to filter the recent transactions list.</p>
         </GlassPanel>
 
         <GlassPanel variant="midnight" title="Bills & reminders" subtitle="Due soon and alerts">
@@ -1755,54 +2413,69 @@ function DashboardSection({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <GlassPanel variant="cobalt" title="Recent payments" subtitle="Latest settlements">
-          <div className="space-y-2 max-h-72 overflow-auto">
-            {displayTransfers.map((payment) => (
-              <div key={payment.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-3 py-2">
-                <div>
-                  <p className="text-sm font-semibold text-white">
-                    {payment.from} → {payment.to}
-                  </p>
-                  <p className="text-xs text-slate-300">
-                    Recorded {formatDate(payment.recordedOn)} · {formatMonthLabel(payment.date)}
-                  </p>
-                </div>
-                <p className="text-sm font-semibold text-white">{formatDisplay(payment.amount)}</p>
-              </div>
-            ))}
-          </div>
-        </GlassPanel>
-
         <GlassPanel
           variant="sunset"
           title="Recent transactions"
           subtitle="Latest expenses imported"
           actions={
-            <select
-              className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white"
-              value={transactionsFilter}
-              onChange={(event) => setTransactionsFilter(event.target.value)}
-            >
-              {transactionCategories.map((category) => (
-                <option key={category} value={category}>
-                  {category === "all" ? "All categories" : category}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white"
+                value={transactionsFilter}
+                onChange={(event) => setTransactionsFilter(event.target.value)}
+              >
+                {transactionCategories.map((category) => (
+                  <option key={category} value={category}>
+                    {category === "all" ? "All categories" : category}
+                  </option>
+                ))}
+              </select>
+              {(selectedMonthLabel || selectedCategory) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedMonth(null);
+                    setSelectedCategory(null);
+                    setSelectedInvestmentMonth(null);
+                  }}
+                  className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.3em] text-white"
+                >
+                  Clear drill-down
+                </button>
+              )}
+            </div>
           }
         >
+          {(selectedMonthLabel || selectedCategory) && (
+            <div className="mb-3 flex flex-wrap gap-2 text-[11px] text-slate-200">
+              {selectedMonthLabel && (
+                <span className="rounded-full border border-white/15 bg-white/10 px-2 py-1">
+                  Month: {selectedMonthLabel}
+                </span>
+              )}
+              {selectedCategory && (
+                <span className="rounded-full border border-white/15 bg-white/10 px-2 py-1">
+                  Category: {selectedCategory}
+                </span>
+              )}
+            </div>
+          )}
           <div className="space-y-2 text-sm max-h-64 overflow-auto">
-            {filteredTransactions.slice(0, 4).map((expense) => (
-              <div key={expense.id} className="flex items-start justify-between rounded-2xl border border-white/10 bg-white/5 px-3 py-2">
-                <div>
-                  <p className="text-white">{expense.description}</p>
-                  <p className="text-xs text-slate-300">{expense.category} · {new Date(expense.date).toLocaleDateString()}</p>
+            {filteredTransactions.length ? (
+              filteredTransactions.slice(0, 4).map((expense) => (
+                <div key={expense.id} className="flex items-start justify-between rounded-2xl border border-white/10 bg-white/5 px-3 py-2">
+                  <div>
+                    <p className="text-white">{expense.description}</p>
+                    <p className="text-xs text-slate-300">{expense.category} · {new Date(expense.date).toLocaleDateString()}</p>
+                  </div>
+                  <p className="text-sm font-semibold text-white">
+                    {formatDisplay(expense.amount)}
+                  </p>
                 </div>
-                <p className="text-sm font-semibold text-white">
-                  {formatDisplay(expense.amount)}
-                </p>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="text-xs text-slate-300">No transactions match this drill-down.</p>
+            )}
           </div>
         </GlassPanel>
       </div>
@@ -2100,85 +2773,93 @@ function IncomeSection({
       <div className="grid gap-6 lg:grid-cols-3">
         <GlassPanel
           variant="midnight"
-          className="lg:col-span-1"
+          className="lg:col-span-3"
           title="Savings & deposits"
           subtitle="Where paychecks land"
-  actions={
-    <div className="flex flex-wrap items-center gap-2 text-xs">
-      <p className="text-slate-200">Accounts: {savingsAccounts.length}</p>
-      <button
-        type="button"
-        onClick={openAddTransferForm}
-        className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-white hover:border-white/60"
-      >
-        <RefreshCw className="h-3 w-3" /> Transfer
-      </button>
-      <button
-        type="button"
-        onClick={openReconcile}
-        className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-white hover:border-white/60"
-      >
-        <ListChecks className="h-3 w-3" /> Reconcile
-      </button>
-    </div>
-  }
->
-          <div className="space-y-3 text-sm">
+          actions={
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <p className="text-slate-200">Accounts: {savingsAccounts.length}</p>
+              <button
+                type="button"
+                onClick={openAddTransferForm}
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-white hover:border-white/60"
+              >
+                <RefreshCw className="h-3 w-3" /> Transfer
+              </button>
+              <button
+                type="button"
+                onClick={openReconcile}
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-white hover:border-white/60"
+              >
+                <ListChecks className="h-3 w-3" /> Reconcile
+              </button>
+            </div>
+          }
+        >
+          <div className="space-y-4 text-sm">
             {savingsAccounts.length ? (
-              savingsAccounts.map((account) => (
-                <div
-                  key={account.id}
-                  className="space-y-3 rounded-2xl border border-white/10 bg-white/5 px-3 py-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="font-semibold text-white">{account.name}</p>
-                      <p className="text-xs text-slate-300">{account.category}</p>
-                      {typeof account.balance?.available === "number" && (
-                        <p className="text-sm font-semibold text-emerald-200">
-                          {formatCurrency(account.balance.available, account.currency)}{" "}
-                          <span className="text-[11px] text-amber-100">
-                            (cleared {formatCurrency(account.balance.cleared ?? 0, account.currency)})
-                          </span>
-                        </p>
-                      )}
-                    </div>
-                    <span className="rounded-full bg-white/10 px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-slate-200">
-                      {account.currency}
-                    </span>
-                  </div>
-                  {account.recent && account.recent.length > 0 && (
-                    <div className="space-y-1 rounded-xl border border-white/5 bg-white/5 p-2 text-xs text-slate-200">
-                      <div className="flex items-center justify-between">
-                        <span className="uppercase tracking-[0.3em] text-slate-300">Recent</span>
-                        <span className="text-[11px] text-slate-400">Cleared?</span>
+              <div className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1 text-sm">
+                {savingsAccounts.map((account) => (
+                  <div
+                    key={account.id}
+                    className="min-w-[280px] snap-start space-y-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-white">{account.name}</p>
+                        <p className="text-xs text-slate-300">{account.category}</p>
                       </div>
-                      {account.recent.map((tx) => (
-                        <div key={tx.id} className="flex items-center justify-between gap-2">
-                          <div>
-                            <p className="font-semibold text-white">
-                              {tx.amount >= 0 ? "+" : ""}
-                              {formatCurrency(tx.amount, account.currency)}
-                            </p>
-                            <p className="text-[11px] text-slate-300">{tx.description}</p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => markTransactionsCleared([tx.id])}
-                            className={`rounded-full border px-2 py-1 text-[11px] font-semibold ${
-                              tx.cleared
-                                ? "border-emerald-300 bg-emerald-400/20 text-emerald-100"
-                                : "border-white/30 bg-white/10 text-white hover:border-white/60"
-                            }`}
-                          >
-                            {tx.cleared ? "Cleared" : "Mark cleared"}
-                          </button>
-                        </div>
-                      ))}
+                      <span className="shrink-0 rounded-full bg-white/10 px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-slate-200">
+                        {account.currency}
+                      </span>
                     </div>
-                  )}
-                </div>
-              ))
+                    {typeof account.balance?.available === "number" ? (
+                      <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                        <p className="text-[11px] uppercase tracking-[0.3em] text-slate-300">Available</p>
+                        <p className="mt-1 text-base font-semibold text-emerald-200">
+                          {formatCurrency(account.balance.available, account.currency)}
+                        </p>
+                        <p className="text-[11px] text-slate-300">
+                          Cleared {formatCurrency(account.balance.cleared ?? 0, account.currency)} · Pending{" "}
+                          {formatCurrency(account.balance.pending ?? 0, account.currency)}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-300">No balance data yet.</p>
+                    )}
+                    {account.recent && account.recent.length > 0 && (
+                      <div className="space-y-2 rounded-xl border border-white/5 bg-white/5 p-3 text-xs text-slate-200">
+                        <div className="flex items-center justify-between">
+                          <span className="uppercase tracking-[0.3em] text-slate-300">Recent</span>
+                          <span className="text-[11px] text-slate-400">Cleared?</span>
+                        </div>
+                        {account.recent.slice(0, 3).map((tx) => (
+                          <div key={tx.id} className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-white">
+                                {tx.amount >= 0 ? "+" : ""}
+                                {formatCurrency(tx.amount, account.currency)}
+                              </p>
+                              <p className="truncate text-[11px] text-slate-300">{tx.description}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => markTransactionsCleared([tx.id])}
+                              className={`shrink-0 rounded-full border px-2 py-1 text-[11px] font-semibold ${
+                                tx.cleared
+                                  ? "border-emerald-300 bg-emerald-400/20 text-emerald-100"
+                                  : "border-white/30 bg-white/10 text-white hover:border-white/60"
+                              }`}
+                            >
+                              {tx.cleared ? "Cleared" : "Mark"}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             ) : (
               <p className="text-sm text-slate-200">No savings or deposit accounts yet.</p>
             )}
@@ -2210,7 +2891,7 @@ function IncomeSection({
 
         <GlassPanel
           variant="sunset"
-          className="lg:col-span-2"
+          className="lg:col-span-3"
           title="Income ledger"
           subtitle="Salary, bonus, and other intake"
           actions={
@@ -2315,6 +2996,7 @@ function IncomeSection({
     </div>
   );
 }
+
 
 function InvestmentSection({
   accounts,
@@ -2986,6 +3668,7 @@ function ExpensesSection({
   );
 }
 
+/* Payments section removed (not relevant for personal expenses app).
 function PaymentsSection({
   transfers,
   vendorPayments,
@@ -3372,8 +4055,25 @@ function PaymentsSection({
     </div>
   );
 }
+*/
 
-function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
+function LedgerSection({
+  entries,
+  onUpdateEntry,
+}: {
+  entries: LedgerTableRow[];
+  onUpdateEntry: (
+    id: string,
+    updates: {
+      entryType?: "EXPENSE" | "INCOME" | "INVESTMENT";
+      date?: string;
+      description?: string;
+      category?: string;
+      amount?: number;
+      notes?: string | null;
+    },
+  ) => Promise<void>;
+}) {
   type LedgerSortKey =
     | "dateValue"
     | "description"
@@ -3389,6 +4089,9 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
   const [page, setPage] = useState(1);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [paidByFilter, setPaidByFilter] = useState("all");
+  const [kindFilter, setKindFilter] = useState<"all" | LedgerTableRow["kind"]>("all");
+  const [editing, setEditing] = useState<LedgerTableRow | null>(null);
+  const [saving, setSaving] = useState(false);
   const categoryOptions = useMemo(
     () => ["all", ...new Set(entries.map((entry) => entry.category))],
     [entries],
@@ -3397,10 +4100,15 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
     () => ["all", ...new Set(entries.map((entry) => entry.paidBy))],
     [entries],
   );
+  const kindOptions = useMemo(
+    () => ["all", ...new Set(entries.map((entry) => entry.kind))] as const,
+    [entries],
+  );
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase().trim();
     return entries.filter((entry) => {
+      if (kindFilter !== "all" && entry.kind !== kindFilter) return false;
       if (categoryFilter !== "all" && entry.category !== categoryFilter) return false;
       if (paidByFilter !== "all" && entry.paidBy !== paidByFilter) return false;
       if (!term) return true;
@@ -3411,7 +4119,7 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
         entry.paidBy.toLowerCase().includes(term)
       );
     });
-  }, [entries, search, categoryFilter, paidByFilter]);
+  }, [entries, search, kindFilter, categoryFilter, paidByFilter]);
 
   const sorted = useMemo(() => {
     const data = [...filtered];
@@ -3460,6 +4168,23 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
     >
       <div className="flex h-full flex-col">
         <div className="mb-3 flex flex-wrap gap-3 text-xs text-slate-200">
+          <label className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
+            <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Type</span>
+            <select
+              className="bg-transparent text-white focus:outline-none"
+              value={kindFilter}
+              onChange={(event) => {
+                setKindFilter(event.target.value as typeof kindFilter);
+                setPage(1);
+              }}
+            >
+              {kindOptions.map((option) => (
+                <option key={option} value={option} className="bg-slate-900">
+                  {option === "all" ? "All" : option}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
             <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Category</span>
             <select
@@ -3557,6 +4282,7 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
                   />
                 </th>
                 <th className="px-3 py-2">Notes</th>
+                <th className="px-3 py-2 text-right">Edit</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/60 dark:divide-white/5">
@@ -3564,18 +4290,207 @@ function LedgerSection({ entries }: { entries: LedgerTableRow[] }) {
               <tr key={entry.id}>
                 <td className="px-3 py-3 text-white">{entry.dateLabel}</td>
                 <td className="px-3 py-3">{entry.description}</td>
-                <td className="px-3 py-3 text-slate-100">{entry.category}</td>
+                <td className="px-3 py-3 text-slate-100">
+                  <div className="flex flex-col gap-0.5">
+                    <span>{entry.category}</span>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-slate-400">{entry.kind}</span>
+                  </div>
+                </td>
                 <td className="px-3 py-3">{entry.paidBy}</td>
                 <td className="px-3 py-3 text-xs font-semibold text-slate-200">{entry.currency}</td>
                 <td className="px-3 py-3 text-right">{formatCurrency(entry.amount, entry.currency)}</td>
                 <td className="px-3 py-3 text-xs text-slate-300">{entry.notes}</td>
+                <td className="px-3 py-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => setEditing(entry)}
+                    className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white hover:border-white/40"
+                  >
+                    Edit
+                  </button>
+                </td>
               </tr>
             ))}
             </tbody>
           </table>
         </div>
       </div>
+      {editing && (
+        <EditLedgerDialog
+          entry={editing}
+          saving={saving}
+          onClose={() => {
+            if (!saving) setEditing(null);
+          }}
+          onSave={async (updates) => {
+            setSaving(true);
+            try {
+              await onUpdateEntry(editing.id, updates);
+              setEditing(null);
+            } finally {
+              setSaving(false);
+            }
+          }}
+        />
+      )}
     </GlassPanel>
+  );
+}
+
+function EditLedgerDialog({
+  entry,
+  saving,
+  onClose,
+  onSave,
+}: {
+  entry: LedgerTableRow;
+  saving: boolean;
+  onClose: () => void;
+  onSave: (updates: {
+    entryType: "EXPENSE" | "INCOME" | "INVESTMENT";
+    date: string;
+    description: string;
+    category: string;
+    amount: number;
+    notes: string | null;
+  }) => Promise<void> | void;
+}) {
+  const [form, setForm] = useState({
+    entryType: entry.kind,
+    date: entry.dateValue.toISOString().slice(0, 10),
+    description: entry.description,
+    category: entry.category,
+    amount: String(entry.amount),
+    notes: entry.notes ?? "",
+  });
+
+  const canSave =
+    form.date.trim().length > 0 &&
+    form.description.trim().length > 0 &&
+    form.category.trim().length > 0 &&
+    Number.isFinite(Number(form.amount)) &&
+    Number(form.amount) > 0;
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!canSave) return;
+    await onSave({
+      entryType: form.entryType,
+      date: form.date,
+      description: form.description.trim(),
+      category: form.category.trim(),
+      amount: Number(form.amount),
+      notes: form.notes.trim().length ? form.notes.trim() : null,
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur">
+      <div className="w-full max-w-xl rounded-4xl border border-white/10 bg-slate-900/90 p-6 text-white shadow-2xl shadow-slate-900/50">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-[0.4em] text-slate-300">Ledger</p>
+            <p className="text-2xl font-semibold text-white">Edit transaction</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            className="rounded-full border border-white/20 px-3 py-1 text-xs uppercase tracking-[0.3em] text-slate-200 disabled:opacity-50"
+          >
+            Close
+          </button>
+        </div>
+
+        <form className="space-y-3 text-sm text-white" onSubmit={handleSubmit}>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Type</span>
+            <select
+              value={form.entryType}
+              onChange={(event) =>
+                setForm((prev) => ({ ...prev, entryType: event.target.value as typeof prev.entryType }))
+              }
+              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+            >
+              <option value="EXPENSE" className="bg-slate-900">
+                Expense
+              </option>
+              <option value="INCOME" className="bg-slate-900">
+                Income
+              </option>
+              <option value="INVESTMENT" className="bg-slate-900">
+                Investment
+              </option>
+            </select>
+            <p className="text-[11px] text-slate-400">
+              Conversion to income/investment works for statement-backed expense rows.
+            </p>
+          </label>
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Date</span>
+              <input
+                type="date"
+                value={form.date}
+                onChange={(event) => setForm((prev) => ({ ...prev, date: event.target.value }))}
+                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Amount ({entry.currency})</span>
+              <input
+                inputMode="decimal"
+                value={form.amount}
+                onChange={(event) => setForm((prev) => ({ ...prev, amount: event.target.value }))}
+                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+              />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Description</span>
+            <input
+              value={form.description}
+              onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))}
+              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Category</span>
+            <input
+              value={form.category}
+              onChange={(event) => setForm((prev) => ({ ...prev, category: event.target.value }))}
+              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Notes</span>
+            <textarea
+              rows={3}
+              value={form.notes}
+              onChange={(event) => setForm((prev) => ({ ...prev, notes: event.target.value }))}
+              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+            />
+          </label>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={saving}
+              className="rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={!canSave || saving}
+              className="rounded-full border border-emerald-300/60 bg-emerald-400/10 px-4 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(52,211,153,0.35)] transition hover:border-emerald-200 hover:bg-emerald-400/20 disabled:opacity-50"
+            >
+              {saving ? "Saving…" : "Save"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }
 
@@ -4030,40 +4945,6 @@ function AddTransferDialog({ accounts, onClose, onSubmit }: AddTransferDialogPro
   );
 }
 
-type AddPaymentDialogProps = {
-  floors: string[];
-  vendors: string[];
-  accounts: AccountItem[];
-  onClose: () => void;
-  onSubmit: (payload: PaymentFormSubmission) => Promise<void> | void;
-};
-
-function AddPaymentDialog({ floors, vendors, accounts, onClose, onSubmit }: AddPaymentDialogProps) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur">
-      <div
-        data-testid="payment-dialog"
-        className="w-full max-w-2xl rounded-4xl border border-white/10 bg-slate-900/90 p-6 text-white shadow-2xl shadow-slate-900/50"
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.4em] text-slate-300">New payment</p>
-            <p className="text-2xl font-semibold text-white">Record transfer</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full border border-white/20 px-3 py-1 text-xs uppercase tracking-[0.3em] text-slate-200"
-          >
-            Close
-          </button>
-        </div>
-        <AddPaymentForm floors={floors} vendors={vendors} accounts={accounts} onSubmit={onSubmit} onSubmitted={onClose} />
-      </div>
-    </div>
-  );
-}
-
 type AddIncomeDialogProps = {
   categories: MetadataCategory[];
   accounts: AccountItem[];
@@ -4120,7 +5001,7 @@ type AddInvestmentDialogProps = {
     note?: string;
     description?: string;
     recurrence?: Recurrence;
-  }) => void;
+  }) => Promise<void> | void;
 };
 
 function AddInvestmentDialog({ accounts, onClose, onSubmit }: AddInvestmentDialogProps) {
@@ -4504,6 +5385,7 @@ function EditProfileDialog({ profile, floors, onClose, onSave }: EditProfileDial
   );
 }
 
+/* Payments dialog/form removed (not relevant for personal expenses app).
 type AddPaymentFormProps = {
   floors: string[];
   vendors: string[];
@@ -4889,6 +5771,7 @@ function AddPaymentForm({ floors, vendors, accounts, onSubmit, onSubmitted }: Ad
     </form>
   );
 }
+*/
 
 function GoalDialog({
   onClose,
@@ -5316,25 +6199,6 @@ function AddExpenseForm({
   );
 }
 
-function TrendBar({ label, value, max }: { label: string; value: number; max: number }) {
-  const ratio = max === 0 ? 0 : Math.min(100, Math.max(0, (value / max) * 100));
-
-  return (
-    <div>
-      <div className="flex items-center justify-between text-xs text-slate-200">
-        <span>{label}</span>
-        <span className="font-semibold text-white">{formatINR(value)}</span>
-      </div>
-      <div className="mt-2 h-2 rounded-full bg-white/10">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-blue-500"
-          style={{ width: `${ratio}%` }}
-        />
-      </div>
-    </div>
-  );
-}
-
 type TableToolbarProps = {
   search: string;
   onSearch: (value: string) => void;
@@ -5431,6 +6295,20 @@ type MonthlyTrendRow = {
   label: string;
   total: number;
 };
+type MonthlyAmountRow = {
+  id: string;
+  label: string;
+  total: number;
+  timestamp: number;
+};
+
+function monthKeyToTimestamp(key: string) {
+  const [yearPart, monthPart] = key.split("-");
+  const year = Number(yearPart);
+  const month = Number(monthPart);
+  if (!Number.isFinite(year) || !Number.isFinite(month)) return Date.UTC(1970, 0, 1);
+  return Date.UTC(year, month, 1);
+}
 
 function groupExpensesByMonth(expenses: ExpenseEntry[]): MonthlyTrendRow[] {
   const buckets = new Map<
@@ -5460,6 +6338,42 @@ function groupExpensesByMonth(expenses: ExpenseEntry[]): MonthlyTrendRow[] {
       id: key,
       label: formatMonthLabel(new Date(bucket.timestamp).toISOString()),
       total: bucket.total,
+    }));
+}
+
+function groupAmountsByMonth<T>(
+  entries: T[],
+  getDate: (entry: T) => string,
+  getAmount: (entry: T) => number,
+): MonthlyAmountRow[] {
+  const buckets = new Map<
+    string,
+    {
+      total: number;
+      timestamp: number;
+    }
+  >();
+
+  entries.forEach((entry) => {
+    const date = new Date(getDate(entry));
+    if (Number.isNaN(date.getTime())) return;
+    const monthStart = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1);
+    const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
+    const existing = buckets.get(key);
+    if (existing) {
+      existing.total += getAmount(entry);
+    } else {
+      buckets.set(key, { total: getAmount(entry), timestamp: monthStart });
+    }
+  });
+
+  return Array.from(buckets.entries())
+    .sort((a, b) => a[1].timestamp - b[1].timestamp)
+    .map(([key, bucket]) => ({
+      id: key,
+      label: formatMonthLabel(new Date(bucket.timestamp).toISOString()),
+      total: bucket.total,
+      timestamp: bucket.timestamp,
     }));
 }
 

@@ -5,17 +5,19 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runner
+    image: personal-expensesv2:standalone
     container_name: personal-expense-app
     env_file:
       - .env
     environment:
-      PORT: ${FRONTEND_PORT:-5112}
+      PORT: ${FRONTEND_PORT:-5001}
       NODE_ENV: production
-      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:${FRONTEND_PORT:-5112}}
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:${FRONTEND_PORT:-5112}}
-      DATABASE_URL: "postgresql://${POSTGRES_USER:-advtryn}:${POSTGRES_PASSWORD:-.}@postgres:5432/${POSTGRES_DB:-personal_expense_v1}?schema=public"
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:${FRONTEND_PORT:-5001}}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:${FRONTEND_PORT:-5001}}
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-advtryn}:${POSTGRES_PASSWORD:-.}@postgres:5432/${POSTGRES_DB:-personal_expense_v2}?schema=public"
     ports:
-      - "${FRONTEND_PORT:-5112}:5112"
+      - "${FRONTEND_PORT:-5001}:5001"
     depends_on:
       postgres:
         condition: service_healthy
@@ -26,7 +28,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://localhost:5112').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+          "fetch('http://localhost:5001').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
         ]
       interval: 30s
       timeout: 10s
@@ -39,16 +41,16 @@ services:
     environment:
       POSTGRES_USER: "${POSTGRES_USER:-advtryn}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-.}"
-      POSTGRES_DB: "${POSTGRES_DB:-personal_expense_v1}"
+      POSTGRES_DB: "${POSTGRES_DB:-personal_expense_v2}"
     ports:
       - "${POSTGRES_PORT:-5442}:5432"
     volumes:
-      - personal-expense-db:/var/lib/postgresql/data
+      - personal-expense-v2-db:/var/lib/postgresql/data
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER:-advtryn} -d ${POSTGRES_DB:-personal_expense_v1}",
+          "pg_isready -U ${POSTGRES_USER:-advtryn} -d ${POSTGRES_DB:-personal_expense_v2}",
         ]
       interval: 10s
       timeout: 5s
@@ -56,4 +58,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  personal-expense-db:
+  personal-expense-v2-db:

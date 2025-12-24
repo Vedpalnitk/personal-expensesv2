@@ -1,0 +1,136 @@
+{
+  "accountType": "checking",
+  "accountNumber": "3676",
+  "statementPeriod": {
+    "start": "2025-08-21",
+    "end": "2025-09-19"
+  },
+  "openingBalance": 5065.8,
+  "closingBalance": 7309.78,
+  "transactions": [
+    {
+      "date": "2025-08-22",
+      "description": "Infosys Limited Payroll",
+      "amount": 9436.48,
+      "type": "credit",
+      "category": "payroll",
+      "balance": 9436.48
+    },
+    {
+      "date": "2025-08-22",
+      "description": "Fid Bkg Svc LLC Moneyline",
+      "amount": 500,
+      "type": "debit",
+      "category": "financial services",
+      "balance": 8936.48
+    },
+    {
+      "date": "2025-08-26",
+      "description": "Continental Exc",
+      "amount": 2000,
+      "type": "debit",
+      "category": "utilities",
+      "balance": 6936.48
+    },
+    {
+      "date": "2025-09-02",
+      "description": "Card Purchase Ysi*Carillon Acquisiti",
+      "amount": 2176.56,
+      "type": "debit",
+      "category": "shopping",
+      "balance": 4759.92
+    },
+    {
+      "date": "2025-09-02",
+      "description": "Payment To Chase Card Ending IN 1191",
+      "amount": 1164.48,
+      "type": "debit",
+      "category": "credit card payment",
+      "balance": 3595.44
+    },
+    {
+      "date": "2025-09-02",
+      "description": "American Express ACH Pmt",
+      "amount": 63.26,
+      "type": "debit",
+      "category": "credit card payment",
+      "balance": 3532.18
+    },
+    {
+      "date": "2025-09-02",
+      "description": "Santander Billpay",
+      "amount": 615.36,
+      "type": "debit",
+      "category": "loan payment",
+      "balance": 2916.82
+    },
+    {
+      "date": "2025-09-03",
+      "description": "Dukeenergycorpor Web_Pay",
+      "amount": 177.98,
+      "type": "debit",
+      "category": "utilities",
+      "balance": 2738.84
+    },
+    {
+      "date": "2025-09-04",
+      "description": "Payment Sent Xe Money Transfer Topeka KS",
+      "amount": 103.4,
+      "type": "debit",
+      "category": "transfer",
+      "balance": 2635.44
+    },
+    {
+      "date": "2025-09-04",
+      "description": "State Farm Ro 27 Cpc-Client",
+      "amount": 210.2,
+      "type": "debit",
+      "category": "insurance",
+      "balance": 2425.24
+    },
+    {
+      "date": "2025-09-05",
+      "description": "Infosys Limited Payroll",
+      "amount": 6800.78,
+      "type": "credit",
+      "category": "payroll",
+      "balance": 9226.02
+    },
+    {
+      "date": "2025-09-08",
+      "description": "Online Transfer To Ved Suncoast",
+      "amount": 140,
+      "type": "debit",
+      "category": "transfer",
+      "balance": 6660.78
+    },
+    {
+      "date": "2025-09-15",
+      "description": "Continental Exc",
+      "amount": 2500,
+      "type": "debit",
+      "category": "utilities",
+      "balance": 4160.78
+    },
+    {
+      "date": "2025-09-19",
+      "description": "Infosys Limited Payroll",
+      "amount": 8531.49,
+      "type": "credit",
+      "category": "payroll",
+      "balance": 12692.27
+    },
+    {
+      "date": "2025-09-19",
+      "description": "Payment To Chase Card Ending IN 2533",
+      "amount": 1221.71,
+      "type": "debit",
+      "category": "credit card payment",
+      "balance": 7309.78
+    }
+  ],
+  "summary": {
+    "totalCredits": 24768.75,
+    "totalDebits": 10524.95
+  }
+}

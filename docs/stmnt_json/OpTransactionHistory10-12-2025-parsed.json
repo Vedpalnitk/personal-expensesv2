@@ -1,0 +1,80 @@
+{
+  "accountType": "checking",
+  "accountNumber": "7362",
+  "statementPeriod": {
+    "start": "2025-11-25",
+    "end": "2025-12-10"
+  },
+  "openingBalance": null,
+  "closingBalance": 114649.56,
+  "transactions": [
+    {
+      "date": "2025-11-28",
+      "description": "UPI/TATA AI/tataaialifeins/HDFC BANK",
+      "amount": 48231,
+      "type": "debit",
+      "category": "Insurance",
+      "balance": 34848.95
+    },
+    {
+      "date": "2025-11-28",
+      "description": "INF/INFT/Self",
+      "amount": 80000,
+      "type": "credit",
+      "category": "Transfer",
+      "balance": 114848.95
+    },
+    {
+      "date": "2025-12-03",
+      "description": "UPI/AWS India/amazonaws@rapl",
+      "amount": 387.79,
+      "type": "debit",
+      "category": "Cloud Services",
+      "balance": 114461.16
+    },
+    {
+      "date": "2025-12-03",
+      "description": "UPI/Google Ind/gpayutility",
+      "amount": 189.6,
+      "type": "debit",
+      "category": "Utilities",
+      "balance": 114271.56
+    },
+    {
+      "date": "2025-12-03",
+      "description": "UPI/Rainmatter/rainmattertech",
+      "amount": 2000,
+      "type": "debit",
+      "category": "Payment",
+      "balance": 112271.56
+    },
+    {
+      "date": "2025-12-05",
+      "description": "BIL/Personal Loan XX90132 EMI",
+      "amount": 19058,
+      "type": "debit",
+      "category": "Loan Payment",
+      "balance": 93213.56
+    },
+    {
+      "date": "2025-12-05",
+      "description": "BIL/Home Loan XX06725 EMI",
+      "amount": 58564,
+      "type": "debit",
+      "category": "Loan Payment",
+      "balance": 34649.56
+    },
+    {
+      "date": "2025-12-10",
+      "description": "INF/INFT/Self",
+      "amount": 80000,
+      "type": "credit",
+      "category": "Transfer",
+      "balance": 114649.56
+    }
+  ],
+  "summary": {
+    "totalCredits": 160000,
+    "totalDebits": 128430.39
+  }
+}

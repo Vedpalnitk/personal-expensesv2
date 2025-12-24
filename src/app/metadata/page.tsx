@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, Loader2, PencilLine, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
+import { Check, ChevronDown, FileUp, Loader2, PencilLine, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { GlassPanel } from "@/components/glass-panel";
 import blueprint from "@/data/category-blueprints.json";
 
@@ -53,6 +53,14 @@ type MetadataResponse = {
   accounts: MetadataAccount[];
 };
 
+type IngestionFormState = {
+  sourceType: "csv" | "text" | "pdf" | "ofx";
+  content: string;
+  accountHint: string;
+  currency: string;
+  dryRun: boolean;
+};
+
 type BlueprintCategory = {
   key: string;
   name: string;
@@ -68,12 +76,21 @@ const currencyDescriptions: Record<string, string> = {
   SGD: "Singapore Dollar",
 };
 const PRIMARY_EXPENSE_GROUP = "HOME";
-  const accountCategoryMeta: { key: AccountCategory; label: string; description: string }[] = [
-    { key: "SAVINGS", label: "Savings", description: "Daily-use and emergency accounts" },
-    { key: "DEPOSIT", label: "Deposits", description: "Recurring deposits and term deposits" },
-    { key: "INVESTMENT", label: "Investments", description: "Brokerage, mutual fund, retirement accounts" },
-    { key: "CREDIT_CARD", label: "Credit Cards", description: "Cards to track repayments and statements" },
-  ];
+const accountCategoryMeta: { key: AccountCategory; label: string; description: string }[] = [
+  { key: "SAVINGS", label: "Savings", description: "Daily-use and emergency accounts" },
+  { key: "DEPOSIT", label: "Deposits", description: "Recurring deposits and term deposits" },
+  { key: "INVESTMENT", label: "Investments", description: "Brokerage, mutual fund, retirement accounts" },
+  { key: "CREDIT_CARD", label: "Credit Cards", description: "Cards to track repayments and statements" },
+];
+
+const arrayBufferToBase64 = (buffer: ArrayBuffer) => {
+  let binary = "";
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.byteLength; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+};
 
 // Group categories by their group field from blueprint
 function groupCategoriesByGroup(categories: MetadataCategory[]): Map<string, MetadataCategory[]> {
@@ -140,6 +157,15 @@ export default function MetadataPage() {
       {} as Record<AccountCategory, { name: string; currency: string }>,
     ),
   );
+  const [ingestionFormState, setIngestionFormState] = useState<IngestionFormState>({
+    sourceType: "csv",
+    content: "",
+    accountHint: "",
+    currency: "",
+    dryRun: true,
+  });
+  const [ingestionSubmitting, setIngestionSubmitting] = useState(false);
+  const [ingestionWarnings, setIngestionWarnings] = useState<string[]>([]);
 
   useEffect(() => {
     const load = async () => {
@@ -235,6 +261,11 @@ export default function MetadataPage() {
       })),
     [accounts],
   );
+  const ingestionCurrencyOptions = useMemo(
+    () => metadataData?.currencies.available ?? ["INR"],
+    [metadataData?.currencies.available],
+  );
+  const canSubmitIngestion = ingestionFormState.content.trim().length > 0 && !!ingestionFormState.sourceType;
 
   useEffect(() => {
     const refreshAccountBalances = async () => {
@@ -460,6 +491,54 @@ export default function MetadataPage() {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to clear transactions");
+    }
+  };
+
+  const submitIngestion = async () => {
+    if (!canSubmitIngestion) return;
+    setIngestionSubmitting(true);
+    setIngestionWarnings([]);
+    setError(null);
+    setSuccessMessage("");
+    try {
+      const response = await fetch("/api/imports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...ingestionFormState,
+          currency: ingestionFormState.currency || undefined,
+        }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message = (payload && typeof payload.error === "string" && payload.error) || "Failed to ingest statement";
+        throw new Error(message);
+      }
+      if (payload?.warnings?.length) {
+        setIngestionWarnings(payload.warnings as string[]);
+      }
+      setSuccessMessage(
+        ingestionFormState.dryRun
+          ? "Dry run complete. Review warnings and rerun to persist."
+          : `Statement ingested: ${payload?.createdCount ?? 0} records processed`,
+      );
+      const refresh = await fetch("/api/metadata", { cache: "no-store" });
+      if (refresh.ok) {
+        const refreshed: MetadataResponse = await refresh.json();
+        setMetadataData(refreshed);
+        setPrimaryCurrency(refreshed.currencies.selected.primary);
+        setSecondaryCurrency(refreshed.currencies.selected.secondary ?? null);
+        const loadedCategories = [...refreshed.categories.income, ...refreshed.categories.expense];
+        setCategories(loadedCategories);
+        setSelectedCategoryIds(
+          new Set(loadedCategories.filter((category) => category.isActive).map((category) => category.id)),
+        );
+        setAccounts(refreshed.accounts ?? []);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to ingest statement");
+    } finally {
+      setIngestionSubmitting(false);
     }
   };
 
@@ -895,6 +974,16 @@ export default function MetadataPage() {
           </div>
         </GlassPanel>
 
+        <IngestionPanelSection
+          form={ingestionFormState}
+          setForm={(updater) => setIngestionFormState((prev) => updater(prev))}
+          currencyOptions={ingestionCurrencyOptions}
+          canSubmit={canSubmitIngestion}
+          submitting={ingestionSubmitting}
+          warnings={ingestionWarnings}
+          onSubmit={submitIngestion}
+        />
+
         <GlassPanel className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1107,5 +1196,164 @@ export default function MetadataPage() {
         </GlassPanel>
       </div>
     </main>
+  );
+}
+
+type IngestionPanelSectionProps = {
+  form: IngestionFormState;
+  setForm: (updater: (prev: IngestionFormState) => IngestionFormState) => void;
+  currencyOptions: string[];
+  canSubmit: boolean;
+  submitting: boolean;
+  warnings: string[];
+  onSubmit: () => void;
+};
+
+function IngestionPanelSection({
+  form,
+  setForm,
+  currencyOptions,
+  canSubmit,
+  submitting,
+  warnings,
+  onSubmit,
+}: IngestionPanelSectionProps) {
+  const handleFileChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      const isCsv = file.type.includes("csv") || file.name.toLowerCase().endsWith(".csv");
+
+      if (isPdf) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result;
+          if (result instanceof ArrayBuffer) {
+            const base64 = arrayBufferToBase64(result);
+            setForm((prev) => ({
+              ...prev,
+              sourceType: "pdf",
+              content: `data:application/pdf;base64,${base64}`,
+            }));
+          }
+        };
+        reader.readAsArrayBuffer(file);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = typeof reader.result === "string" ? reader.result : "";
+        setForm((prev) => ({
+          ...prev,
+          sourceType: isCsv ? "csv" : "text",
+          content: text,
+        }));
+      };
+      reader.readAsText(file);
+    },
+    [setForm],
+  );
+
+  return (
+    <GlassPanel
+      variant="graphite"
+      title="AI ingestion (beta)"
+      subtitle="Paste CSV/text/PDF statements to classify with the LLM and create accounts"
+    >
+      <div className="space-y-4">
+        <div className="grid gap-3 md:grid-cols-2">
+          <label className="flex flex-col gap-2 text-sm text-white">
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Source type</span>
+            <select
+              className="rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-white"
+              value={form.sourceType}
+              onChange={(event) =>
+                setForm((prev) => ({ ...prev, sourceType: event.target.value as typeof prev.sourceType }))
+              }
+            >
+              <option value="csv">CSV (preferred)</option>
+              <option value="text">Text</option>
+              <option value="pdf">PDF</option>
+              <option value="ofx">OFX (pending parser)</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-2 text-sm text-white">
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account hint</span>
+            <input
+              className="rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-white placeholder:text-slate-400"
+              placeholder="e.g., HDFC Savings"
+              value={form.accountHint}
+              onChange={(event) => setForm((prev) => ({ ...prev, accountHint: event.target.value }))}
+            />
+          </label>
+        </div>
+        <label className="flex flex-col gap-2 text-sm text-white">
+          <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Statement content</span>
+          <textarea
+            className="min-h-[140px] rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-sm text-white placeholder:text-slate-400"
+            placeholder="Paste CSV or text rows: date,description,amount,reference"
+            value={form.content}
+            onChange={(event) => setForm((prev) => ({ ...prev, content: event.target.value }))}
+          />
+        </label>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-white">
+          <label className="flex items-center gap-2 text-slate-200">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-cyan-400"
+              checked={form.dryRun}
+              onChange={(event) => setForm((prev) => ({ ...prev, dryRun: event.target.checked }))}
+            />
+            Dry run (no writes)
+          </label>
+          <label className="flex items-center gap-2 text-slate-200">
+            <span>Currency</span>
+            <select
+              className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs text-white"
+              value={form.currency}
+              onChange={(event) => setForm((prev) => ({ ...prev, currency: event.target.value }))}
+            >
+              <option value="">Auto</option>
+              {currencyOptions.map((currency) => (
+                <option key={currency} value={currency}>
+                  {currency}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-slate-200">
+            <input
+              type="file"
+              accept=".csv,.txt,.pdf,text/plain,application/pdf"
+              className="text-xs"
+              onChange={handleFileChange}
+            />
+            <span className="text-xs text-slate-300">Load file (CSV/text/PDF)</span>
+          </label>
+          <button
+            type="button"
+            onClick={onSubmit}
+            disabled={!canSubmit || submitting}
+            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {submitting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
+            {form.dryRun ? "Test ingest" : "Ingest & save"}
+          </button>
+        </div>
+        {warnings.length > 0 && (
+          <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-xs text-amber-100">
+            <p className="font-semibold uppercase tracking-[0.3em]">Warnings</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {warnings.map((warning, index) => (
+                <li key={`${warning}-${index}`}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </GlassPanel>
   );
 }

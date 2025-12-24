@@ -5,7 +5,7 @@
 - Data layer uses Prisma targeting PostgreSQL 16 (Dockerized via `docker-compose.yml`, port 5442 by default). Prisma client is emitted to `src/generated/prisma`.
 - Attachments are stored locally under `public/uploads` via `POST /api/attachments`; URLs are referenced directly by the UI.
 - Default runtime assumes a single household user; `getPrimaryUserId()` seeds one user if none exists. Metadata and demo data are auto-bootstrapped on first API calls to keep the dashboard populated.
-- Dev server runs on port 5112 (`npm run dev`). Frontend calls `NEXT_PUBLIC_API_URL` (default `http://localhost:5112` when co-hosted) for worker/back-end expansion.
+- Dev server runs on port 5001 (`npm run dev`). Frontend calls `NEXT_PUBLIC_API_URL` (default `http://localhost:5001` when co-hosted) for worker/back-end expansion.
 
 ## High-Level Components
 - **UI (App Router)**: `src/app/page.tsx` renders the console (dashboard, income, investments, expenses, payments, ledger, goals). Client state drives tabbed sections; data fetched from API routes. Shared visuals live in `src/components/` (glass panels, status badges, reconciliation dialog, toasts).
@@ -36,7 +36,7 @@
 - **UserSettings**: Currency preferences (primary, optional secondary).
 
 ## Core Request Flows
-- **Initial load**: First API hit triggers `getPrimaryUserId()`, `ensureMetadataBootstrap()`, and `ensureDemoData()` to guarantee categories, settings, demo accounts, and seeded data exist.
+- **Initial load**: First API hit triggers `getPrimaryUserId()`, `ensureMetadataBootstrap()`, and `ensureStatementData()` to guarantee categories, settings, and seed data from `docs/stmnt_json`.
 - **Create expense** (`POST /api/expenses`):
   1) Validate payload and resolve/auto-create expense category from metadata.
   2) Optional goal lookup; choose provided account or oldest account fallback.
@@ -48,8 +48,8 @@
 - **Attachments** (`POST /api/attachments`): Accepts multipart upload, writes to `public/uploads`, and returns `{ key, url, name, size, type }` for attachment fields.
 
 ## Infrastructure & Runtime
-- **Local DB**: `docker-compose.yml` provisions PostgreSQL 16 with named volume `personal-expense-db`; defaults: db `personal_expense_v1`, user `advtryn`, password `.` on port 5442.
-- **Environment**: `DATABASE_URL` must point to the Postgres instance; UI/server run with `PORT=5112`. `NEXT_PUBLIC_API_URL` defaults to the same host/port when co-hosted; override if API/worker split.
+- **Local DB**: `docker-compose.yml` provisions PostgreSQL 16 with named volume `personal-expense-v2-db`; defaults: db `personal_expense_v2`, user `advtryn`, password `.` on port 5442.
+- **Environment**: `DATABASE_URL` must point to the Postgres instance; UI/server run with `PORT=5001`. `NEXT_PUBLIC_API_URL` defaults to the same host/port when co-hosted; override if API/worker split.
 - **Deployment posture**: Designed to stay on personal hardware; recommended exposure through Cloudflare Tunnel + Access (see README). Next.js server can be run via `next start` or process manager; Postgres via Docker or managed instance.
 
 ## Notable Constraints / Gaps

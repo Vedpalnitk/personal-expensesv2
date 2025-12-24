@@ -3,7 +3,7 @@ import { Prisma, Recurrence } from "@/generated/prisma/client";
 import { ensureMetadataBootstrap } from "@/lib/metadata";
 import { prisma } from "@/lib/prisma";
 import { getPrimaryUserId } from "@/lib/user";
-import { ensureDemoData } from "@/lib/demo-data";
+import { ensureStatementData } from "@/lib/statement-seed";
 
 const supportedCurrencies = ["INR", "USD", "EUR", "GBP", "SGD"] as const;
 type SupportedCurrency = (typeof supportedCurrencies)[number];
@@ -11,7 +11,9 @@ const recurrenceOptions: Recurrence[] = ["NONE", "WEEKLY", "MONTHLY", "QUARTERLY
 const parseRecurrence = (value: unknown): Recurrence =>
   recurrenceOptions.includes(value as Recurrence) ? (value as Recurrence) : "NONE";
 
-const mapIncomeEntry = (entry: Awaited<ReturnType<typeof prisma.income.findFirst>>) => {
+type IncomeWithRelations = Prisma.IncomeGetPayload<{ include: { category: true; account: true } }>;
+
+const mapIncomeEntry = (entry: IncomeWithRelations | null) => {
   if (!entry) return null;
   return {
     id: entry.id,
@@ -34,7 +36,7 @@ export async function GET() {
   try {
     const userId = await getPrimaryUserId();
     await ensureMetadataBootstrap(userId);
-    await ensureDemoData(userId);
+    await ensureStatementData(userId);
     const incomes = await prisma.income.findMany({
       where: { userId },
       include: { category: true, account: true },

@@ -2,6 +2,8 @@
 
 :root {
   color-scheme: dark;
+  --font-geist-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-geist-mono: "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", monospace;
   --background: #04163b;
   --foreground: #f6fbff;
   --card: rgba(255, 255, 255, 0.15);
@@ -26,6 +28,18 @@
   --panel-rose-bg: linear-gradient(145deg, rgba(244, 114, 182, 0.85), rgba(236, 72, 153, 0.65), rgba(129, 140, 248, 0.6));
   --panel-rose-border: rgba(251, 207, 232, 0.5);
   --panel-rose-shadow: 0 30px 70px rgba(131, 24, 67, 0.4);
+  --chart-text: rgba(246, 251, 255, 0.95);
+  --chart-text-muted: rgba(181, 198, 255, 0.75);
+  --chart-primary: rgba(56, 189, 248, 0.95);
+  --chart-secondary: rgba(52, 211, 153, 0.95);
+  --chart-accent: rgba(248, 113, 113, 0.95);
+  --chart-rose: rgba(236, 72, 153, 0.9);
+  --chart-amber: rgba(251, 191, 36, 0.9);
+  --chart-indigo: rgba(129, 140, 248, 0.9);
+  --chart-grid: rgba(148, 163, 184, 0.2);
+  --chart-surface: rgba(255, 255, 255, 0.08);
+  --chart-tooltip-bg: rgba(6, 12, 31, 0.92);
+  --chart-tooltip-text: rgba(248, 250, 252, 0.95);
 }
 
 @theme inline {
@@ -108,6 +122,18 @@ html[data-theme="light"] {
   --panel-rose-bg: linear-gradient(145deg, rgba(255, 240, 217, 0.75) 0%, rgba(255, 214, 243, 0.65) 45%, rgba(224, 227, 255, 0.55) 100%);
   --panel-rose-border: rgba(244, 114, 182, 0.3);
   --panel-rose-shadow: 0 32px 70px rgba(244, 114, 182, 0.28);
+  --chart-text: rgba(15, 23, 42, 0.95);
+  --chart-text-muted: rgba(30, 41, 59, 0.7);
+  --chart-primary: rgba(37, 99, 235, 0.9);
+  --chart-secondary: rgba(16, 185, 129, 0.85);
+  --chart-accent: rgba(234, 88, 12, 0.9);
+  --chart-rose: rgba(219, 39, 119, 0.85);
+  --chart-amber: rgba(217, 119, 6, 0.85);
+  --chart-indigo: rgba(79, 70, 229, 0.85);
+  --chart-grid: rgba(30, 41, 59, 0.15);
+  --chart-surface: rgba(15, 23, 42, 0.06);
+  --chart-tooltip-bg: rgba(255, 255, 255, 0.95);
+  --chart-tooltip-text: rgba(15, 23, 42, 0.95);
 }
 
 html[data-theme="light"] body {

@@ -1,4 +1,5 @@
 import type { CategoryKind } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import blueprint from "@/data/category-blueprints.json";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slug";
@@ -52,16 +53,7 @@ export async function ensureMetadataBootstrap(userId: string) {
 
     // Create transaction category for existing expense category if it doesn't exist
     if (!Array.from(metadataById.values()).some(m => m.name === category.name && m.kind === EXPENSE_KIND)) {
-      const metadata = await prisma.transactionCategory.create({
-        data: {
-          userId,
-          kind: EXPENSE_KIND,
-          name: category.name,
-          slug,
-          isSystem: true,
-          isActive: true,
-        },
-      });
+      const metadata = await createOrGetMetadata(userId, EXPENSE_KIND, category.name, slug);
       metadataById.set(metadata.id, metadata);
       slugSet.add(slug);
     }
@@ -86,18 +78,30 @@ export async function ensureMetadataBootstrap(userId: string) {
       continue;
     }
 
-    const metadata = await prisma.transactionCategory.create({
+    const metadata = await createOrGetMetadata(userId, kind, template.name, baseSlug);
+    slugSet.add(baseSlug);
+    metadataById.set(metadata.id, metadata);
+  }
+}
+
+async function createOrGetMetadata(userId: string, kind: CategoryKind, name: string, slug: string) {
+  try {
+    return await prisma.transactionCategory.create({
       data: {
         userId,
         kind,
-        name: template.name,
-        slug: baseSlug,
+        name,
+        slug,
         isSystem: true,
         isActive: true,
       },
     });
-    slugSet.add(baseSlug);
-    metadataById.set(metadata.id, metadata);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      const existing = await prisma.transactionCategory.findFirst({ where: { userId, kind, slug } });
+      if (existing) return existing;
+    }
+    throw error;
   }
 }
 

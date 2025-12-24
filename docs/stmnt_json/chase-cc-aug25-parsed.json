@@ -1,0 +1,170 @@
+{
+  "accountType": "credit_card",
+  "accountNumber": "1191",
+  "statementPeriod": {
+    "start": "2025-07-19",
+    "end": "2025-08-18"
+  },
+  "openingBalance": 1253.41,
+  "closingBalance": 1164.48,
+  "transactions": [
+    {
+      "date": "2025-08-01",
+      "description": "Payment Thank You-Mobile",
+      "amount": 1253.41,
+      "type": "credit",
+      "category": "Payment"
+    },
+    {
+      "date": "2025-07-20",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 11.82,
+      "type": "debit",
+      "category": "Transportation"
+    },
+    {
+      "date": "2025-07-21",
+      "description": "Spectrum 855-707-7328 MO",
+      "amount": 5.35,
+      "type": "debit",
+      "category": "Utilities"
+    },
+    {
+      "date": "2025-07-26",
+      "description": "COSTCO WHSE#1249 LUTZ FL",
+      "amount": 272.3,
+      "type": "debit",
+      "category": "Shopping"
+    },
+    {
+      "date": "2025-07-24",
+      "description": "BRITISH SWIM SCHOOL OF PI 727-3354467 FL",
+      "amount": 65,
+      "type": "debit",
+      "category": "Education"
+    },
+    {
+      "date": "2025-07-25",
+      "description": "THE UPS STORE 4161 727-4813710 FL",
+      "amount": 100,
+      "type": "debit",
+      "category": "Services"
+    },
+    {
+      "date": "2025-07-26",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 15.38,
+      "type": "debit",
+      "category": "Transportation"
+    },
+    {
+      "date": "2025-07-28",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 14.9,
+      "type": "debit",
+      "category": "Transportation"
+    },
+    {
+      "date": "2025-07-27",
+      "description": "WM SUPERCENTER #3372 CLEARWATER FL",
+      "amount": 56.52,
+      "type": "debit",
+      "category": "Shopping"
+    },
+    {
+      "date": "2025-07-26",
+      "description": "FLORIDA FRESH TAMPA TAMPA FL",
+      "amount": 3.1,
+      "type": "debit",
+      "category": "Groceries"
+    },
+    {
+      "date": "2025-07-28",
+      "description": "PUBLIX #140 ST PETERSBURG FL",
+      "amount": 22.43,
+      "type": "debit",
+      "category": "Groceries"
+    },
+    {
+      "date": "2025-07-30",
+      "description": "Spectrum Mobile 855-707-7328 MO",
+      "amount": 70,
+      "type": "debit",
+      "category": "Utilities"
+    },
+    {
+      "date": "2025-07-30",
+      "description": "BRITISH SWIM SCHOOL OF PI 727-3354467 FL",
+      "amount": 5,
+      "type": "debit",
+      "category": "Education"
+    },
+    {
+      "date": "2025-08-01",
+      "description": "YMCA OF GREATER ST PETER WWW.STPETEYMC FL",
+      "amount": 95,
+      "type": "debit",
+      "category": "Health & Fitness"
+    },
+    {
+      "date": "2025-08-02",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 15.47,
+      "type": "debit",
+      "category": "Transportation"
+    },
+    {
+      "date": "2025-08-01",
+      "description": "BRITISH SWIM SCHOOL OF PI 727-3354467 FL",
+      "amount": 139.99,
+      "type": "debit",
+      "category": "Education"
+    },
+    {
+      "date": "2025-08-03",
+      "description": "WM SUPERCENTER #1390 PINELLAS PARK FL",
+      "amount": 122.84,
+      "type": "debit",
+      "category": "Shopping"
+    },
+    {
+      "date": "2025-08-02",
+      "description": "NORTHGATE CAR WASH- SAINT PETERSB FL",
+      "amount": 13,
+      "type": "debit",
+      "category": "Transportation"
+    },
+    {
+      "date": "2025-08-06",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 16.1,
+      "type": "debit",
+      "category": "Transportation"
+    },
+    {
+      "date": "2025-08-13",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 9.05,
+      "type": "debit",
+      "category": "Transportation"
+    },
+    {
+      "date": "2025-08-17",
+      "description": "TESLA SUPERCHARGER US 877-7983752 CA",
+      "amount": 12.23,
+      "type": "debit",
+      "category": "Transportation"
+    },
+    {
+      "date": "2025-08-16",
+      "description": "TESLA SUBSCRIPTION US PALO ALTO CA",
+      "amount": 99,
+      "type": "debit",
+      "category": "Subscriptions"
+    }
+  ],
+  "summary": {
+    "totalCredits": 1253.41,
+    "totalDebits": 1164.48
+  }
+}

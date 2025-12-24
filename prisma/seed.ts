@@ -7,10 +7,34 @@ import {
   VendorPaymentStatus,
   Recurrence,
 } from "../src/generated/prisma/client";
+import { loadEnvConfig } from "@next/env";
 import { goalItems } from "../src/data/mock";
 import { ensureMetadataBootstrap } from "../src/lib/metadata";
 
+loadEnvConfig(process.cwd());
+
+if (!process.env.DATABASE_URL) {
+  throw new Error(
+    [
+      "Missing required env var: DATABASE_URL.",
+      "Create .env from .env.example and set DATABASE_URL, or export it in your shell.",
+    ].join(" "),
+  );
+}
+
 const prisma = new PrismaClient();
+
+function isMissingTableError(error: unknown): boolean {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    return error.code === "P2021";
+  }
+  if (error instanceof Error) {
+    return /does not exist|relation .* does not exist|table .* does not exist/i.test(
+      error.message,
+    );
+  }
+  return false;
+}
 
 async function resetDatabase() {
   console.log("Resetting database...");
@@ -18,52 +42,62 @@ async function resetDatabase() {
   // Delete in correct order to avoid foreign key violations
   try {
     await prisma.ledgerEntry.deleteMany();
-  } catch {
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
     console.log("  ledgerEntry table not found, skipping");
   }
   try {
     await prisma.income.deleteMany();
-  } catch {
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
     console.log("  income table not found, skipping");
   }
   try {
     await prisma.expense.deleteMany();
-  } catch {
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
     console.log("  expense table not found, skipping");
   }
   try {
     await prisma.vendorPayment.deleteMany();
-  } catch {
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
     console.log("  vendorPayment table not found, skipping");
   }
   try {
     await prisma.goal.deleteMany();
-  } catch {
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
     console.log("  goal table not found, skipping");
   }
   try {
     await prisma.expenseCategory.deleteMany();
-  } catch {
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
     console.log("  expenseCategory table not found, skipping");
   }
   try {
     await prisma.transactionCategory.deleteMany();
-  } catch {
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
     console.log("  transactionCategory table not found, skipping");
   }
   try {
     await prisma.userAccount.deleteMany();
-  } catch {
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
     console.log("  userAccount table not found, skipping");
   }
   try {
     await prisma.userSettings.deleteMany();
-  } catch {
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
     console.log("  userSettings table not found, skipping");
   }
   try {
     await prisma.user.deleteMany();
-  } catch {
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
     console.log("  user table not found, skipping");
   }
 
@@ -133,6 +167,14 @@ async function seed() {
           name: "Miscellaneous",
           type: ExpenseType.OTHER,
           description: "Other expenses",
+        },
+      }),
+      prisma.expenseCategory.create({
+        data: {
+          userId: user.id,
+          name: "Remittance to India",
+          type: ExpenseType.OTHER,
+          description: "Cross-border remittance transfers",
         },
       }),
     ]);
@@ -229,6 +271,83 @@ async function seed() {
     ]);
     console.log(`✓ Created ${incomes.length} income entries`);
 
+    console.log("Creating investment entries...");
+    const investments = await Promise.all([
+      prisma.investment.create({
+        data: {
+          userId: user.id,
+          accountId: accounts[0]?.id ?? null,
+          amount: new Prisma.Decimal(45000),
+          currency: "INR",
+          date: new Date("2025-01-20"),
+          description: "Nifty 50 SIP",
+          note: "Monthly index contribution",
+          recurrence: Recurrence.MONTHLY,
+        },
+      }),
+      prisma.investment.create({
+        data: {
+          userId: user.id,
+          accountId: accounts[2]?.id ?? null,
+          amount: new Prisma.Decimal(65000),
+          currency: "INR",
+          date: new Date("2025-02-18"),
+          description: "Debt fund top-up",
+          note: "Short-term allocation",
+          recurrence: Recurrence.NONE,
+        },
+      }),
+      prisma.investment.create({
+        data: {
+          userId: user.id,
+          accountId: accounts[1]?.id ?? null,
+          amount: new Prisma.Decimal(52000),
+          currency: "INR",
+          date: new Date("2025-03-18"),
+          description: "Global ETF",
+          note: "Quarterly allocation",
+          recurrence: Recurrence.QUARTERLY,
+        },
+      }),
+      prisma.investment.create({
+        data: {
+          userId: user.id,
+          accountId: accounts[0]?.id ?? null,
+          amount: new Prisma.Decimal(48000),
+          currency: "INR",
+          date: new Date("2025-04-18"),
+          description: "Nifty Next 50 SIP",
+          note: "Growth allocation",
+          recurrence: Recurrence.MONTHLY,
+        },
+      }),
+      prisma.investment.create({
+        data: {
+          userId: user.id,
+          accountId: accounts[1]?.id ?? null,
+          amount: new Prisma.Decimal(72000),
+          currency: "INR",
+          date: new Date("2025-05-18"),
+          description: "Bluechip equity top-up",
+          note: "Annual rebalance",
+          recurrence: Recurrence.NONE,
+        },
+      }),
+      prisma.investment.create({
+        data: {
+          userId: user.id,
+          accountId: accounts[2]?.id ?? null,
+          amount: new Prisma.Decimal(56000),
+          currency: "INR",
+          date: new Date("2025-06-18"),
+          description: "International index",
+          note: "Quarterly contribution",
+          recurrence: Recurrence.QUARTERLY,
+        },
+      }),
+    ]);
+    console.log(`✓ Created ${investments.length} investment entries`);
+
     // Create goals from mock data
     console.log("Creating goals...");
     const goals = await Promise.all(
@@ -255,6 +374,7 @@ async function seed() {
     // Create sample expenses
     console.log("Creating sample expenses...");
     const miscCategory = categories.find((c) => c.name === "Miscellaneous");
+    const remittanceCategory = categories.find((c) => c.name === "Remittance to India");
     const expenses = await Promise.all([
       prisma.expense.create({
         data: {
@@ -289,6 +409,39 @@ async function seed() {
           amount: new Prisma.Decimal(8500),
           type: ExpenseType.MAINTENANCE,
           recurrence: Recurrence.MONTHLY,
+        },
+      }),
+      prisma.expense.create({
+        data: {
+          userId: user.id,
+          categoryId: remittanceCategory?.id ?? miscCategory?.id,
+          date: new Date("2025-01-12"),
+          description: "Remittance · Family support",
+          amount: new Prisma.Decimal(52000),
+          type: ExpenseType.OTHER,
+          recurrence: Recurrence.MONTHLY,
+        },
+      }),
+      prisma.expense.create({
+        data: {
+          userId: user.id,
+          categoryId: remittanceCategory?.id ?? miscCategory?.id,
+          date: new Date("2025-02-12"),
+          description: "Remittance · Tuition transfer",
+          amount: new Prisma.Decimal(68000),
+          type: ExpenseType.OTHER,
+          recurrence: Recurrence.MONTHLY,
+        },
+      }),
+      prisma.expense.create({
+        data: {
+          userId: user.id,
+          categoryId: remittanceCategory?.id ?? miscCategory?.id,
+          date: new Date("2025-03-12"),
+          description: "Remittance · Emergency fund",
+          amount: new Prisma.Decimal(46000),
+          type: ExpenseType.OTHER,
+          recurrence: Recurrence.NONE,
         },
       }),
     ]);
@@ -352,6 +505,7 @@ async function seed() {
     console.log(`   Expenses: ${expenses.length}`);
     console.log(`   Accounts: ${accounts.length}`);
     console.log(`   Incomes: ${incomes.length}`);
+    console.log(`   Investments: ${investments.length}`);
     console.log(`   Categories: ${categories.length}`);
     console.log(`   Vendor Payments: 2`);
   } catch (error) {
