@@ -8,6 +8,7 @@ import {
   Recurrence,
 } from "../src/generated/prisma/client";
 import { loadEnvConfig } from "@next/env";
+import { pbkdf2Sync, randomBytes } from "crypto";
 import { goalItems } from "../src/data/mock";
 import { ensureMetadataBootstrap } from "../src/lib/metadata";
 
@@ -23,6 +24,14 @@ if (!process.env.DATABASE_URL) {
 }
 
 const prisma = new PrismaClient();
+const DEFAULT_SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? "123";
+const PASSWORD_ITERATIONS = 120_000;
+
+function hashPassword(password: string) {
+  const salt = randomBytes(16);
+  const derived = pbkdf2Sync(password, salt, PASSWORD_ITERATIONS, 64, "sha512");
+  return `pbkdf2$${PASSWORD_ITERATIONS}$${salt.toString("hex")}$${derived.toString("hex")}`;
+}
 
 function isMissingTableError(error: unknown): boolean {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -114,9 +123,12 @@ async function seed() {
       data: {
         email: "user@example.com",
         name: "Default User",
+        role: "OWNER",
+        passwordHash: hashPassword(DEFAULT_SEED_PASSWORD),
       },
     });
     console.log(`✓ Created user: ${user.email}`);
+    console.log(`✓ Seed password: ${DEFAULT_SEED_PASSWORD}`);
 
     // Create user settings
     console.log("Creating user settings...");

@@ -12,7 +12,7 @@
   generated into `src/generated/prisma`.
   - **Seed + fixtures:** Spreadsheet-derived mocks in `src/data/mock.ts` plus Prisma seeds (`prisma/seed.ts`). Category
   blueprints mirror `docs/Home Expenses.xlsx`.
-  - **Ops:** Dockerized PostgreSQL via `docker-compose.yml`, Cloudflare Tunnel for secure remote sharing (see README).
+  - **Ops:** PostgreSQL for storage, Cloudflare Tunnel for secure remote sharing (see README).
   - **Testing:** Playwright (`tests/e2e`, `playwright.config.ts`) with `npm test`.
 
   **AI/LLM selection:** Default to a high-context model with strong tool-use for financial data. Prefer `claude-3.5-sonnet`
@@ -66,6 +66,10 @@
   storage.ts`. If you add new storage surfaces, surface them through that helper so file paths stay predictable.
   - **Ledger symmetry:** Whenever a mutation creates an expense, ensure a ledger entry is added (see the POST handler in `/
   api/expenses`). If you introduce new transaction types, detail how ledger synchronization works inside this doc.
+  - **Recurrence bounds:** Income/expense/investment now store `recurrenceEndDate` + `recurrenceCount`; APIs expand recurring
+  entries at creation time using `src/lib/recurrence.ts` and persist bounds on each generated row.
+  - **IAM:** Users now carry roles (`OWNER`, `ADMIN`, `MEMBER`) with session-backed auth, enforced by middleware + `requireUserId`
+  in APIs. Login/setup routes live under `/api/auth/*`.
 
   - **AI ingestion architecture:** Bank statement ingestion flows through `src/app/api/imports` (new) to `src/lib/ai-
   ingestion.ts`:
@@ -102,7 +106,7 @@
 
   **Mission:** Provide reproducible environment setup and background jobs without diverging from the documented workflow.
 
-  - **Local environment:** Follow the README flow (`cp .env.example .env`, `docker compose up postgres`, `npm install`,
+  - **Local environment:** Follow the README flow (`cp .env.example .env`, `npm install`,
   `npx prisma migrate dev`, `npm run seed`, `npm run dev`). All scripts assume Postgres on port 5442 and app on port 5001—
   coordinate changes here and in `.env`.
   - **Seeds & sync jobs:** Extend `prisma/seed.ts` for any baseline data. Batch imports from spreadsheets should live in
@@ -177,7 +181,7 @@
 
   ```bash
   npm run dev          # Next.js dev server on http://localhost:5001
-  docker compose up postgres -d
+  createdb personal_expense_v2
   npx prisma migrate dev --name <change>
   npm run seed
   npm test             # Playwright e2e

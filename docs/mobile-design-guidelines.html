@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sparrow Expenses Mobile Design Guidelines</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Dark theme (default) */
+      :root {
+        --bg-primary: #04163b;
+        --bg-gradient: linear-gradient(150deg, #03122c 0%, #102d6a 35%, #1c5bb7 65%, #3fd0ff 100%);
+        --ink: #f6fbff;
+        --ink-soft: rgba(233, 240, 255, 0.88);
+        --ink-muted: #b5c6ff;
+        --glass: rgba(255, 255, 255, 0.15);
+        --glass-border: rgba(255, 255, 255, 0.35);
+        --card-border: rgba(255, 255, 255, 0.12);
+        --accent-cyan: rgba(56, 189, 248, 0.95);
+        --accent-emerald: rgba(52, 211, 153, 0.95);
+        --accent-coral: rgba(248, 113, 113, 0.95);
+        --accent-rose: rgba(236, 72, 153, 0.9);
+        --accent-indigo: rgba(129, 140, 248, 0.9);
+        --accent-amber: rgba(251, 191, 36, 0.9);
+        --panel-highlight-bg: linear-gradient(140deg, rgba(255, 82, 168, 0.95), rgba(108, 99, 255, 0.85), rgba(20, 184, 166, 0.75));
+        --panel-highlight-border: rgba(244, 187, 255, 0.6);
+        --shadow-strong: 0 30px 80px rgba(2, 12, 40, 0.5);
+        --shadow-soft: 0 18px 45px rgba(8, 24, 60, 0.35);
+        --selection-bg: rgba(255, 255, 255, 0.3);
+        --selection-text: #03122c;
+        --toggle-bg: rgba(255, 255, 255, 0.15);
+        --toggle-border: rgba(255, 255, 255, 0.3);
+        --radial-1: rgba(255, 255, 255, 0.2);
+        --radial-2: rgba(255, 140, 240, 0.25);
+      }
+
+      /* Light theme */
+      [data-theme="light"] {
+        --bg-primary: #fdf3e8;
+        --bg-gradient: linear-gradient(150deg, #ffe6f3 0%, #e8f2ff 48%, #dff9ff 100%);
+        --ink: #0b1c38;
+        --ink-soft: #1f2a44;
+        --ink-muted: #243a63;
+        --glass: rgba(255, 255, 255, 0.65);
+        --glass-border: rgba(11, 28, 55, 0.18);
+        --card-border: rgba(255, 255, 255, 0.45);
+        --accent-cyan: rgba(37, 99, 235, 0.9);
+        --accent-emerald: rgba(16, 185, 129, 0.85);
+        --accent-coral: rgba(234, 88, 12, 0.9);
+        --accent-rose: rgba(219, 39, 119, 0.85);
+        --accent-indigo: rgba(79, 70, 229, 0.85);
+        --accent-amber: rgba(217, 119, 6, 0.85);
+        --panel-highlight-bg: linear-gradient(145deg, rgba(255, 180, 220, 0.88), rgba(166, 199, 255, 0.74), rgba(136, 238, 226, 0.64));
+        --panel-highlight-border: rgba(126, 186, 255, 0.58);
+        --shadow-strong: 0 30px 80px rgba(60, 110, 190, 0.3);
+        --shadow-soft: 0 18px 45px rgba(78, 130, 210, 0.2);
+        --selection-bg: rgba(255, 170, 97, 0.35);
+        --selection-text: #0f172a;
+        --toggle-bg: rgba(15, 23, 42, 0.08);
+        --toggle-border: rgba(15, 23, 42, 0.2);
+        --radial-1: rgba(255, 180, 92, 0.45);
+        --radial-2: rgba(97, 186, 255, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      ::selection {
+        background: var(--selection-bg);
+        color: var(--selection-text);
+      }
+
+      body {
+        margin: 0;
+        font-family: "Manrope", "Space Grotesk", sans-serif;
+        color: var(--ink);
+        background: radial-gradient(65% 90% at 20% 12%, var(--radial-1), transparent 55%),
+          radial-gradient(65% 90% at 80% 0%, var(--radial-2), transparent 55%),
+          var(--bg-gradient);
+        min-height: 100vh;
+        transition: background 0.4s ease, color 0.3s ease;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0 0 0.6rem;
+        font-family: "Space Grotesk", "Manrope", sans-serif;
+        letter-spacing: -0.02em;
+      }
+
+      p {
+        margin: 0 0 1rem;
+        color: var(--ink-soft);
+      }
+
+      header {
+        padding: 48px 20px 20px;
+        text-align: left;
+      }
+
+      .hero {
+        display: grid;
+        gap: 20px;
+      }
+
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        font-weight: 600;
+        font-size: 0.75rem;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+      }
+
+      .theme-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: var(--toggle-bg);
+        border: 1px solid var(--toggle-border);
+        cursor: pointer;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--ink);
+        transition: all 0.2s ease;
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--glass-border);
+      }
+
+      .theme-toggle svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+      }
+
+      .theme-toggle .sun { display: none; }
+      .theme-toggle .moon { display: block; }
+      [data-theme="light"] .theme-toggle .sun { display: block; }
+      [data-theme="light"] .theme-toggle .moon { display: none; }
+
+      .resource-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .resource-links a {
+        color: var(--ink);
+        text-decoration: none;
+        border: 1px solid var(--glass-border);
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        background: var(--glass);
+        transition: border-color 0.2s ease;
+      }
+
+      .resource-links a:hover {
+        border-color: var(--ink-muted);
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 20px 80px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .grid.two {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      }
+
+      .grid.three {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+
+      .panel {
+        padding: 20px;
+        border-radius: 26px;
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-soft);
+        backdrop-filter: blur(22px);
+        transition: all 0.3s ease;
+      }
+
+      .panel.highlight {
+        background: var(--panel-highlight-bg);
+        border-color: var(--panel-highlight-border);
+        box-shadow: var(--shadow-strong);
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        margin-bottom: 14px;
+      }
+
+      .theme-label {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+
+      .theme-label.dark {
+        background: rgba(4, 22, 59, 0.9);
+        color: #f6fbff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .theme-label.light {
+        background: rgba(255, 243, 232, 0.95);
+        color: #0b1c38;
+        border: 1px solid rgba(11, 28, 55, 0.15);
+      }
+
+      .token-pill {
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+      }
+
+      .swatch {
+        height: 80px;
+        border-radius: 18px;
+        border: 1px solid var(--glass-border);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        margin-bottom: 8px;
+      }
+
+      .swatch label {
+        display: block;
+        padding: 10px 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+      }
+
+      .swatch-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .swatch-item {
+        text-align: center;
+      }
+
+      .swatch-item .swatch {
+        height: 60px;
+      }
+
+      .swatch-item span {
+        display: block;
+        font-size: 0.65rem;
+        color: var(--ink-muted);
+        margin-top: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .type-scale {
+        display: grid;
+        gap: 12px;
+      }
+
+      .type-sample {
+        padding: 12px 16px;
+        border-radius: 18px;
+        background: var(--glass);
+        border: 1px solid var(--card-border);
+      }
+
+      .component-row {
+        display: grid;
+        gap: 14px;
+      }
+
+      .button {
+        padding: 12px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--glass-border);
+        background: var(--glass);
+        color: var(--ink);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .button.primary {
+        background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+        border-color: var(--panel-highlight-border);
+        box-shadow: 0 12px 30px rgba(56, 189, 248, 0.25);
+      }
+
+      [data-theme="light"] .button.primary {
+        box-shadow: 0 12px 30px rgba(37, 99, 235, 0.2);
+      }
+
+      .input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 18px;
+        border: 1px solid var(--glass-border);
+        background: var(--glass);
+        color: var(--ink);
+        font-size: 0.9rem;
+      }
+
+      .input::placeholder {
+        color: var(--ink-muted);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+      }
+
+      .pill.positive {
+        background: rgba(52, 211, 153, 0.2);
+        border-color: rgba(52, 211, 153, 0.4);
+      }
+
+      .pill.negative {
+        background: rgba(248, 113, 113, 0.2);
+        border-color: rgba(248, 113, 113, 0.4);
+      }
+
+      [data-theme="light"] .pill.positive {
+        background: rgba(16, 185, 129, 0.25);
+        border-color: rgba(16, 185, 129, 0.4);
+        color: #17624c;
+      }
+
+      [data-theme="light"] .pill.negative {
+        background: rgba(244, 63, 94, 0.25);
+        border-color: rgba(244, 63, 94, 0.4);
+        color: #a03a50;
+      }
+
+      .motion-preview {
+        display: grid;
+        gap: 10px;
+      }
+
+      .motion-card {
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: var(--glass);
+        border: 1px solid var(--card-border);
+      }
+
+      .stagger > * {
+        opacity: 0;
+        transform: translateY(12px);
+        animation: fadeUp 0.6s ease forwards;
+      }
+
+      .stagger > *:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      .stagger > *:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      .stagger > *:nth-child(4) {
+        animation-delay: 0.45s;
+      }
+
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .comparison-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .comparison-panel {
+        padding: 16px;
+        border-radius: 20px;
+      }
+
+      .comparison-panel.dark-preview {
+        background: linear-gradient(150deg, #03122c 0%, #102d6a 60%, #1c5bb7 100%);
+        color: #f6fbff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .comparison-panel.light-preview {
+        background: linear-gradient(150deg, #ffe6f3 0%, #e8f2ff 50%, #dff9ff 100%);
+        color: #0b1c38;
+        border: 1px solid rgba(11, 28, 55, 0.15);
+      }
+
+      .comparison-panel h4 {
+        margin: 0 0 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .mini-swatches {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .mini-swatch {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .light-preview .mini-swatch {
+        border-color: rgba(11, 28, 55, 0.15);
+      }
+
+      @media (max-width: 720px) {
+        header {
+          padding-top: 32px;
+        }
+        .comparison-grid {
+          grid-template-columns: 1fr;
+        }
+        .swatch-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="container hero">
+      <div class="header-row">
+        <span class="eyebrow">Sparrow Expenses</span>
+        <button class="theme-toggle" onclick="toggleTheme()">
+          <svg class="sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-5a1 1 0 011 1v2a1 1 0 11-2 0V3a1 1 0 011-1zm0 18a1 1 0 011 1v2a1 1 0 11-2 0v-2a1 1 0 011-1zm9-9a1 1 0 110 2h-2a1 1 0 110-2h2zM5 12a1 1 0 110 2H3a1 1 0 110-2h2zm14.07-6.36a1 1 0 010 1.41l-1.41 1.42a1 1 0 11-1.42-1.42l1.42-1.41a1 1 0 011.41 0zM7.76 16.24a1 1 0 010 1.41l-1.41 1.42a1 1 0 11-1.42-1.42l1.42-1.41a1 1 0 011.41 0zm10.6 0a1 1 0 011.41 0l1.42 1.41a1 1 0 11-1.42 1.42l-1.41-1.42a1 1 0 010-1.41zM7.76 7.76a1 1 0 01-1.41 0L4.93 6.35a1 1 0 011.42-1.42l1.41 1.42a1 1 0 010 1.41z"/></svg>
+          <svg class="moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+          <span class="toggle-label">Toggle theme</span>
+        </button>
+      </div>
+      <h1>Mobile design guidelines</h1>
+      <p>
+        A concise, mobile-first visual system supporting both dark and light themes.
+        Use this as the blueprint for the Sparrow Expenses iOS/Android interface.
+      </p>
+      <div class="resource-links">
+        <a href="./mobile-design-guidelines.md">Markdown guide</a>
+        <a href="./mobile-design-tokens.json">JSON tokens</a>
+      </div>
+      <div class="panel highlight">
+        <h2>Experience principles</h2>
+        <div class="grid two">
+          <div>
+            <h3>Calm intelligence</h3>
+            <p>Blend deep gradients with precise data to keep the mood confident, never cold.</p>
+          </div>
+          <div>
+            <h3>Guided clarity</h3>
+            <p>Every card should lead with intent: one primary insight, one action, zero ambiguity.</p>
+          </div>
+          <div>
+            <h3>Secure by design</h3>
+            <p>Use glass, blur, and soft borders to imply privacy without making the UI feel heavy.</p>
+          </div>
+          <div>
+            <h3>Motion with meaning</h3>
+            <p>Subtle rise + fade motion hints at live data. Avoid bouncy or playful interactions.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="panel">
+        <div class="section-title">Color system</div>
+        <p>Toggle the theme above to see colors adapt. Both themes share accent hues but adjust saturation and contrast for their context.</p>
+
+        <div class="comparison-grid" style="margin-bottom: 20px;">
+          <div class="comparison-panel dark-preview">
+            <span class="theme-label dark">Dark theme</span>
+            <h4>Background palette</h4>
+            <div class="mini-swatches">
+              <div class="mini-swatch" style="background: #04163b;" title="Deep Navy"></div>
+              <div class="mini-swatch" style="background: #102d6a;" title="Midnight Blue"></div>
+              <div class="mini-swatch" style="background: #1c5bb7;" title="Ocean Blue"></div>
+              <div class="mini-swatch" style="background: #3fd0ff;" title="Aurora Cyan"></div>
+            </div>
+          </div>
+          <div class="comparison-panel light-preview">
+            <span class="theme-label light">Light theme</span>
+            <h4>Background palette</h4>
+            <div class="mini-swatches">
+              <div class="mini-swatch" style="background: #ffe6f3;" title="Blush Pink"></div>
+              <div class="mini-swatch" style="background: #e8f2ff;" title="Sky Blue"></div>
+              <div class="mini-swatch" style="background: #dff9ff;" title="Aqua Mist"></div>
+              <div class="mini-swatch" style="background: #fdf3e8;" title="Warm Cream"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid three">
+          <div class="panel">
+            <div class="swatch" style="background: var(--accent-cyan);">
+              <label style="color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">Primary</label>
+            </div>
+            <p>Main data series, primary actions.</p>
+          </div>
+          <div class="panel">
+            <div class="swatch" style="background: var(--accent-emerald);">
+              <label style="color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">Emerald</label>
+            </div>
+            <p>Positive deltas, credits, inflows.</p>
+          </div>
+          <div class="panel">
+            <div class="swatch" style="background: var(--accent-coral);">
+              <label style="color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">Coral/Orange</label>
+            </div>
+            <p>Alerts, debits, warnings.</p>
+          </div>
+          <div class="panel">
+            <div class="swatch" style="background: var(--accent-rose);">
+              <label style="color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">Rose</label>
+            </div>
+            <p>Categorical accent.</p>
+          </div>
+          <div class="panel">
+            <div class="swatch" style="background: var(--accent-indigo);">
+              <label style="color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">Indigo</label>
+            </div>
+            <p>Secondary categorical.</p>
+          </div>
+          <div class="panel">
+            <div class="swatch" style="background: var(--accent-amber);">
+              <label style="color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">Amber</label>
+            </div>
+            <p>Warnings, highlights.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">Typography</div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Primary typeface</h3>
+            <p>
+              Use Geist/Inter for UI, with tracking wide for small labels (0.2-0.4em). Use Space
+              Grotesk for hero moments in marketing screens only.
+            </p>
+            <div style="margin-top: 12px;">
+              <span class="token-pill">Line-height 1.5</span>
+            </div>
+          </div>
+          <div class="panel type-scale">
+            <div class="type-sample" style="font-size: 28px; font-weight: 600;">Display / 28-32</div>
+            <div class="type-sample" style="font-size: 20px; font-weight: 600;">Title / 20-22</div>
+            <div class="type-sample" style="font-size: 16px; font-weight: 500;">Body / 15-16</div>
+            <div class="type-sample" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.3em;">Label / 11-12</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">Layout + spacing</div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Spacing scale</h3>
+            <p>Base unit 4pt. Use 8/12/16/24/32 for mobile rhythm.</p>
+            <div class="component-row" style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <span class="token-pill">4</span>
+              <span class="token-pill">8</span>
+              <span class="token-pill">12</span>
+              <span class="token-pill">16</span>
+              <span class="token-pill">24</span>
+              <span class="token-pill">32</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Card geometry</h3>
+            <p>Use 20-28px radii on cards, 999px for pills, and 14-18px for inputs.</p>
+            <div class="component-row" style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <span class="pill">28px radius</span>
+              <span class="pill">Full pill</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">Components</div>
+        <div class="grid two">
+          <div class="panel component-row">
+            <h3>Primary button</h3>
+            <button class="button primary">Enter Sparrow</button>
+            <p>Gradient fills with subtle glow. Adapts to theme.</p>
+          </div>
+          <div class="panel component-row">
+            <h3>Secondary / ghost</h3>
+            <button class="button">Create user</button>
+            <p>Border-only, transparent background, uppercase labels.</p>
+          </div>
+          <div class="panel component-row">
+            <h3>Inputs</h3>
+            <input class="input" placeholder="you@domain.com" />
+            <p>Rounded, theme-aware borders; highlight with focus rings.</p>
+          </div>
+          <div class="panel component-row">
+            <h3>Status chips</h3>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <span class="pill positive">Credit</span>
+              <span class="pill negative">Debit</span>
+              <span class="pill">Neutral</span>
+            </div>
+            <p>Semi-opaque fills adapt contrast per theme.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">Glass + elevation</div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Glass panels</h3>
+            <p>
+              Use frosted panels for key actions and cards. Backdrop blur 18-24px.
+              <strong>Dark:</strong> white borders at 12-35% opacity.
+              <strong>Light:</strong> brighter white borders, softer shadows.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>Highlights</h3>
+            <p>
+              For hero actions, use the midnight gradient.
+              <strong>Dark:</strong> Pink to violet to teal.
+              <strong>Light:</strong> Softer pastel version of same hues.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">Motion</div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Entrance</h3>
+            <p>Fade + translate up 12px over 500-600ms. Stagger 120-150ms per item. Hover/active transitions 150-200ms.</p>
+          </div>
+          <div class="panel motion-preview stagger">
+            <div class="motion-card">Card 1 appears</div>
+            <div class="motion-card">Card 2 appears</div>
+            <div class="motion-card">Card 3 appears</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">Accessibility</div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Contrast</h3>
+            <p>
+              Maintain at least 4.5:1 on body text.
+              <strong>Dark:</strong> Light text on deep navy.
+              <strong>Light:</strong> Dark navy text on pastel backgrounds. Status colors are darkened for contrast.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>Touch targets</h3>
+            <p>Minimum 44x44pt. Use roomy padding on pills and icons. Focus rings use high-contrast outlines in theme-appropriate colors.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">Theme switching</div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Implementation</h3>
+            <p>
+              Theme is controlled via <code style="background: var(--glass); padding: 2px 6px; border-radius: 4px;">data-theme</code> attribute on <code style="background: var(--glass); padding: 2px 6px; border-radius: 4px;">&lt;html&gt;</code>.
+              Default is dark. Set <code style="background: var(--glass); padding: 2px 6px; border-radius: 4px;">data-theme="light"</code> for light mode.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>Persistence</h3>
+            <p>
+              Store user preference in localStorage. All CSS variables automatically update when theme changes. Respect system preference via <code style="background: var(--glass); padding: 2px 6px; border-radius: 4px;">prefers-color-scheme</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      function toggleTheme() {
+        const html = document.documentElement;
+        const current = html.getAttribute('data-theme');
+        const next = current === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('sparrow-theme', next);
+      }
+
+      // Initialize theme from localStorage or system preference
+      (function() {
+        const saved = localStorage.getItem('sparrow-theme');
+        if (saved) {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </body>
+</html>

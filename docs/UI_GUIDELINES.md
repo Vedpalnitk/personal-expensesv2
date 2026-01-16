@@ -1,8 +1,8 @@
-# Home Expenses Console - Comprehensive UI Guidelines
+# Sparrow Expenses - Comprehensive UI Guidelines
 
 **Version:** 1.0
 **Last Updated:** November 2025
-**Project:** Home Expenses Console - Glassmorphic Private Finance Dashboard
+**Project:** Sparrow Expenses - Glassmorphic Private Finance Dashboard
 
 ---
 
@@ -998,5 +998,5 @@ rounded-2xl border border-white/10 bg-white/5 px-4 py-3
 
 For questions or suggestions, open an issue in the repository. As the design evolves, update this document to reflect new patterns and components.
 
-**Maintained by:** Home Expenses Console Team
+**Maintained by:** Sparrow Expenses Team
 **Repository:** [GitHub](https://github.com/yourusername/personal-expensev1)

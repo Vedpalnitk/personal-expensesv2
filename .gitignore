@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules
 /.pnp
 .pnp.*
 .yarn/*
@@ -14,7 +14,7 @@
 /coverage
 
 # next.js
-/.next/
+**/.next/
 /out/
 
 # production
@@ -40,6 +40,34 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-/src/generated/prisma
-public/uploads/*
-!public/uploads/.gitkeep
+# Prisma generated client
+apps/web/src/generated/prisma
+
+# Uploads
+apps/web/public/uploads/*
+!apps/web/public/uploads/.gitkeep
+
+# iOS / Xcode
+apps/ios/**/build/
+apps/ios/**/DerivedData/
+apps/ios/**/*.xcuserdata/
+apps/ios/**/*.xcworkspace/xcuserdata/
+apps/ios/**/*.pbxuser
+apps/ios/**/*.mode1v3
+apps/ios/**/*.mode2v3
+apps/ios/**/*.perspectivev3
+apps/ios/**/*.hmap
+apps/ios/**/*.ipa
+apps/ios/**/*.dSYM.zip
+apps/ios/**/*.dSYM
+apps/ios/**/Pods/
+apps/ios/**/Podfile.lock
+apps/ios/**/.build/
+apps/ios/**/Package.resolved
+apps/ios/**/*.xcscmblueprint
+
+# Xcode automatically generated
+apps/ios/**/xcshareddata/xcschemes/*.xcscheme
+
+# Swift Package Manager
+apps/ios/**/.swiftpm/

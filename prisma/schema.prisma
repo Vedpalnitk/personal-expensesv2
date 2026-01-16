@@ -2,7 +2,7 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  output   = "../apps/web/src/generated/prisma"
   binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
 }
 
@@ -69,6 +69,17 @@ enum VendorPaymentStatus {
   SCHEDULED
 }
 
+enum UserRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum FolioRole {
+  OWNER
+  MEMBER
+}
+
 enum Recurrence {
   NONE
   WEEKLY
@@ -82,10 +93,14 @@ model User {
   email     String    @unique
   name      String?
   avatarUrl String?
+  role      UserRole  @default(OWNER)
+  passwordHash String?
+  isActive  Boolean   @default(true)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   lastSeen  DateTime?
 
+  memberships          FolioMembership[]
   expenses              Expense[]
   goals                 Goal[]
   vendorPayments        VendorPayment[]
@@ -97,13 +112,68 @@ model User {
   accounts              UserAccount[]
   incomes               Income[]
   accountTransactions   AccountTransaction[]
+  monthlyGroupBudgets   MonthlyGroupBudget[]
+  sessions              Session[]
 
   @@map("user")
+}
+
+model Folio {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  activeUserSettings     UserSettings[] @relation("ActiveFolio")
+  memberships          FolioMembership[]
+  expenses              Expense[]
+  goals                 Goal[]
+  vendorPayments        VendorPayment[]
+  investments           Investment[]
+  ledgerEntries         LedgerEntry[]
+  categories            ExpenseCategory[]
+  transactionCategories TransactionCategory[]
+  accounts              UserAccount[]
+  incomes               Income[]
+  accountTransactions   AccountTransaction[]
+  monthlyGroupBudgets   MonthlyGroupBudget[]
+
+  @@map("folio")
+}
+
+model FolioMembership {
+  id        String    @id @default(cuid())
+  userId    String
+  folioId   String
+  role      FolioRole @default(MEMBER)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio Folio @relation(fields: [folioId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, folioId])
+  @@index([folioId])
+  @@map("folio_membership")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
 }
 
 model ExpenseCategory {
   id          String      @id @default(cuid())
   userId      String
+  folioId     String
   name        String
   description String?
   type        ExpenseType @default(MAINTENANCE)
@@ -112,15 +182,18 @@ model ExpenseCategory {
   updatedAt   DateTime    @updatedAt
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio    Folio     @relation(fields: [folioId], references: [id], onDelete: Cascade)
   expenses Expense[]
 
-  @@unique([userId, name])
+  @@unique([folioId, name])
+  @@index([folioId])
   @@map("expense_category")
 }
 
 model Expense {
   id             String      @id @default(cuid())
   userId         String
+  folioId        String
   categoryId     String?
   accountId      String?
   date           DateTime
@@ -132,21 +205,27 @@ model Expense {
   attachmentKeys String[]
   goalId         String?
   recurrence     Recurrence  @default(NONE)
+  recurrenceEndDate DateTime?
+  recurrenceCount  Int?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
   user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio         Folio            @relation(fields: [folioId], references: [id], onDelete: Cascade)
   category      ExpenseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   goal          Goal?            @relation(fields: [goalId], references: [id], onDelete: SetNull)
   account       UserAccount?     @relation(fields: [accountId], references: [id], onDelete: SetNull)
   ledgerEntries LedgerEntry[]
 
+  @@index([folioId, date])
   @@map("expense")
 }
 
 model Goal {
   id            String     @id @default(cuid())
   userId        String
+  folioId       String
+  currency      Currency   @default(INR)
   name          String
   description   String?
   type          GoalType   @default(SAVINGS)
@@ -163,14 +242,17 @@ model Goal {
   updatedAt     DateTime   @updatedAt
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio    Folio     @relation(fields: [folioId], references: [id], onDelete: Cascade)
   expenses Expense[]
 
+  @@index([folioId])
   @@map("goal")
 }
 
 model VendorPayment {
   id          String              @id @default(cuid())
   userId      String
+  folioId     String
   accountId   String?
   vendor      String
   service     String
@@ -184,14 +266,17 @@ model VendorPayment {
   updatedAt   DateTime            @updatedAt
 
   user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio   Folio        @relation(fields: [folioId], references: [id], onDelete: Cascade)
   account UserAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
 
+  @@index([folioId])
   @@map("vendor_payment")
 }
 
 model LedgerEntry {
   id          String   @id @default(cuid())
   userId      String
+  folioId     String
   expenseId   String?
   date        DateTime
   description String
@@ -201,20 +286,24 @@ model LedgerEntry {
   createdAt   DateTime @default(now())
 
   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio   Folio    @relation(fields: [folioId], references: [id], onDelete: Cascade)
   expense Expense? @relation(fields: [expenseId], references: [id], onDelete: SetNull)
 
+  @@index([folioId, date])
   @@map("ledger_entry")
 }
 
 model UserSettings {
   id                String   @id @default(cuid())
   userId            String   @unique
+  activeFolioId     String?
   primaryCurrency   Currency @default(INR)
   secondaryCurrency Currency?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeFolio Folio? @relation("ActiveFolio", fields: [activeFolioId], references: [id], onDelete: SetNull)
 
   @@map("user_settings")
 }
@@ -222,6 +311,7 @@ model UserSettings {
 model TransactionCategory {
   id        String       @id @default(cuid())
   userId    String
+  folioId   String
   kind      CategoryKind
   name      String
   slug      String
@@ -230,16 +320,38 @@ model TransactionCategory {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
-  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  incomes Income[]
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio    Folio           @relation(fields: [folioId], references: [id], onDelete: Cascade)
+  incomes  Income[]
 
-  @@unique([userId, kind, slug])
+  @@unique([folioId, kind, slug])
+  @@index([folioId])
   @@map("transaction_category")
+}
+
+model MonthlyGroupBudget {
+  id         String   @id @default(cuid())
+  userId     String
+  folioId    String
+  group      String
+  month      DateTime
+  amount     Decimal  @db.Decimal(12, 2)
+  currency   Currency
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio    Folio               @relation(fields: [folioId], references: [id], onDelete: Cascade)
+
+  @@unique([folioId, group, month, currency])
+  @@index([folioId, month])
+  @@map("monthly_group_budget")
 }
 
 model Income {
   id           String   @id @default(cuid())
   userId       String
+  folioId      String
   categoryId   String
   accountId    String?
   amount       Decimal  @db.Decimal(12, 2)
@@ -248,20 +360,24 @@ model Income {
   description  String
   notes        String?
   recurrence   Recurrence @default(NONE)
+  recurrenceEndDate DateTime?
+  recurrenceCount  Int?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   user     User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio    Folio                @relation(fields: [folioId], references: [id], onDelete: Cascade)
   category TransactionCategory  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   account  UserAccount?         @relation(fields: [accountId], references: [id], onDelete: SetNull)
 
-  @@index([userId, receivedDate])
+  @@index([folioId, receivedDate])
   @@map("income")
 }
 
 model UserAccount {
   id        String      @id @default(cuid())
   userId    String
+  folioId   String
   name      String
   category  AccountCategory
   currency  Currency
@@ -269,32 +385,35 @@ model UserAccount {
   updatedAt DateTime    @updatedAt
 
   user                 User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio                Folio                @relation(fields: [folioId], references: [id], onDelete: Cascade)
   incomes              Income[]
   accountTransactions  AccountTransaction[]
   expenses             Expense[]
   vendorPayments       VendorPayment[]
   investments          Investment[]
 
+  @@index([folioId])
   @@map("user_account")
 }
 
 model AccountTransaction {
   id            String                 @id @default(cuid())
   userId        String
+  folioId       String
   accountId     String
   amount        Decimal                @db.Decimal(14, 2)
   type          AccountTransactionType
   description   String
   reference     String?
-  cleared       Boolean                @default(false)
   transferGroup String?
   postedAt      DateTime               @default(now())
   createdAt     DateTime               @default(now())
 
   user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio   Folio       @relation(fields: [folioId], references: [id], onDelete: Cascade)
   account UserAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
-  @@index([userId, accountId])
+  @@index([folioId, accountId])
   @@index([transferGroup])
   @@map("account_transaction")
 }
@@ -302,6 +421,7 @@ model AccountTransaction {
 model Investment {
   id          String     @id @default(cuid())
   userId      String
+  folioId     String
   accountId   String?
   amount      Decimal    @db.Decimal(12, 2)
   currency    Currency
@@ -309,12 +429,15 @@ model Investment {
   description String
   note        String?
   recurrence  Recurrence @default(NONE)
+  recurrenceEndDate DateTime?
+  recurrenceCount  Int?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
   user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio   Folio        @relation(fields: [folioId], references: [id], onDelete: Cascade)
   account UserAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
 
-  @@index([userId, date])
+  @@index([folioId, date])
   @@map("investment")
 }

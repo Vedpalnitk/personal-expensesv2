@@ -2,7 +2,7 @@
 
 ## Overview
 - Single Next.js 16 (App Router) application that serves both the UI and API route handlers; React 19 client with Tailwind CSS v4 for glassmorphic styling.
-- Data layer uses Prisma targeting PostgreSQL 16 (Dockerized via `docker-compose.yml`, port 5442 by default). Prisma client is emitted to `src/generated/prisma`.
+- Data layer uses Prisma targeting PostgreSQL 16. Prisma client is emitted to `src/generated/prisma`.
 - Attachments are stored locally under `public/uploads` via `POST /api/attachments`; URLs are referenced directly by the UI.
 - Default runtime assumes a single household user; `getPrimaryUserId()` seeds one user if none exists. Metadata and demo data are auto-bootstrapped on first API calls to keep the dashboard populated.
 - Dev server runs on port 5001 (`npm run dev`). Frontend calls `NEXT_PUBLIC_API_URL` (default `http://localhost:5001` when co-hosted) for worker/back-end expansion.
@@ -48,9 +48,9 @@
 - **Attachments** (`POST /api/attachments`): Accepts multipart upload, writes to `public/uploads`, and returns `{ key, url, name, size, type }` for attachment fields.
 
 ## Infrastructure & Runtime
-- **Local DB**: `docker-compose.yml` provisions PostgreSQL 16 with named volume `personal-expense-v2-db`; defaults: db `personal_expense_v2`, user `advtryn`, password `.` on port 5442.
+- **Local DB**: use any PostgreSQL 16 instance; defaults in `.env.example` target `personal_expense_v2`.
 - **Environment**: `DATABASE_URL` must point to the Postgres instance; UI/server run with `PORT=5001`. `NEXT_PUBLIC_API_URL` defaults to the same host/port when co-hosted; override if API/worker split.
-- **Deployment posture**: Designed to stay on personal hardware; recommended exposure through Cloudflare Tunnel + Access (see README). Next.js server can be run via `next start` or process manager; Postgres via Docker or managed instance.
+- **Deployment posture**: Designed to stay on personal hardware; recommended exposure through Cloudflare Tunnel + Access (see README). Next.js server can be run via `next start` or process manager; Postgres via local or managed instance.
 
 ## Notable Constraints / Gaps
 - No authentication/authorization yet; all calls use the single seeded user.

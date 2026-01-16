@@ -1,10 +1,10 @@
-# Personal Expense Console
+# Sparrow Expenses
 
 Glassmorphic private console for tracking household expenses, income, transfers, goals, and vendor payables. Built with the Next.js App Router, Tailwind v4, Prisma, and PostgreSQL so it can stay on your machine and still be shared securely through Cloudflare Tunnel.
 
 ## Stack
 - Next.js 16 (App Router) + React 19 UI with Tailwind CSS v4
-- Prisma ORM targeting PostgreSQL 16 (Dockerized via Compose) with dedicated DB `personal_expense_v2`
+- Prisma ORM targeting PostgreSQL 16 with dedicated DB `personal_expense_v2`
 - Local file uploads stored under `public/uploads`
 - Playwright end-to-end tests for critical flows
 - Cloudflare Tunnel + Access for private remote access
@@ -16,14 +16,14 @@ Glassmorphic private console for tracking household expenses, income, transfers,
 - Pipeline: parse statement (CSV/text supported; PDF tailored for Chase checking/credit and ICICI exports; OFX still pending) → map to an account → classify transactions (income/expense/investment) via LLM (with schema validation and fallback to heuristics) → persist to expenses/income + ledger/account transactions and refresh metadata. Investments record as ledger + account transactions today.
 - Smart Insights panel on the dashboard reads from derived insights; will switch to LLM outputs after ingestion completes.
 
-## Local Development (host)
+## Local Development
 1. Copy env template:
    ```bash
    cp .env.example .env
    ```
-2. Start PostgreSQL (host network):
+2. Start PostgreSQL locally and create the database:
    ```bash
-   docker compose up postgres -d
+   createdb personal_expense_v2
    ```
 3. Install dependencies:
    ```bash
@@ -40,28 +40,8 @@ Glassmorphic private console for tracking household expenses, income, transfers,
    ```
 6. Open http://localhost:5001
 
-## Docker (template-driven)
-Derived from `/Users/advtryn/Documents/GitHub/docker-template` (Node.js + compose, Alpine-based).
-
-```bash
-# Build and start app + Postgres
-docker compose up --build -d
-
-# Follow logs
-docker compose logs -f app
-
-# Stop everything
-docker compose down
-```
-- The app listens on port 5001 by default. Update `FRONTEND_PORT` in `.env` if you need a different host port.
-- `DATABASE_URL` inside the container points at the `postgres` service automatically; the `.env` defaults are for host-network development.
-
-### Standalone app image (external DB)
-- Build and run the minimal app image (Next.js standalone on Alpine, target `runner`) pointing to an external Postgres:
-  ```bash
-  DATABASE_URL="postgresql://user:pass@db-host:5432/personal_expense_v2?schema=public" docker compose -f docker-compose.standalone.yml up --build -d
-  ```
-- Use the default `docker-compose.yml` when you want the bundled Postgres (dedicated to this project, database `personal_expense_v2`).
+## PostgreSQL
+Point `DATABASE_URL` at your local or managed Postgres instance.
 
 ## Metadata & Categories
 - Visit `/metadata` to manage currencies and income/expense taxonomy.
