@@ -194,7 +194,7 @@ struct UpdateExpenseRequest: Codable {
 
 struct ExpensesResponse: Codable {
     let expenses: [APIExpense]
-    let categories: [APIExpenseCategory]?
+    let categories: [String]?  // API returns category names as strings
 }
 
 // MARK: - Income
@@ -243,8 +243,11 @@ struct CreateIncomeRequest: Codable {
 }
 
 struct IncomeResponse: Codable {
-    let income: [APIIncome]
+    let incomes: [APIIncome]  // API returns "incomes", not "income"
     let categories: [APITransactionCategory]?
+
+    // Alias for backward compatibility
+    var income: [APIIncome] { incomes }
 }
 
 // MARK: - Account

@@ -14,7 +14,7 @@ class DashboardViewModel: ObservableObject {
     // MARK: - Published State
     @Published var expenses: [APIExpense] = []
     @Published var incomes: [APIIncome] = []
-    @Published var categories: [APIExpenseCategory] = []
+    @Published var categories: [String] = []  // Category names
     @Published var budgets: [APIBudget] = []
     @Published var accounts: [APIAccount] = []
     @Published var ledgerEntries: [APILedgerEntry] = []
@@ -175,7 +175,7 @@ class DashboardViewModel: ObservableObject {
 
             // Update state
             self.expenses = expensesResponse.expenses
-            self.categories = expensesResponse.categories ?? metadataResponse.categories?.expense ?? []
+            self.categories = expensesResponse.categories ?? []
             self.incomes = incomeResponse.income
             self.accounts = metadataResponse.accounts ?? []
             self.ledgerEntries = ledgerResponse.entries
