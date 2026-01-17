@@ -6,11 +6,11 @@ import {
   GoalType,
   VendorPaymentStatus,
   Recurrence,
-} from "../src/generated/prisma/client";
+} from "@/generated/prisma";
 import { loadEnvConfig } from "@next/env";
 import { pbkdf2Sync, randomBytes } from "crypto";
-import { goalItems } from "../src/data/mock";
-import { ensureMetadataBootstrap } from "../src/lib/metadata";
+import { goalItems } from "@/data/mock";
+import { ensureMetadataBootstrap } from "@/lib/metadata";
 
 loadEnvConfig(process.cwd());
 

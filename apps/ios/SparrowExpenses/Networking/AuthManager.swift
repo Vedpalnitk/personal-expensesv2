@@ -69,7 +69,10 @@ class AuthManager: ObservableObject {
 
 private enum KeychainHelper {
     static func save(key: String, value: String) {
-        guard let data = value.data(using: .utf8) else { return }
+        guard let data = value.data(using: .utf8) else {
+            print("⚠️ Keychain: Failed to convert value to data")
+            return
+        }
 
         // Delete any existing item
         delete(key: key)
@@ -82,7 +85,15 @@ private enum KeychainHelper {
             kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         ]
 
-        SecItemAdd(query as CFDictionary, nil)
+        let status = SecItemAdd(query as CFDictionary, nil)
+        if status == errSecSuccess {
+            print("✅ Keychain: Saved token successfully")
+        } else {
+            print("❌ Keychain: Failed to save token, status: \(status)")
+            // Fallback to UserDefaults for simulator
+            UserDefaults.standard.set(value, forKey: key)
+            print("📦 UserDefaults: Saved token as fallback")
+        }
     }
 
     static func get(key: String) -> String? {
@@ -96,13 +107,21 @@ private enum KeychainHelper {
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
 
-        guard status == errSecSuccess,
-              let data = result as? Data,
-              let string = String(data: data, encoding: .utf8) else {
-            return nil
+        if status == errSecSuccess,
+           let data = result as? Data,
+           let string = String(data: data, encoding: .utf8) {
+            print("✅ Keychain: Retrieved token")
+            return string
         }
 
-        return string
+        // Fallback to UserDefaults
+        if let fallback = UserDefaults.standard.string(forKey: key) {
+            print("📦 UserDefaults: Retrieved token from fallback")
+            return fallback
+        }
+
+        print("⚠️ Keychain: No token found, status: \(status)")
+        return nil
     }
 
     static func delete(key: String) {
@@ -112,5 +131,6 @@ private enum KeychainHelper {
         ]
 
         SecItemDelete(query as CFDictionary)
+        UserDefaults.standard.removeObject(forKey: key)
     }
 }

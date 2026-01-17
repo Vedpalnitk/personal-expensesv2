@@ -9,6 +9,7 @@ import SwiftData
 @main
 struct SparrowExpensesApp: App {
     @AppStorage("appearance") private var appearance = "dark"
+    @StateObject private var authManager = AuthManager.shared
 
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -38,9 +39,25 @@ struct SparrowExpensesApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            RootView()
+                .environmentObject(authManager)
                 .preferredColorScheme(colorScheme)
         }
         .modelContainer(sharedModelContainer)
+    }
+}
+
+// MARK: - Root View
+struct RootView: View {
+    @EnvironmentObject var authManager: AuthManager
+
+    var body: some View {
+        Group {
+            if authManager.isAuthenticated {
+                MainTabView()
+            } else {
+                LoginView()
+            }
+        }
     }
 }

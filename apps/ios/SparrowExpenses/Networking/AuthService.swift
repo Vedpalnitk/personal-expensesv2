@@ -27,13 +27,17 @@ actor AuthService {
 
         // Store token and update auth state
         if let token = response.token {
+            print("🔐 Login successful - Token received: \(String(token.prefix(10)))...")
             await MainActor.run {
                 AuthManager.shared.setSession(
                     user: response.user,
                     folio: nil,
                     token: token
                 )
+                print("🔐 Token stored in AuthManager: \(AuthManager.shared.token != nil)")
             }
+        } else {
+            print("⚠️ Login response has no token!")
         }
 
         return response

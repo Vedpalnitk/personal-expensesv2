@@ -7,13 +7,35 @@ import SwiftUI
 import SwiftData
 
 struct SettingsView: View {
+    @EnvironmentObject var authManager: AuthManager
     @AppStorage("currency") private var currency = "USD"
     @AppStorage("enableNotifications") private var enableNotifications = true
     @AppStorage("appearance") private var appearance = "system"
+    @State private var showingLogoutAlert = false
 
     var body: some View {
         NavigationStack {
             List {
+                // User Account Section
+                if let user = authManager.currentUser {
+                    Section("Account") {
+                        HStack(spacing: 12) {
+                            Image(systemName: "person.circle.fill")
+                                .font(.system(size: 40))
+                                .foregroundStyle(.cyan)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(user.name ?? "User")
+                                    .font(.headline)
+                                Text(user.email)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+
                 Section("General") {
                     Picker("Currency", selection: $currency) {
                         Text("USD ($)").tag("USD")
@@ -182,8 +204,31 @@ struct SettingsView: View {
                         Text("Terms of Service")
                     }
                 }
+
+                Section {
+                    Button(role: .destructive) {
+                        showingLogoutAlert = true
+                    } label: {
+                        HStack {
+                            Spacer()
+                            Text("Sign Out")
+                                .fontWeight(.medium)
+                            Spacer()
+                        }
+                    }
+                }
             }
             .navigationTitle("Settings")
+            .alert("Sign Out", isPresented: $showingLogoutAlert) {
+                Button("Cancel", role: .cancel) { }
+                Button("Sign Out", role: .destructive) {
+                    Task {
+                        try? await AuthService.shared.logout()
+                    }
+                }
+            } message: {
+                Text("Are you sure you want to sign out?")
+            }
         }
     }
 }
@@ -330,5 +375,6 @@ struct AddBudgetView: View {
 
 #Preview {
     SettingsView()
+        .environmentObject(AuthManager.shared)
         .modelContainer(for: [Budget.self, Category.self], inMemory: true)
 }

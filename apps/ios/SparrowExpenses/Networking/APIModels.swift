@@ -145,17 +145,13 @@ struct APIExpense: Codable, Identifiable {
     let amount: Double
     let currency: Currency
     let date: Date
-    let categoryId: String?
-    let category: APIExpenseCategory?
+    let category: String?  // Category name as string
     let accountId: String?
-    let goalId: String?
-    let attachmentKeys: [String]?
-    let attachmentUrl: String?
+    let accountName: String?
+    let notes: String?
     let recurrence: Recurrence?
     let recurrenceEndDate: Date?
     let recurrenceCount: Int?
-    let createdAt: Date?
-    let updatedAt: Date?
 }
 
 struct APIExpenseCategory: Codable, Identifiable {
@@ -208,12 +204,23 @@ struct APIIncome: Codable, Identifiable {
     let description: String
     let amount: Double
     let currency: Currency
-    let date: Date
+    let receivedDate: String  // Date string from API
     let categoryId: String?
-    let category: APITransactionCategory?
+    let categoryName: String?
+    let categorySlug: String?
     let accountId: String?
+    let accountName: String?
+    let notes: String?
     let recurrence: Recurrence?
-    let createdAt: Date?
+    let recurrenceEndDate: Date?
+    let recurrenceCount: Int?
+
+    // Computed property to get Date
+    var date: Date {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        return formatter.date(from: receivedDate) ?? Date()
+    }
 }
 
 struct APITransactionCategory: Codable, Identifiable {
@@ -352,17 +359,21 @@ struct GoalsResponse: Codable {
 
 struct APILedgerEntry: Codable, Identifiable {
     let id: String
-    let type: LedgerEntryType
+    let kind: String  // "INCOME", "EXPENSE", etc.
     let description: String
     let amount: Double
     let currency: Currency
-    let date: Date
-    let categoryName: String?
-    let accountName: String?
-    let expenseId: String?
-    let incomeId: String?
-    let investmentId: String?
-    let transferId: String?
+    let dateLabel: Date
+    let dateValue: Date?
+    let category: String?
+    let paidBy: String?
+    let notes: String?
+
+    // Convenience accessors
+    var date: Date { dateLabel }
+    var type: LedgerEntryType {
+        LedgerEntryType(rawValue: kind) ?? .EXPENSE
+    }
 }
 
 struct LedgerResponse: Codable {
@@ -392,7 +403,15 @@ struct MetadataCategories: Codable {
 }
 
 struct MetadataCurrencies: Codable {
+    let available: [Currency]?
+    let selected: SelectedCurrencies?
+
+    // Convenience accessors
+    var primary: Currency { selected?.primary ?? .USD }
+    var secondary: Currency? { selected?.secondary }
+}
+
+struct SelectedCurrencies: Codable {
     let primary: Currency
     let secondary: Currency?
-    let available: [Currency]?
 }
