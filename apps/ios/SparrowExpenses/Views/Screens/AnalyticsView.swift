@@ -102,7 +102,7 @@ struct AnalyticsView: View {
                 }
             }
             .navigationTitle("Analytics")
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarColorScheme(isDarkMode ? .dark : .light, for: .navigationBar)
         }
     }
 

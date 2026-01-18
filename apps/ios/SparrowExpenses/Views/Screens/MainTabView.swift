@@ -11,40 +11,64 @@ struct MainTabView: View {
 
     private var isDarkMode: Bool { colorScheme == .dark }
 
+    init() {
+        let attributes = [NSAttributedString.Key.font: UIFont.systemFont(ofSize: 10, weight: .semibold)]
+        UITabBarItem.appearance().setTitleTextAttributes(attributes, for: .normal)
+        UITabBarItem.appearance().setTitleTextAttributes(attributes, for: .selected)
+        UITabBarItem.appearance().titlePositionAdjustment = UIOffset(horizontal: 0, vertical: -2)
+    }
+
     enum Tab: Hashable {
         case dashboard
+        case income
         case expenses
-        case analytics
-        case settings
+        case moneyflow
+        case goals
     }
 
     var body: some View {
         TabView(selection: $selectedTab) {
             DashboardView()
                 .tabItem {
-                    Label("Dashboard", systemImage: "house.fill")
+                    tabItem(label: "Dashboard", systemImage: "chart.line.uptrend.xyaxis")
                 }
                 .tag(Tab.dashboard)
 
-            ExpensesListView()
+            IncomeView()
                 .tabItem {
-                    Label("Expenses", systemImage: "list.bullet.rectangle.fill")
+                    tabItem(label: "Income", systemImage: "piggybank")
+                }
+                .tag(Tab.income)
+
+            ExpensesView()
+                .tabItem {
+                    tabItem(label: "Expenses", systemImage: "list.clipboard")
                 }
                 .tag(Tab.expenses)
 
-            AnalyticsView()
+            MoneyFlowView()
                 .tabItem {
-                    Label("Analytics", systemImage: "chart.pie.fill")
+                    tabItem(label: "Moneyflow", systemImage: "arrow.left.arrow.right")
                 }
-                .tag(Tab.analytics)
+                .tag(Tab.moneyflow)
 
-            SettingsView()
+            GoalsView()
                 .tabItem {
-                    Label("Settings", systemImage: "gearshape.fill")
+                    tabItem(label: "Goals", systemImage: "target")
                 }
-                .tag(Tab.settings)
+                .tag(Tab.goals)
         }
         .tint(Color(hex: "38bdf8") ?? .cyan)
+    }
+
+    @ViewBuilder
+    private func tabItem(label: String, systemImage: String) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: systemImage)
+                .font(.system(size: 16, weight: .regular))
+            Text(label)
+                .font(.system(size: 10, weight: .semibold))
+        }
     }
 }
 

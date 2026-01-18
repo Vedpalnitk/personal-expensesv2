@@ -13,6 +13,7 @@ struct ExpensesListView: View {
     @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
 
     @State private var showingAddExpense = false
+    @State private var showingProfile = false
     @State private var searchText = ""
     @State private var selectedExpense: Expense?
 
@@ -59,10 +60,10 @@ struct ExpensesListView: View {
                 }
             }
             .navigationTitle("Expenses")
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarColorScheme(isDarkMode ? .dark : .light, for: .navigationBar)
             .searchable(text: $searchText, prompt: "Search expenses")
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
                     Button {
                         showingAddExpense = true
                     } label: {
@@ -70,10 +71,21 @@ struct ExpensesListView: View {
                             .font(.title2)
                             .foregroundStyle(accentCyan)
                     }
+
+                    Button {
+                        showingProfile = true
+                    } label: {
+                        Image(systemName: "person.crop.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(accentCyan)
+                    }
                 }
             }
             .sheet(isPresented: $showingAddExpense) {
                 AddExpenseView()
+            }
+            .sheet(isPresented: $showingProfile) {
+                SettingsView()
             }
             .sheet(item: $selectedExpense) { expense in
                 ExpenseDetailView(expense: expense)

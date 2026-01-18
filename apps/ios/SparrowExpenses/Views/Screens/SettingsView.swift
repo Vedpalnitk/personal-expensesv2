@@ -77,6 +77,56 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
+                        DesignSystemV7View()
+                    } label: {
+                        HStack {
+                            Label("Design System", systemImage: "circle.lefthalf.filled")
+
+                            Spacer()
+
+                            Text("v7")
+                                .font(.caption)
+                                .fontWeight(.bold)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(
+                                    LinearGradient(
+                                        colors: [.cyan, .blue],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    ).opacity(0.5),
+                                    in: Capsule()
+                                )
+                                .foregroundStyle(.white)
+                        }
+                    }
+
+                    NavigationLink {
+                        DesignSystemV6View()
+                    } label: {
+                        HStack {
+                            Label("Design System", systemImage: "sparkles")
+
+                            Spacer()
+
+                            Text("v6")
+                                .font(.caption)
+                                .fontWeight(.bold)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(
+                                    LinearGradient(
+                                        colors: [.orange, .cyan],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    ).opacity(0.35),
+                                    in: Capsule()
+                                )
+                                .foregroundStyle(.orange)
+                        }
+                    }
+
+                    NavigationLink {
                         DesignSystemV5View()
                     } label: {
                         HStack {
@@ -189,7 +239,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Design")
                 } footer: {
-                    Text("V5: Day/Night theme with blue sky light mode and night sky dark mode.")
+                    Text("V7: Bright sky light mode with graphite glass dark mode. V6: Web platform glass panels and pastel gradients. V5: Day/Night theme with blue sky light mode and night sky dark mode.")
                 }
 
                 Section("About") {

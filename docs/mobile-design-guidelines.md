@@ -7,6 +7,57 @@ Mobile-first guidelines based on the current web experience and visual tokens in
 - Guided clarity: one primary insight per card, one action per surface.
 - Secure by design: glass, blur, soft borders for privacy cues.
 - Motion with meaning: fade + rise for data arrival, no playful bounce.
+- Mobile first: simplified journey, fewer visible actions, single-column layouts.
+
+---
+
+## Mobile product journey (simplified)
+
+1) **Dashboard**: single primary tile per session (net worth + currency switcher).
+2) **Income**: overview → cadence + mix → savings summary → ledger.
+3) **Expenses**: overview → budget breakdown → ledger.
+4) **Moneyflow**: summary → sankey or flow list (read-only).
+5) **Goals**: overview → goals list with filters.
+
+Rule: Each screen has a single top-level hero tile + two supporting tiles max. Avoid multi-column layouts on phones.
+
+---
+
+## Navigation
+
+- Bottom tab bar (5): Dashboard, Income, Expenses, Moneyflow, Goals.
+- Profile icon top-right on every primary screen.
+- Labels are compact (10–11 pt), icons are regular weight.
+
+---
+
+## Mobile layout patterns
+
+- Single column only; no two-column grids on phones.
+- Section spacing: 16 pt between tiles, 12 pt inside tiles.
+- Action pills are horizontal scroll when overflow.
+- Filters are stacked pills (no long horizontal bars).
+- Tables become card rows (title + metadata + amount).
+
+---
+
+## Screen-specific guidance
+
+### Goals (mobile)
+- Overview tile: stack three sub-cards vertically (funding, average progress, pipeline).
+- Goals list: single column cards, each with progress ring, status badge, funding bar, and 2–4 metadata rows.
+- Filters: vertical stack (status, type). Keep labels short.
+- Primary action: “Add goal” pill in the Goals tile header.
+
+### Expenses (mobile)
+- Overview tile: 2x2 stat cards (single column stack on compact width).
+- Budget breakdown: cashflow summary + group bars stacked.
+- Ledger: filters as stacked pills + search + rows.
+
+### Income (mobile)
+- Overview tile: 2x2 stat cards (single column stack on compact width).
+- Cadence + mix: stacked charts.
+- Ledger: filters + search + rows.
 
 ---
 

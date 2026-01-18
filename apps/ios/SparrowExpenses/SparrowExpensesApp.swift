@@ -8,7 +8,7 @@ import SwiftData
 
 @main
 struct SparrowExpensesApp: App {
-    @AppStorage("appearance") private var appearance = "dark"
+    @AppStorage("appearance") private var appearance = "system"
     @StateObject private var authManager = AuthManager.shared
 
     var sharedModelContainer: ModelContainer = {
@@ -50,6 +50,7 @@ struct SparrowExpensesApp: App {
 // MARK: - Root View
 struct RootView: View {
     @EnvironmentObject var authManager: AuthManager
+    @AppStorage("appearance") private var appearance = "light"
 
     var body: some View {
         Group {
@@ -57,6 +58,11 @@ struct RootView: View {
                 MainTabView()
             } else {
                 LoginView()
+            }
+        }
+        .onAppear {
+            if appearance == "system" {
+                appearance = "light"
             }
         }
     }

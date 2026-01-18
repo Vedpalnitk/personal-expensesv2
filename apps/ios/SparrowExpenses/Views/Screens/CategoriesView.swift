@@ -43,7 +43,7 @@ struct CategoriesView: View {
             }
         }
         .navigationTitle("Categories")
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarColorScheme(isDarkMode ? .dark : .light, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {

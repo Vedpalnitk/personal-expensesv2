@@ -701,6 +701,13 @@ struct LayeredTileV5<Content: View>: View {
                     .fill(variant.gradient(isDark: isDarkMode))
                     .opacity(bgOpacity)
 
+                if !isDarkMode {
+                    DotGridBackground(color: Color.white.opacity(0.25), dotSize: 2, spacing: 12)
+                        .blendMode(.softLight)
+                        .opacity(0.5)
+                        .clipShape(RoundedRectangle(cornerRadius: DesignTokensV5.Radius.lg))
+                }
+
                 // Glass overlay for liquid effect
                 if variant == .glass {
                     RoundedRectangle(cornerRadius: DesignTokensV5.Radius.lg)
@@ -731,6 +738,30 @@ struct LayeredTileV5<Content: View>: View {
             x: 0,
             y: depth.shadowY
         )
+    }
+}
+
+struct DotGridBackground: View {
+    let color: Color
+    let dotSize: CGFloat
+    let spacing: CGFloat
+
+    var body: some View {
+        GeometryReader { proxy in
+            Canvas { context, size in
+                let dot = Path(ellipseIn: CGRect(origin: .zero, size: CGSize(width: dotSize, height: dotSize)))
+                var x: CGFloat = 0
+                while x <= size.width {
+                    var y: CGFloat = 0
+                    while y <= size.height {
+                        context.fill(dot.applying(CGAffineTransform(translationX: x, y: y)), with: .color(color))
+                        y += spacing
+                    }
+                    x += spacing
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+        }
     }
 }
 

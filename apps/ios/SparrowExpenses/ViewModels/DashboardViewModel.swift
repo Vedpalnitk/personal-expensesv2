@@ -19,6 +19,7 @@ class DashboardViewModel: ObservableObject {
     @Published var accounts: [APIAccount] = []
     @Published var ledgerEntries: [APILedgerEntry] = []
     @Published var primaryCurrency: Currency = .USD
+    @Published var secondaryCurrency: Currency?
 
     @Published var isLoading = false
     @Published var errorMessage: String?
@@ -141,6 +142,113 @@ class DashboardViewModel: ObservableObject {
         accounts.reduce(0) { $0 + ($1.balance ?? 0) }
     }
 
+    var preferredCurrencies: [Currency] {
+        var currencies = [primaryCurrency]
+        if let secondaryCurrency, secondaryCurrency != primaryCurrency {
+            currencies.append(secondaryCurrency)
+        }
+        return currencies
+    }
+
+    struct NetWorthEntry: Identifiable {
+        let id: String
+        let currency: Currency
+        let cash: Double
+        let due: Double
+        let net: Double
+    }
+
+    struct NetWorthTrend: Identifiable {
+        let id: String
+        let currency: Currency
+        let values: [Double]
+        let dates: [Date]
+        let change: Double
+        let changePct: Double
+    }
+
+    var netWorthByCurrency: [NetWorthEntry] {
+        preferredCurrencies.map { currency in
+            let cash = accounts
+                .filter { $0.currency == currency && $0.category != .CREDIT_CARD }
+                .reduce(0) { $0 + ($1.balance ?? 0) }
+            let due = accounts
+                .filter { $0.currency == currency && $0.category == .CREDIT_CARD }
+                .reduce(0) { $0 + ($1.balance ?? 0) }
+            return NetWorthEntry(
+                id: currency.rawValue,
+                currency: currency,
+                cash: cash,
+                due: due,
+                net: cash - due
+            )
+        }
+    }
+
+    var netWorthTrends: [NetWorthTrend] {
+        let months = recentMonthStarts(count: 6)
+        let monthKeys = months.map(monthKey)
+
+        return netWorthByCurrency.map { entry in
+            var flowMap: [String: Double] = [:]
+            ledgerEntries
+                .filter { $0.currency == entry.currency && $0.kind != "TRANSFER" }
+                .forEach { row in
+                    let date = row.dateValue ?? row.date
+                    let key = monthKey(date)
+                    let delta: Double
+                    switch row.kind {
+                    case "INCOME":
+                        delta = row.amount
+                    case "EXPENSE", "INVESTMENT":
+                        delta = -row.amount
+                    default:
+                        delta = 0
+                    }
+                    flowMap[key, default: 0] += delta
+                }
+
+            var values = Array(repeating: 0.0, count: months.count)
+            if let lastIndex = values.indices.last {
+                values[lastIndex] = entry.net
+                for index in stride(from: lastIndex - 1, through: 0, by: -1) {
+                    let nextKey = monthKeys[index + 1]
+                    let delta = flowMap[nextKey] ?? 0
+                    values[index] = values[index + 1] - delta
+                }
+            }
+
+            let previous = values.count > 1 ? values[values.count - 2] : entry.net
+            let change = entry.net - previous
+            let changePct = previous == 0 ? 0 : (change / abs(previous)) * 100
+
+            return NetWorthTrend(
+                id: entry.currency.rawValue,
+                currency: entry.currency,
+                values: values,
+                dates: months,
+                change: change,
+                changePct: changePct
+            )
+        }
+    }
+
+    private func recentMonthStarts(count: Int) -> [Date] {
+        let calendar = Calendar.current
+        let now = Date()
+        let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) ?? now
+        return (0..<count).compactMap { offset in
+            calendar.date(byAdding: .month, value: -(count - 1 - offset), to: startOfMonth)
+        }
+    }
+
+    private func monthKey(_ date: Date) -> String {
+        let calendar = Calendar.current
+        let year = calendar.component(.year, from: date)
+        let month = calendar.component(.month, from: date)
+        return "\(year)-\(month)"
+    }
+
     // MARK: - Data Loading
 
     func loadDashboardData() async {
@@ -182,6 +290,7 @@ class DashboardViewModel: ObservableObject {
 
             if let currencies = metadataResponse.currencies {
                 self.primaryCurrency = currencies.primary
+                self.secondaryCurrency = currencies.secondary
             }
 
             // Fetch budgets with the correct currency

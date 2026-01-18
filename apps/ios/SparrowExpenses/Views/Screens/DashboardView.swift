@@ -14,6 +14,8 @@ struct DashboardView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var showingAddExpense = false
+    @State private var showingProfile = false
+    @State private var selectedNetWorthCurrency: Currency?
 
     private var isDarkMode: Bool { colorScheme == .dark }
 
@@ -59,6 +61,23 @@ struct DashboardView: View {
         useDummyData ? .USD : viewModel.primaryCurrency
     }
 
+    private var displayNetWorthEntries: [DashboardViewModel.NetWorthEntry] {
+        useDummyData ? dummyNetWorthEntries : viewModel.netWorthByCurrency
+    }
+
+    private var displayNetWorthTrends: [DashboardViewModel.NetWorthTrend] {
+        useDummyData ? dummyNetWorthTrends : viewModel.netWorthTrends
+    }
+
+    private var displayNetWorthCurrencies: [Currency] {
+        useDummyData ? [.USD, .INR] : viewModel.preferredCurrencies
+    }
+
+    private var visibleNetWorthEntries: [DashboardViewModel.NetWorthEntry] {
+        guard let selectedNetWorthCurrency else { return displayNetWorthEntries }
+        return displayNetWorthEntries.filter { $0.currency == selectedNetWorthCurrency }
+    }
+
     private var displayDailyExpenses: [(Date, Double)] {
         if useDummyData {
             let calendar = Calendar.current
@@ -100,6 +119,37 @@ struct DashboardView: View {
         [.cyan, .purple, .pink, .orange, .green, .blue, .red, .yellow]
     }
 
+    private var dummyNetWorthEntries: [DashboardViewModel.NetWorthEntry] {
+        [
+            DashboardViewModel.NetWorthEntry(id: "USD", currency: .USD, cash: 7_250, due: 1_420, net: 5_830),
+            DashboardViewModel.NetWorthEntry(id: "INR", currency: .INR, cash: 420_000, due: 65_000, net: 355_000)
+        ]
+    }
+
+    private var dummyNetWorthTrends: [DashboardViewModel.NetWorthTrend] {
+        let months = recentMonthStarts(count: 6)
+        let usdValues: [Double] = [5_200, 5_350, 5_480, 5_610, 5_720, 5_830]
+        let inrValues: [Double] = [310_000, 320_000, 332_000, 341_000, 350_000, 355_000]
+        return [
+            DashboardViewModel.NetWorthTrend(
+                id: "USD",
+                currency: .USD,
+                values: usdValues,
+                dates: months,
+                change: (usdValues.last ?? 0) - (usdValues.dropLast().last ?? 0),
+                changePct: percentChange(current: usdValues.last ?? 0, previous: usdValues.dropLast().last ?? 0)
+            ),
+            DashboardViewModel.NetWorthTrend(
+                id: "INR",
+                currency: .INR,
+                values: inrValues,
+                dates: months,
+                change: (inrValues.last ?? 0) - (inrValues.dropLast().last ?? 0),
+                changePct: percentChange(current: inrValues.last ?? 0, previous: inrValues.dropLast().last ?? 0)
+            )
+        ]
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -112,23 +162,8 @@ struct DashboardView: View {
                     // Show dashboard with real data or dummy data as fallback
                     ScrollView {
                         VStack(spacing: 16) {
-                            // Row 1: Balance Card
-                            balanceTile
-
-                            // Row 2: Quick Stats
-                            quickStatsTile
-
-                            // Row 3: Spending Trend (7 days) - always show with dummy data
-                            spendingTrendTile
-
-                            // Row 4: Category Breakdown - always show with dummy data
-                            categoryBreakdownTile
-
-                            // Row 5: Budget Progress - always show with dummy data
-                            budgetProgressTile
-
-                            // Row 6: Recent Transactions
-                            recentTransactionsTile
+                            // Row 1: Dual Currency Snapshot
+                            netWorthTile
                         }
                         .padding()
                     }
@@ -138,9 +173,9 @@ struct DashboardView: View {
                 }
             }
             .navigationTitle("Dashboard")
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarColorScheme(isDarkMode ? .dark : .light, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
                     Button {
                         showingAddExpense = true
                     } label: {
@@ -148,10 +183,21 @@ struct DashboardView: View {
                             .font(.title2)
                             .foregroundStyle(accentCyan)
                     }
+
+                    Button {
+                        showingProfile = true
+                    } label: {
+                        Image(systemName: "person.crop.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(accentCyan)
+                    }
                 }
             }
             .sheet(isPresented: $showingAddExpense) {
                 AddExpenseView()
+            }
+            .sheet(isPresented: $showingProfile) {
+                SettingsView()
             }
             .task {
                 await viewModel.loadDashboardData()
@@ -342,6 +388,110 @@ struct DashboardView: View {
             RoundedRectangle(cornerRadius: 16)
                 .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
         )
+    }
+
+    // MARK: - Dual Currency Net Worth Tile
+    private var netWorthTile: some View {
+        LayeredTileV5(variant: tileVariant, depth: .level3, isDarkMode: isDarkMode) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("OVERALL NET WORTH")
+                        .font(DesignTokensV5.Typography.micro)
+                        .tracking(2)
+                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+
+                    Text("Multi-currency snapshot")
+                        .font(DesignTokensV5.Typography.bodySmall)
+                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                }
+
+                Spacer()
+
+                if displayNetWorthCurrencies.count > 1 {
+                    currencySwitcher(options: displayNetWorthCurrencies)
+                }
+            }
+
+            VStack(spacing: 12) {
+                ForEach(visibleNetWorthEntries) { entry in
+                    let trend = displayNetWorthTrends.first { $0.currency == entry.currency }
+                    let delta = trend?.change ?? 0
+                    let deltaPct = trend?.changePct ?? 0
+                    let deltaIsPositive = delta >= 0
+                    let deltaColor = deltaIsPositive ? DesignTokensV5.Colors.positive : DesignTokensV5.Colors.negative
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text(entry.currency.rawValue)
+                                .font(DesignTokensV5.Typography.micro)
+                                .tracking(2)
+                                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+
+                            Spacer()
+
+                            Text("\(deltaIsPositive ? "+" : "")\(String(format: "%.1f", deltaPct))% · MoM")
+                                .font(DesignTokensV5.Typography.labelSmall)
+                                .foregroundStyle(deltaColor)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(deltaColor.opacity(0.18), in: Capsule())
+                        }
+
+                        Text(formatCurrency(entry.net, currency: entry.currency))
+                            .font(DesignTokensV5.Typography.h2)
+                            .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+
+                        Text("Cash \(formatCurrency(entry.cash, currency: entry.currency)) · Liabilities \(formatCurrency(entry.due, currency: entry.currency))")
+                            .font(DesignTokensV5.Typography.labelSmall)
+                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+
+                        if let trend {
+                            Chart(trendPoints(trend)) { point in
+                                AreaMark(
+                                    x: .value("Month", point.date),
+                                    y: .value("Net", point.value)
+                                )
+                                .foregroundStyle(
+                                    LinearGradient(
+                                        colors: [DesignTokensV5.Colors.info.opacity(0.4), .clear],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+
+                                LineMark(
+                                    x: .value("Month", point.date),
+                                    y: .value("Net", point.value)
+                                )
+                                .interpolationMethod(.catmullRom)
+                                .lineStyle(StrokeStyle(lineWidth: 2))
+                                .foregroundStyle(DesignTokensV5.Colors.info)
+                            }
+                            .frame(height: 70)
+                            .chartXAxis(.hidden)
+                            .chartYAxis(.hidden)
+                        }
+                    }
+                    .padding(12)
+                    .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 16))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
+                    )
+                }
+            }
+        }
+        .onAppear {
+            if selectedNetWorthCurrency == nil {
+                selectedNetWorthCurrency = displayNetWorthCurrencies.first
+            }
+        }
+        .onChange(of: displayNetWorthCurrencies) { _, newValue in
+            guard let first = newValue.first else { return }
+            if selectedNetWorthCurrency == nil || !newValue.contains(selectedNetWorthCurrency ?? first) {
+                selectedNetWorthCurrency = first
+            }
+        }
     }
 
     // MARK: - Spending Trend Tile (V5 Aurora)
@@ -627,6 +777,66 @@ struct DashboardView: View {
     }
 
     // MARK: - Helpers
+    private struct NetWorthTrendPoint: Identifiable {
+        let id: Int
+        let date: Date
+        let value: Double
+    }
+
+    private func trendPoints(_ trend: DashboardViewModel.NetWorthTrend) -> [NetWorthTrendPoint] {
+        trend.values.enumerated().map { index, value in
+            let date = trend.dates.indices.contains(index) ? trend.dates[index] : Date()
+            return NetWorthTrendPoint(id: index, date: date, value: value)
+        }
+    }
+
+    private func recentMonthStarts(count: Int) -> [Date] {
+        let calendar = Calendar.current
+        let now = Date()
+        let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) ?? now
+        return (0..<count).compactMap { offset in
+            calendar.date(byAdding: .month, value: -(count - 1 - offset), to: startOfMonth)
+        }
+    }
+
+    private func percentChange(current: Double, previous: Double) -> Double {
+        previous == 0 ? 0 : (current - previous) / abs(previous) * 100
+    }
+
+    private func currencySwitcher(options: [Currency]) -> some View {
+        HStack(spacing: 4) {
+            ForEach(options, id: \.self) { currency in
+                let isSelected = currency == (selectedNetWorthCurrency ?? options.first)
+                Button {
+                    selectedNetWorthCurrency = currency
+                } label: {
+                    Text(currency.rawValue)
+                        .font(.system(size: 10, weight: .semibold))
+                        .textCase(.uppercase)
+                        .tracking(2)
+                        .foregroundStyle(isSelected ? DesignTokensV5.Colors.positive : DesignTokensV5.Colors.muted(isDarkMode))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(
+                            isSelected ? DesignTokensV5.Colors.positive.opacity(0.2) : Color.clear,
+                            in: Capsule()
+                        )
+                        .overlay(
+                            Capsule()
+                                .stroke(isSelected ? DesignTokensV5.Colors.positive.opacity(0.7) : Color.clear, lineWidth: 1)
+                        )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: Capsule())
+        .overlay(
+            Capsule()
+                .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
+        )
+    }
+
     private func formatCurrency(_ amount: Double, currency: Currency) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
