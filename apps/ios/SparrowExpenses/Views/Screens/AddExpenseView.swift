@@ -78,7 +78,7 @@ struct AddExpenseView: View {
                     Button("Save") {
                         saveExpense()
                     }
-                    .fontWeight(.semibold)
+                    .fontWeight(.light)
                     .disabled(!isValid)
                 }
             }

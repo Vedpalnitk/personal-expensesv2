@@ -251,18 +251,18 @@ struct DesignTokensV5 {
 
     // MARK: - Typography (SF Pro Medium style)
     struct Typography {
-        static let displayXL = Font.system(size: 56, weight: .medium, design: .rounded)
-        static let displayLarge = Font.system(size: 42, weight: .medium, design: .rounded)
-        static let displayMedium = Font.system(size: 32, weight: .medium, design: .rounded)
-        static let h1 = Font.system(size: 28, weight: .semibold, design: .default)
-        static let h2 = Font.system(size: 22, weight: .medium, design: .default)
-        static let h3 = Font.system(size: 18, weight: .medium, design: .default)
+        static let displayXL = Font.system(size: 56, weight: .light, design: .rounded)
+        static let displayLarge = Font.system(size: 42, weight: .light, design: .rounded)
+        static let displayMedium = Font.system(size: 32, weight: .light, design: .rounded)
+        static let h1 = Font.system(size: 28, weight: .light, design: .default)
+        static let h2 = Font.system(size: 22, weight: .light, design: .default)
+        static let h3 = Font.system(size: 18, weight: .light, design: .default)
         static let bodyLarge = Font.system(size: 17, weight: .regular, design: .default)
         static let body = Font.system(size: 15, weight: .regular, design: .default)
         static let bodySmall = Font.system(size: 13, weight: .regular, design: .default)
-        static let label = Font.system(size: 11, weight: .medium, design: .default)
-        static let labelSmall = Font.system(size: 10, weight: .medium, design: .default)
-        static let micro = Font.system(size: 9, weight: .semibold, design: .default)
+        static let label = Font.system(size: 11, weight: .light, design: .default)
+        static let labelSmall = Font.system(size: 10, weight: .light, design: .default)
+        static let micro = Font.system(size: 9, weight: .light, design: .default)
     }
 
     // MARK: - Spacing & Radius
@@ -886,7 +886,7 @@ struct ThemeToggleV5: View {
                         .frame(width: 24, height: 24)
                         .overlay {
                             Image(systemName: isDarkMode ? "moon.stars.fill" : "sun.max.fill")
-                                .font(.system(size: 12, weight: .bold))
+                                .font(.system(size: 12, weight: .light))
                                 .foregroundStyle(.white)
                         }
                         .shadow(color: isDarkMode ? .black.opacity(0.5) : DesignTokensV5.Colors.info.opacity(0.6), radius: 4)
@@ -1272,7 +1272,7 @@ struct ChartsSectionV5: View {
 
                                 Text("$\(Int(item.amount))")
                                     .font(DesignTokensV5.Typography.bodySmall)
-                                    .fontWeight(.medium)
+                                    .fontWeight(.light)
                                     .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
                             }
                         }
@@ -1500,7 +1500,7 @@ struct ProgressRingV5: View {
 
                 Text("\(Int(progress * 100))%")
                     .font(DesignTokensV5.Typography.label)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
             }
             .frame(width: 70, height: 70)
@@ -1511,7 +1511,7 @@ struct ProgressRingV5: View {
 
             Text(value)
                 .font(DesignTokensV5.Typography.bodySmall)
-                .fontWeight(.semibold)
+                .fontWeight(.light)
                 .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
         }
         .frame(maxWidth: .infinity)
@@ -1618,7 +1618,7 @@ struct TransactionRowV5: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(isIncome ? "+$\(String(format: "%.2f", amount))" : "-$\(String(format: "%.2f", abs(amount)))")
                     .font(DesignTokensV5.Typography.body)
-                    .fontWeight(.semibold)
+                    .fontWeight(.light)
                     .foregroundStyle(isIncome ? DesignTokensV5.Colors.positive : DesignTokensV5.Colors.negative)
 
                 Text(date)
@@ -1712,7 +1712,7 @@ struct MetricCardV5: View {
                     Spacer()
 
                     Image(systemName: icon)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 14, weight: .light))
                         .foregroundStyle(color)
                         .frame(width: 32, height: 32)
                         .background(color.opacity(isDarkMode ? 0.25 : 0.2), in: RoundedRectangle(cornerRadius: 10))
@@ -1734,7 +1734,7 @@ struct PrimaryButtonV5: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 14, weight: .light))
             Text(title)
                 .font(DesignTokensV5.Typography.label)
         }
@@ -1761,7 +1761,7 @@ struct SecondaryButtonV5: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 14, weight: .light))
             Text(title)
                 .font(DesignTokensV5.Typography.label)
         }

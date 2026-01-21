@@ -60,12 +60,12 @@ struct DesignTokens {
         static let caption2 = Font.caption2
 
         // Custom Display
-        static let displayLarge = Font.system(size: 48, weight: .bold, design: .rounded)
-        static let displayMedium = Font.system(size: 36, weight: .bold, design: .rounded)
-        static let displaySmall = Font.system(size: 28, weight: .bold, design: .rounded)
-        static let moneyLarge = Font.system(size: 42, weight: .bold, design: .rounded)
-        static let moneyMedium = Font.system(size: 32, weight: .semibold, design: .rounded)
-        static let moneySmall = Font.system(size: 24, weight: .medium, design: .rounded)
+        static let displayLarge = Font.system(size: 48, weight: .light, design: .rounded)
+        static let displayMedium = Font.system(size: 36, weight: .light, design: .rounded)
+        static let displaySmall = Font.system(size: 28, weight: .light, design: .rounded)
+        static let moneyLarge = Font.system(size: 42, weight: .light, design: .rounded)
+        static let moneyMedium = Font.system(size: 32, weight: .light, design: .rounded)
+        static let moneySmall = Font.system(size: 24, weight: .light, design: .rounded)
     }
 
     // MARK: Spacing
@@ -161,13 +161,13 @@ struct DesignSystemView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("PENNYWISE")
                         .font(.caption)
-                        .fontWeight(.bold)
+                        .fontWeight(.light)
                         .tracking(2)
                         .foregroundStyle(.secondary)
 
                     Text("Design System")
                         .font(.title)
-                        .fontWeight(.bold)
+                        .fontWeight(.light)
                 }
 
                 Spacer()
@@ -179,7 +179,7 @@ struct DesignSystemView: View {
 
                     Text("1.0")
                         .font(.title2)
-                        .fontWeight(.bold)
+                        .fontWeight(.light)
                         .foregroundStyle(.blue)
                 }
             }
@@ -296,7 +296,7 @@ struct OverviewSection: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Pennywise")
                         .font(.title2)
-                        .fontWeight(.bold)
+                        .fontWeight(.light)
 
                     Text("Personal Expense Tracker")
                         .font(.subheadline)
@@ -448,7 +448,7 @@ struct ColorsSection: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("SEMANTIC COLORS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 HStack(spacing: 12) {
@@ -465,7 +465,7 @@ struct ColorsSection: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("CATEGORY PALETTE")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 16) {
@@ -489,7 +489,7 @@ struct ColorsSection: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("NEUTRAL PALETTE")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 VStack(spacing: 8) {
@@ -525,13 +525,13 @@ struct ComponentsSection: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("BUTTONS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 HStack(spacing: 12) {
                     Button {} label: {
                         Text("Primary")
-                            .fontWeight(.semibold)
+                            .fontWeight(.light)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(.blue, in: RoundedRectangle(cornerRadius: 12))
@@ -540,7 +540,7 @@ struct ComponentsSection: View {
 
                     Button {} label: {
                         Text("Secondary")
-                            .fontWeight(.semibold)
+                            .fontWeight(.light)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
@@ -551,7 +551,7 @@ struct ComponentsSection: View {
                 HStack(spacing: 12) {
                     Button {} label: {
                         Label("Add", systemImage: "plus")
-                            .fontWeight(.semibold)
+                            .fontWeight(.light)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(.green, in: RoundedRectangle(cornerRadius: 12))
@@ -560,7 +560,7 @@ struct ComponentsSection: View {
 
                     Button {} label: {
                         Label("Delete", systemImage: "trash")
-                            .fontWeight(.semibold)
+                            .fontWeight(.light)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(.red.opacity(0.2), in: RoundedRectangle(cornerRadius: 12))
@@ -587,7 +587,7 @@ struct ComponentsSection: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("CARDS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 // Summary Card
@@ -627,7 +627,7 @@ struct ComponentsSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Dinner at Nobu")
                             .font(.body)
-                            .fontWeight(.medium)
+                            .fontWeight(.light)
 
                         Text("Food & Dining")
                             .font(.caption)
@@ -639,7 +639,7 @@ struct ComponentsSection: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text("$125.00")
                             .font(.body)
-                            .fontWeight(.semibold)
+                            .fontWeight(.light)
 
                         Text("Today")
                             .font(.caption)
@@ -681,7 +681,7 @@ struct ComponentsSection: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("PROGRESS & STATS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 // Budget Progress
@@ -783,7 +783,7 @@ struct IconographySection: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("CATEGORY ICONS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 16) {
@@ -809,7 +809,7 @@ struct IconographySection: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("ACTION ICONS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 16) {
@@ -835,7 +835,7 @@ struct IconographySection: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("NAVIGATION ICONS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 HStack(spacing: 0) {
@@ -880,7 +880,7 @@ struct FormElementsSection: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("TEXT INPUTS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 VStack(spacing: 12) {
@@ -906,7 +906,7 @@ struct FormElementsSection: View {
                                 .foregroundStyle(.secondary)
                             TextField("0.00", text: $amountValue)
                                 .font(.title2)
-                                .fontWeight(.semibold)
+                                .fontWeight(.light)
                         }
                         .padding()
                         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
@@ -930,7 +930,7 @@ struct FormElementsSection: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("TOGGLES & PICKERS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 // Toggle
@@ -985,7 +985,7 @@ struct FormElementsSection: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("SELECTION")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 // Chips
@@ -1027,7 +1027,7 @@ struct SpacingSection: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("SPACING SCALE")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 VStack(spacing: 12) {
@@ -1048,7 +1048,7 @@ struct SpacingSection: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("CORNER RADIUS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 HStack(spacing: 16) {
@@ -1100,7 +1100,7 @@ struct MotionSection: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("TRANSITIONS")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 // Scale Animation
@@ -1196,7 +1196,7 @@ struct MotionSection: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("EASING CURVES")
                     .font(.caption)
-                    .fontWeight(.bold)
+                    .fontWeight(.light)
                     .foregroundStyle(.secondary)
 
                 VStack(spacing: 8) {
@@ -1222,7 +1222,7 @@ struct SectionHeader: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.title2)
-                .fontWeight(.bold)
+                .fontWeight(.light)
 
             Text(subtitle)
                 .font(.subheadline)
@@ -1298,7 +1298,7 @@ struct ColorSwatch: View {
 
             Text(name)
                 .font(.caption)
-                .fontWeight(.medium)
+                .fontWeight(.light)
 
             Text("#\(hex)")
                 .font(.caption2)
@@ -1414,7 +1414,7 @@ struct AnimationCurveRow: View {
         HStack {
             Text(name)
                 .font(.subheadline)
-                .fontWeight(.medium)
+                .fontWeight(.light)
                 .monospaced()
                 .frame(width: 90, alignment: .leading)
 
@@ -1548,7 +1548,7 @@ struct DarkModeToggleButton: View {
                             .shadow(color: isDarkMode ? .indigo.opacity(0.5) : .orange.opacity(0.5), radius: 4, x: 0, y: 2)
 
                         Image(systemName: isDarkMode ? "moon.fill" : "sun.max.fill")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 14, weight: .light))
                             .foregroundStyle(.white)
                             .rotationEffect(.degrees(isAnimating ? 360 : 0))
                     }

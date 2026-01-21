@@ -60,6 +60,7 @@ struct RootView: View {
                 LoginView()
             }
         }
+        .environment(\.font, DesignTokensV6.Typography.body)
         .onAppear {
             if appearance == "system" {
                 appearance = "light"

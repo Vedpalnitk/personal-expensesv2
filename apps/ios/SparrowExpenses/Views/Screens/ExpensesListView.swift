@@ -19,13 +19,7 @@ struct ExpensesListView: View {
 
     private var isDarkMode: Bool { colorScheme == .dark }
 
-    // V5 theme-aware tile variant
-    private var tileVariant: DesignTokensV5.Colors.TileVariant {
-        isDarkMode ? .graphite : .cobalt
-    }
-
-    // V5 accent color
-    private var accentCyan: Color { DesignTokensV5.Colors.info }
+    private var accentCyan: Color { DesignTokensV6.Accent.primary(isDarkMode) }
 
     private var filteredExpenses: [Expense] {
         if searchText.isEmpty {
@@ -48,12 +42,12 @@ struct ExpensesListView: View {
         NavigationStack {
             ZStack {
                 // V5 Background
-                v5Background
+                V6Background(isDarkMode: isDarkMode)
 
                 ScrollView {
                     LazyVStack(spacing: 20) {
                         ForEach(groupedExpenses, id: \.0) { date, expenses in
-                            v5ExpenseGroup(date: date, expenses: expenses)
+                            v6ExpenseGroup(date: date, expenses: expenses)
                         }
                     }
                     .padding()
@@ -68,7 +62,7 @@ struct ExpensesListView: View {
                         showingAddExpense = true
                     } label: {
                         Image(systemName: "plus.circle.fill")
-                            .font(.title2)
+                            .font(DesignTokensV6.Typography.title2)
                             .foregroundStyle(accentCyan)
                     }
 
@@ -76,7 +70,7 @@ struct ExpensesListView: View {
                         showingProfile = true
                     } label: {
                         Image(systemName: "person.crop.circle.fill")
-                            .font(.title3)
+                            .font(DesignTokensV6.Typography.title3)
                             .foregroundStyle(accentCyan)
                     }
                 }
@@ -98,48 +92,16 @@ struct ExpensesListView: View {
         }
     }
 
-    // MARK: - V5 Background
-    private var v5Background: some View {
-        ZStack {
-            DesignTokensV5.Colors.backgroundGradient(isDarkMode)
-                .ignoresSafeArea()
-
-            GeometryReader { geo in
-                if isDarkMode {
-                    // Night sky stars for dark mode
-                    StarsBackgroundV5()
-                        .opacity(0.6)
-                } else {
-                    // Floating orbs for light mode (blue sky)
-                    Circle()
-                        .fill(accentCyan.opacity(0.12))
-                        .frame(width: 280, height: 280)
-                        .blur(radius: 70)
-                        .offset(x: geo.size.width * 0.6, y: geo.size.height * 0.2)
-
-                    Circle()
-                        .fill(DesignTokensV5.Colors.secondary.opacity(0.1))
-                        .frame(width: 200, height: 200)
-                        .blur(radius: 50)
-                        .offset(x: -30, y: geo.size.height * 0.5)
-                }
-            }
-            .ignoresSafeArea()
-        }
-    }
-
-    // MARK: - V5 Expense Group
-    private func v5ExpenseGroup(date: String, expenses: [Expense]) -> some View {
+    private func v6ExpenseGroup(date: String, expenses: [Expense]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             // Date Header
             Text(date.uppercased())
-                .font(DesignTokensV5.Typography.micro)
+                .font(DesignTokensV6.Typography.micro)
                 .tracking(1.5)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                 .padding(.leading, 4)
 
-            // Expenses Card using LayeredTileV5
-            LayeredTileV5(variant: tileVariant, depth: .level2, isDarkMode: isDarkMode) {
+            GlassPanelV6(isDarkMode: isDarkMode, variant: .graphite) {
                 VStack(spacing: 0) {
                     ForEach(Array(expenses.enumerated()), id: \.element.id) { index, expense in
                         ExpenseRowViewV5(expense: expense, isDarkMode: isDarkMode)
@@ -150,7 +112,7 @@ struct ExpensesListView: View {
 
                         if index < expenses.count - 1 {
                             Divider()
-                                .background(DesignTokensV5.Colors.cardBorder(isDarkMode))
+                                .background(DesignTokensV6.Colors.glassBorder(isDarkMode))
                                 .padding(.leading, 52)
                         }
                     }
@@ -163,16 +125,16 @@ struct ExpensesListView: View {
     private var v5EmptyState: some View {
         VStack(spacing: 16) {
             Image(systemName: "tray")
-                .font(.system(size: 48))
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .font(DesignTokensV6.Typography.custom(size: 48, weight: .regular))
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
             Text("No Expenses")
-                .font(DesignTokensV5.Typography.h2)
-                .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                .font(DesignTokensV6.Typography.h2)
+                .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
             Text("Tap + to add your first expense")
-                .font(DesignTokensV5.Typography.body)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .font(DesignTokensV6.Typography.body)
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

@@ -8,6 +8,7 @@
 
 import SwiftUI
 import Charts
+import UIKit
 
 // MARK: - V6 Design Tokens (Web Platform Inspired)
 struct DesignTokensV6 {
@@ -233,13 +234,28 @@ struct DesignTokensV6 {
     }
 
     struct Typography {
-        static let displayLarge = Font.system(size: 40, weight: .semibold, design: .rounded)
-        static let h1 = Font.system(size: 26, weight: .semibold, design: .rounded)
-        static let h2 = Font.system(size: 20, weight: .semibold, design: .default)
-        static let body = Font.system(size: 15, weight: .regular, design: .default)
-        static let bodySmall = Font.system(size: 13, weight: .regular, design: .default)
-        static let label = Font.system(size: 11, weight: .medium, design: .default)
-        static let micro = Font.system(size: 9, weight: .semibold, design: .default)
+        static func custom(size: CGFloat, weight: Font.Weight = .light) -> Font {
+            Font.system(size: size, weight: weight, design: .default)
+        }
+
+        static func uiFont(size: CGFloat, weight: UIFont.Weight = .light) -> UIFont {
+            UIFont.systemFont(ofSize: size, weight: weight)
+        }
+
+        static let displayLarge = custom(size: 36, weight: .medium)
+        static let h1 = custom(size: 30, weight: .medium)
+        static let h2 = custom(size: 24, weight: .regular)
+        static let body = custom(size: 17, weight: .light)
+        static let bodySmall = custom(size: 15, weight: .light)
+        static let label = custom(size: 13, weight: .regular)
+        static let micro = custom(size: 11, weight: .regular)
+        static let tabLabel = custom(size: 11, weight: .regular)
+        static let title2 = custom(size: 24, weight: .regular)
+        static let title3 = custom(size: 22, weight: .regular)
+        static let headline = custom(size: 17, weight: .regular)
+        static let subheadline = custom(size: 15, weight: .light)
+        static let caption = custom(size: 13, weight: .light)
+        static let caption2 = custom(size: 12, weight: .light)
     }
 
     struct Radius {
@@ -286,7 +302,7 @@ struct DesignSystemV6View: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Design System V6")
-                    .font(.headline)
+                    .font(DesignTokensV6.Typography.headline)
                     .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
             }
             ToolbarItem(placement: .primaryAction) {
@@ -479,8 +495,8 @@ struct ThemeToggleV6: View {
             HStack(spacing: 6) {
                 Image(systemName: isDarkMode ? "moon.stars.fill" : "sun.max.fill")
                 Text(isDarkMode ? "Dark" : "Light")
-                    .font(.caption)
-                    .fontWeight(.semibold)
+                    .font(DesignTokensV6.Typography.caption)
+                    .fontWeight(.light)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
@@ -754,6 +770,10 @@ struct StatusPillV6: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(color.opacity(isDarkMode ? 0.25 : 0.35), in: Capsule())
+            .overlay(
+                Capsule()
+                    .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
+            )
             .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
     }
 }

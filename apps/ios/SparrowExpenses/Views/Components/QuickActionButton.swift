@@ -27,13 +27,13 @@ struct QuickActionCard: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.title2)
-                .fontWeight(.semibold)
+                .font(DesignTokensV6.Typography.title2)
+                .fontWeight(.light)
                 .foregroundStyle(color)
 
             Text(title)
-                .font(.caption)
-                .fontWeight(.medium)
+                .font(DesignTokensV6.Typography.caption)
+                .fontWeight(.light)
                 .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity)

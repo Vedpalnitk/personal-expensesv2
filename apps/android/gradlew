@@ -1,0 +1,23 @@
+#!/bin/sh
+
+#
+# Gradle wrapper script for POSIX systems
+#
+
+# Determine the Java command to use
+if [ -n "$JAVA_HOME" ] ; then
+    JAVACMD="$JAVA_HOME/bin/java"
+else
+    JAVACMD="java"
+fi
+
+# Check for gradle-wrapper.jar
+WRAPPER_JAR="gradle/wrapper/gradle-wrapper.jar"
+
+if [ ! -f "$WRAPPER_JAR" ]; then
+    echo "Error: Could not find gradle-wrapper.jar"
+    echo "Please run 'gradle wrapper' or download the Gradle wrapper files"
+    exit 1
+fi
+
+exec "$JAVACMD" -jar "$WRAPPER_JAR" "$@"

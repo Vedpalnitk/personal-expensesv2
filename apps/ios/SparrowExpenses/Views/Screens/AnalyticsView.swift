@@ -17,14 +17,8 @@ struct AnalyticsView: View {
 
     private var isDarkMode: Bool { colorScheme == .dark }
 
-    // V5 theme-aware tile variant
-    private var tileVariant: DesignTokensV5.Colors.TileVariant {
-        isDarkMode ? .graphite : .cobalt
-    }
-
-    // V5 Colors
-    private var accentCyan: Color { DesignTokensV5.Colors.info }
-    private var accentPurple: Color { DesignTokensV5.Colors.secondary }
+    private var accentCyan: Color { DesignTokensV6.Accent.primary(isDarkMode) }
+    private var accentPurple: Color { DesignTokensV6.Accent.secondary(isDarkMode) }
 
     enum TimeRange: String, CaseIterable {
         case week = "Week"
@@ -78,7 +72,7 @@ struct AnalyticsView: View {
         NavigationStack {
             ZStack {
                 // V5 Background
-                v5Background
+                V6Background(isDarkMode: isDarkMode)
 
                 ScrollView {
                     VStack(spacing: 20) {
@@ -106,36 +100,6 @@ struct AnalyticsView: View {
         }
     }
 
-    // MARK: - V5 Background
-    private var v5Background: some View {
-        ZStack {
-            DesignTokensV5.Colors.backgroundGradient(isDarkMode)
-                .ignoresSafeArea()
-
-            GeometryReader { geo in
-                if isDarkMode {
-                    // Night sky stars for dark mode
-                    StarsBackgroundV5()
-                        .opacity(0.6)
-                } else {
-                    // Floating orbs for light mode (blue sky)
-                    Circle()
-                        .fill(accentPurple.opacity(0.12))
-                        .frame(width: 300, height: 300)
-                        .blur(radius: 80)
-                        .offset(x: geo.size.width * 0.4, y: -50)
-
-                    Circle()
-                        .fill(accentCyan.opacity(0.1))
-                        .frame(width: 250, height: 250)
-                        .blur(radius: 60)
-                        .offset(x: -30, y: geo.size.height * 0.5)
-                }
-            }
-            .ignoresSafeArea()
-        }
-    }
-
     // MARK: - V5 Segmented Picker
     private var v5SegmentedPicker: some View {
         HStack(spacing: 8) {
@@ -146,7 +110,7 @@ struct AnalyticsView: View {
                     }
                 } label: {
                     Text(range.rawValue)
-                        .font(DesignTokensV5.Typography.label)
+                        .font(DesignTokensV6.Typography.label)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 10)
                         .background {
@@ -154,20 +118,20 @@ struct AnalyticsView: View {
                                 Capsule()
                                     .fill(
                                         LinearGradient(
-                                            colors: [DesignTokensV5.Colors.info, DesignTokensV5.Colors.secondary],
+                                            colors: [accentCyan, accentPurple],
                                             startPoint: .leading,
                                             endPoint: .trailing
                                         )
                                     )
                             } else {
                                 Capsule()
-                                    .fill(DesignTokensV5.Colors.cardBackground(isDarkMode))
+                                    .fill(DesignTokensV6.Colors.cardBackground(isDarkMode))
                             }
                         }
                         .foregroundStyle(
                             selectedTimeRange == range
                                 ? .white
-                                : DesignTokensV5.Colors.foreground(isDarkMode)
+                                : DesignTokensV6.Colors.foreground(isDarkMode)
                         )
                 }
                 .buttonStyle(.plain)
@@ -176,30 +140,30 @@ struct AnalyticsView: View {
         .padding(4)
         .background {
             Capsule()
-                .fill(DesignTokensV5.Colors.cardBackground(isDarkMode).opacity(0.5))
+                .fill(DesignTokensV6.Colors.cardBackground(isDarkMode).opacity(0.5))
         }
     }
 
     // MARK: - Summary Card (V5)
     private var summaryCard: some View {
-        LayeredTileV5(variant: tileVariant, depth: .level3, isDarkMode: isDarkMode) {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .graphite) {
             VStack(spacing: 10) {
                 Text("TOTAL SPENT")
-                    .font(DesignTokensV5.Typography.micro)
+                    .font(DesignTokensV6.Typography.micro)
                     .tracking(2)
-                    .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                 Text(totalSpent.asCurrency)
-                    .font(DesignTokensV5.Typography.displayLarge)
-                    .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                    .font(DesignTokensV6.Typography.displayLarge)
+                    .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
                 HStack(spacing: 8) {
                     Text("This \(selectedTimeRange.rawValue.lowercased())")
                     Text("•")
                     Text("\(filteredExpenses.count) transactions")
                 }
-                .font(DesignTokensV5.Typography.bodySmall)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .font(DesignTokensV6.Typography.bodySmall)
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
             }
             .frame(maxWidth: .infinity)
         }
@@ -207,12 +171,12 @@ struct AnalyticsView: View {
 
     // MARK: - Spending Trend Chart (V5)
     private var spendingTrendChart: some View {
-        LayeredTileV5(variant: isDarkMode ? .graphite : .aurora, depth: .level3, isDarkMode: isDarkMode) {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: isDarkMode ? .graphite : .aurora) {
             VStack(alignment: .leading, spacing: 14) {
                 Text("SPENDING TREND")
-                    .font(DesignTokensV5.Typography.micro)
+                    .font(DesignTokensV6.Typography.micro)
                     .tracking(2)
-                    .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                 Chart(dailyExpenses, id: \.0) { item in
                     AreaMark(
@@ -222,8 +186,8 @@ struct AnalyticsView: View {
                     .foregroundStyle(
                         LinearGradient(
                             colors: [
-                                DesignTokensV5.Colors.info.opacity(0.3),
-                                DesignTokensV5.Colors.secondary.opacity(0.15),
+                                accentCyan.opacity(0.3),
+                                accentPurple.opacity(0.15),
                                 Color.clear
                             ],
                             startPoint: .top,
@@ -238,7 +202,7 @@ struct AnalyticsView: View {
                     )
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [DesignTokensV5.Colors.info, DesignTokensV5.Colors.secondary],
+                            colors: [accentCyan, accentPurple],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
@@ -250,24 +214,24 @@ struct AnalyticsView: View {
                         x: .value("Date", item.0),
                         y: .value("Amount", item.1)
                     )
-                    .foregroundStyle(DesignTokensV5.Colors.info)
+                    .foregroundStyle(accentCyan)
                     .symbolSize(30)
                 }
                 .frame(height: 200)
                 .chartXAxis {
                     AxisMarks(values: .automatic) { _ in
                         AxisGridLine()
-                            .foregroundStyle(DesignTokensV5.Colors.cardBorder(isDarkMode))
+                            .foregroundStyle(DesignTokensV6.Colors.glassBorder(isDarkMode))
                         AxisValueLabel(format: .dateTime.day().month(.abbreviated))
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                     }
                 }
                 .chartYAxis {
                     AxisMarks(position: .leading) { _ in
                         AxisGridLine()
-                            .foregroundStyle(DesignTokensV5.Colors.cardBorder(isDarkMode))
+                            .foregroundStyle(DesignTokensV6.Colors.glassBorder(isDarkMode))
                         AxisValueLabel()
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                     }
                 }
             }
@@ -276,12 +240,12 @@ struct AnalyticsView: View {
 
     // MARK: - Category Breakdown (V5)
     private var categoryBreakdown: some View {
-        LayeredTileV5(variant: tileVariant, depth: .level3, isDarkMode: isDarkMode) {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .graphite) {
             VStack(alignment: .leading, spacing: 14) {
                 Text("BY CATEGORY")
-                    .font(DesignTokensV5.Typography.micro)
+                    .font(DesignTokensV6.Typography.micro)
                     .tracking(2)
-                    .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                 VStack(spacing: 0) {
                     ForEach(Array(expensesByCategory.enumerated()), id: \.element.0.id) { index, item in
@@ -303,32 +267,32 @@ struct AnalyticsView: View {
                                 .frame(width: 36, height: 36)
                                 .overlay {
                                     Image(systemName: category.icon)
-                                        .font(.system(size: 14, weight: .medium))
+                                        .font(DesignTokensV6.Typography.custom(size: 14, weight: .light))
                                         .foregroundStyle(category.color)
                                 }
 
                             Text(category.name)
-                                .font(DesignTokensV5.Typography.body)
-                                .fontWeight(.medium)
-                                .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                                .font(DesignTokensV6.Typography.body)
+                                .fontWeight(.light)
+                                .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
                             Spacer()
 
                             Text(amount.asCurrency)
-                                .font(DesignTokensV5.Typography.body)
-                                .fontWeight(.medium)
-                                .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                                .font(DesignTokensV6.Typography.body)
+                                .fontWeight(.light)
+                                .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
                             Text(String(format: "%.0f%%", (amount / totalSpent) * 100))
-                                .font(DesignTokensV5.Typography.labelSmall)
-                                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                                .font(DesignTokensV6.Typography.label)
+                                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                                 .frame(width: 38, alignment: .trailing)
                         }
                         .padding(.vertical, 10)
 
                         if index < expensesByCategory.count - 1 {
                             Divider()
-                                .background(DesignTokensV5.Colors.cardBorder(isDarkMode))
+                                .background(DesignTokensV6.Colors.glassBorder(isDarkMode))
                                 .padding(.leading, 48)
                         }
                     }

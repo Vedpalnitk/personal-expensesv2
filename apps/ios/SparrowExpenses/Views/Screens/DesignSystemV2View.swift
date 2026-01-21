@@ -218,14 +218,14 @@ struct DesignTokensV2 {
     // MARK: - Typography
     struct Typography {
         // Display - For hero numbers
-        static let displayXL = Font.system(size: 56, weight: .bold, design: .rounded)
-        static let displayLarge = Font.system(size: 42, weight: .bold, design: .rounded)
-        static let displayMedium = Font.system(size: 32, weight: .semibold, design: .rounded)
+        static let displayXL = Font.system(size: 56, weight: .light, design: .rounded)
+        static let displayLarge = Font.system(size: 42, weight: .light, design: .rounded)
+        static let displayMedium = Font.system(size: 32, weight: .light, design: .rounded)
 
         // Headers
-        static let h1 = Font.system(size: 28, weight: .bold, design: .default)
-        static let h2 = Font.system(size: 22, weight: .semibold, design: .default)
-        static let h3 = Font.system(size: 18, weight: .semibold, design: .default)
+        static let h1 = Font.system(size: 28, weight: .light, design: .default)
+        static let h2 = Font.system(size: 22, weight: .light, design: .default)
+        static let h3 = Font.system(size: 18, weight: .light, design: .default)
 
         // Body
         static let bodyLarge = Font.system(size: 17, weight: .regular, design: .default)
@@ -233,9 +233,9 @@ struct DesignTokensV2 {
         static let bodySmall = Font.system(size: 13, weight: .regular, design: .default)
 
         // Microcopy (Uppercase with tracking)
-        static let label = Font.system(size: 11, weight: .semibold, design: .default)
-        static let labelSmall = Font.system(size: 10, weight: .semibold, design: .default)
-        static let micro = Font.system(size: 9, weight: .bold, design: .default)
+        static let label = Font.system(size: 11, weight: .light, design: .default)
+        static let labelSmall = Font.system(size: 10, weight: .light, design: .default)
+        static let micro = Font.system(size: 9, weight: .light, design: .default)
     }
 
     // MARK: - Spacing
@@ -495,7 +495,7 @@ struct DarkModeToggleV2: View {
                         .frame(width: 24, height: 24)
                         .overlay {
                             Image(systemName: isDarkMode ? "moon.fill" : "sun.max.fill")
-                                .font(.system(size: 12, weight: .bold))
+                                .font(.system(size: 12, weight: .light))
                                 .foregroundStyle(.white)
                         }
                         .shadow(color: isDarkMode ? .indigo.opacity(0.6) : .orange.opacity(0.6), radius: 4)
@@ -763,7 +763,7 @@ struct SemanticColorCardV2: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(DesignTokensV2.Typography.body)
-                    .fontWeight(.semibold)
+                    .fontWeight(.light)
                     .foregroundStyle(DesignTokensV2.Colors.foreground(isDarkMode))
 
                 Text(subtitle)
@@ -959,7 +959,7 @@ struct MetricsCardV2: View {
                 Spacer()
 
                 Image(systemName: icon)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 14, weight: .light))
                     .foregroundStyle(color)
                     .frame(width: 32, height: 32)
                     .background(color.opacity(0.2), in: RoundedRectangle(cornerRadius: 10))
@@ -992,7 +992,7 @@ struct ButtonV2: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 14, weight: .light))
             Text(title)
                 .font(DesignTokensV2.Typography.label)
         }

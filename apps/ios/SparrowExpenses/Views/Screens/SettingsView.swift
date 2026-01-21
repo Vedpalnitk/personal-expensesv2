@@ -8,27 +8,34 @@ import SwiftData
 
 struct SettingsView: View {
     @EnvironmentObject var authManager: AuthManager
+    @Environment(\.colorScheme) private var colorScheme
     @AppStorage("currency") private var currency = "USD"
     @AppStorage("enableNotifications") private var enableNotifications = true
     @AppStorage("appearance") private var appearance = "system"
     @State private var showingLogoutAlert = false
 
+    private var isDarkMode: Bool { colorScheme == .dark }
+    private var accentCyan: Color { DesignTokensV6.Accent.primary(isDarkMode) }
+
     var body: some View {
         NavigationStack {
-            List {
+            ZStack {
+                V6Background(isDarkMode: isDarkMode)
+
+                List {
                 // User Account Section
                 if let user = authManager.currentUser {
                     Section("Account") {
                         HStack(spacing: 12) {
                             Image(systemName: "person.circle.fill")
                                 .font(.system(size: 40))
-                                .foregroundStyle(.cyan)
+                                .foregroundStyle(accentCyan)
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(user.name ?? "User")
-                                    .font(.headline)
+                                    .font(DesignTokensV6.Typography.headline)
                                 Text(user.email)
-                                    .font(.subheadline)
+                                    .font(DesignTokensV6.Typography.subheadline)
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -85,8 +92,8 @@ struct SettingsView: View {
                             Spacer()
 
                             Text("v7")
-                                .font(.caption)
-                                .fontWeight(.bold)
+                                .font(DesignTokensV6.Typography.caption)
+                                .fontWeight(.light)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(
@@ -110,8 +117,8 @@ struct SettingsView: View {
                             Spacer()
 
                             Text("v6")
-                                .font(.caption)
-                                .fontWeight(.bold)
+                                .font(DesignTokensV6.Typography.caption)
+                                .fontWeight(.light)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(
@@ -135,8 +142,8 @@ struct SettingsView: View {
                             Spacer()
 
                             Text("v5")
-                                .font(.caption)
-                                .fontWeight(.bold)
+                                .font(DesignTokensV6.Typography.caption)
+                                .fontWeight(.light)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(
@@ -160,8 +167,8 @@ struct SettingsView: View {
                             Spacer()
 
                             Text("v4")
-                                .font(.caption)
-                                .fontWeight(.medium)
+                                .font(DesignTokensV6.Typography.caption)
+                                .fontWeight(.light)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(
@@ -185,8 +192,8 @@ struct SettingsView: View {
                             Spacer()
 
                             Text("v3")
-                                .font(.caption)
-                                .fontWeight(.medium)
+                                .font(DesignTokensV6.Typography.caption)
+                                .fontWeight(.light)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(
@@ -210,8 +217,8 @@ struct SettingsView: View {
                             Spacer()
 
                             Text("v2")
-                                .font(.caption)
-                                .fontWeight(.medium)
+                                .font(DesignTokensV6.Typography.caption)
+                                .fontWeight(.light)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(Color.cyan.opacity(0.15), in: Capsule())
@@ -228,8 +235,8 @@ struct SettingsView: View {
                             Spacer()
 
                             Text("v1")
-                                .font(.caption)
-                                .fontWeight(.medium)
+                                .font(DesignTokensV6.Typography.caption)
+                                .fontWeight(.light)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(Color.gray.opacity(0.15), in: Capsule())
@@ -262,7 +269,7 @@ struct SettingsView: View {
                         HStack {
                             Spacer()
                             Text("Sign Out")
-                                .fontWeight(.medium)
+                                .fontWeight(.light)
                             Spacer()
                         }
                     }
@@ -278,6 +285,9 @@ struct SettingsView: View {
                 }
             } message: {
                 Text("Are you sure you want to sign out?")
+                }
+                .scrollContentBackground(.hidden)
+                .listRowBackground(DesignTokensV6.Colors.cardBackground(isDarkMode))
             }
         }
     }
@@ -313,15 +323,15 @@ struct BudgetsView: View {
             ForEach(budgets) { budget in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(budget.periodString)
-                        .font(.headline)
+                        .font(DesignTokensV6.Typography.headline)
 
                     HStack {
                         Text("Budget:")
                         Spacer()
                         Text(budget.amount.asCurrency)
-                            .fontWeight(.medium)
+                            .fontWeight(.light)
                     }
-                    .font(.subheadline)
+                    .font(DesignTokensV6.Typography.subheadline)
                     .foregroundStyle(.secondary)
                 }
             }
@@ -400,7 +410,7 @@ struct AddBudgetView: View {
                     Button("Save") {
                         saveBudget()
                     }
-                    .fontWeight(.semibold)
+                    .fontWeight(.light)
                     .disabled(!isValid)
                 }
             }

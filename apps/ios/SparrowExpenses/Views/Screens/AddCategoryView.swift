@@ -43,7 +43,7 @@ struct AddCategoryView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 16) {
                         ForEach(icons, id: \.self) { icon in
                             Image(systemName: icon)
-                                .font(.title2)
+                                .font(DesignTokensV6.Typography.title2)
                                 .frame(width: 44, height: 44)
                                 .background(
                                     selectedIcon == icon ? selectedColor.opacity(0.2) : Color.clear,
@@ -84,7 +84,7 @@ struct AddCategoryView: View {
                     HStack {
                         Spacer()
                         Label(name.isEmpty ? "Category" : name, systemImage: selectedIcon)
-                            .font(.headline)
+                            .font(DesignTokensV6.Typography.headline)
                             .foregroundStyle(selectedColor)
                         Spacer()
                     }
@@ -105,7 +105,7 @@ struct AddCategoryView: View {
                     Button("Save") {
                         saveCategory()
                     }
-                    .fontWeight(.semibold)
+                    .fontWeight(.light)
                     .disabled(!isValid)
                 }
             }

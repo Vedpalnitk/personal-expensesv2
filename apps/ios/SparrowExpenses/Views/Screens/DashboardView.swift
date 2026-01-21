@@ -41,16 +41,8 @@ struct DashboardView: View {
         useDummyData ? 23 : viewModel.transactionCountThisMonth
     }
 
-    private var displayCategoriesUsed: Int {
-        useDummyData ? 6 : viewModel.categoriesUsedThisMonth
-    }
-
     private var displayAveragePerDay: Double {
         useDummyData ? 145.00 : viewModel.averagePerDay
-    }
-
-    private var displayBudgetProgress: Double {
-        useDummyData ? 0.65 : viewModel.budgetProgress
     }
 
     private var displayBudgetAmount: Double {
@@ -73,21 +65,14 @@ struct DashboardView: View {
         useDummyData ? [.USD, .INR] : viewModel.preferredCurrencies
     }
 
-    private var visibleNetWorthEntries: [DashboardViewModel.NetWorthEntry] {
-        guard let selectedNetWorthCurrency else { return displayNetWorthEntries }
-        return displayNetWorthEntries.filter { $0.currency == selectedNetWorthCurrency }
+    private var selectedNetWorthEntry: DashboardViewModel.NetWorthEntry? {
+        let currency = selectedNetWorthCurrency ?? displayNetWorthCurrencies.first
+        return displayNetWorthEntries.first { $0.currency == currency }
     }
 
-    private var displayDailyExpenses: [(Date, Double)] {
-        if useDummyData {
-            let calendar = Calendar.current
-            let today = calendar.startOfDay(for: Date())
-            return (0..<7).compactMap { offset in
-                guard let date = calendar.date(byAdding: .day, value: -6 + offset, to: today) else { return nil }
-                return (date, Double.random(in: 50...300))
-            }
-        }
-        return viewModel.dailyExpensesThisWeek
+    private var selectedNetWorthTrend: DashboardViewModel.NetWorthTrend? {
+        let currency = selectedNetWorthCurrency ?? displayNetWorthCurrencies.first
+        return displayNetWorthTrends.first { $0.currency == currency }
     }
 
     private var displayExpensesByCategory: [(String, Double)] {
@@ -104,20 +89,125 @@ struct DashboardView: View {
         return viewModel.expensesByCategory
     }
 
-    // V5 theme-aware tile variant
-    private var tileVariant: DesignTokensV5.Colors.TileVariant {
+    private var incomeVsExpenseSeries: [MonthlyComparisonPoint] {
+        if useDummyData {
+            return dummyIncomeVsExpenseSeries
+        }
+        let months = recentMonthStarts(count: 6)
+        let incomeTotals = monthlyTotals(viewModel.incomes.map { ($0.date, $0.amount) })
+        let expenseTotals = monthlyTotals(viewModel.expenses.map { ($0.date, $0.amount) })
+        return months.enumerated().map { index, date in
+            MonthlyComparisonPoint(
+                id: index,
+                date: date,
+                income: incomeTotals[monthKey(date)] ?? 0,
+                expense: expenseTotals[monthKey(date)] ?? 0
+            )
+        }
+    }
+
+    private var expenseTimelineSeries: [ExpenseTimelinePoint] {
+        if useDummyData {
+            return dummyExpenseTimelineSeries
+        }
+        let months = recentMonthStarts(count: 6)
+        let expenseTotals = monthlyTotals(viewModel.expenses.map { ($0.date, $0.amount) })
+        return months.enumerated().map { index, date in
+            ExpenseTimelinePoint(
+                id: index,
+                date: date,
+                expense: expenseTotals[monthKey(date)] ?? 0
+            )
+        }
+    }
+
+    private var budgetVsSpendSeries: [BudgetSpendPoint] {
+        if useDummyData {
+            return dummyBudgetVsSpendSeries
+        }
+        let months = recentMonthStarts(count: 6)
+        let expenseTotals = monthlyTotals(viewModel.expenses.map { ($0.date, $0.amount) })
+        let budgetTotals = monthlyBudgetTotals(viewModel.budgets)
+        return months.enumerated().map { index, date in
+            let key = monthKey(date)
+            return BudgetSpendPoint(
+                id: index,
+                date: date,
+                budget: budgetTotals[key] ?? displayBudgetAmount,
+                spent: expenseTotals[key] ?? 0
+            )
+        }
+    }
+
+    private var smartInsights: [SmartInsight] {
+        if useDummyData {
+            return dummySmartInsights
+        }
+
+        var insights: [SmartInsight] = []
+        let daysInMonth = Calendar.current.range(of: .day, in: .month, for: Date())?.count ?? 30
+        let projectedSpend = displayAveragePerDay * Double(daysInMonth)
+        let budgetDelta = displayBudgetAmount - projectedSpend
+
+        let paceSeverity: InsightSeverity = budgetDelta >= 0 ? .positive : .warning
+        insights.append(
+            SmartInsight(
+                id: "pace",
+                title: "Spending pace",
+                detail: budgetDelta >= 0
+                    ? "On track to stay under budget."
+                    : "Projected to exceed budget at this pace.",
+                metric: "Projected \(formatCurrency(projectedSpend, currency: displayCurrency))",
+                severity: paceSeverity
+            )
+        )
+
+        if let topCategory = displayExpensesByCategory.first {
+            let percentage = displayTotalSpent > 0 ? (topCategory.1 / displayTotalSpent) * 100 : 0
+            insights.append(
+                SmartInsight(
+                    id: "category",
+                    title: "Top category",
+                    detail: "\(topCategory.0) leads your spend mix.",
+                    metric: "\(String(format: "%.0f", percentage))% of monthly spend",
+                    severity: .neutral
+                )
+            )
+        }
+
+        let net = displayTotalIncome - displayTotalSpent
+        insights.append(
+            SmartInsight(
+                id: "coverage",
+                title: "Income coverage",
+                detail: net >= 0 ? "Income covers expenses this month." : "Expenses are above income.",
+                metric: "\(net >= 0 ? "Surplus" : "Deficit") \(formatCurrency(abs(net), currency: displayCurrency))",
+                severity: net >= 0 ? .positive : .warning
+            )
+        )
+
+        insights.append(
+            SmartInsight(
+                id: "transactions",
+                title: "Transaction volume",
+                detail: "Activity logged this month.",
+                metric: "\(displayTransactionCount) transactions",
+                severity: .neutral
+            )
+        )
+
+        return insights
+    }
+
+    private var panelVariant: DesignTokensV6.Colors.PanelVariant {
         isDarkMode ? .graphite : .cobalt
     }
 
-    // V4 Colors
-    private var accentCyan: Color { Color(hex: "38bdf8") ?? .cyan }
-    private var accentPurple: Color { Color(hex: "a78bfa") ?? .purple }
-    private var accentPink: Color { Color(hex: "ec4899") ?? .pink }
-
-    // Category colors for chart
-    private var categoryColors: [Color] {
-        [.cyan, .purple, .pink, .orange, .green, .blue, .red, .yellow]
-    }
+    private var accentCyan: Color { DesignTokensV6.Accent.primary(isDarkMode) }
+    private var accentPositive: Color { Color(hex: "34D399") ?? .green }
+    private var accentNegative: Color { Color(hex: "F87171") ?? .red }
+    private var accentRose: Color { Color(hex: "EC4899") ?? .pink }
+    private var accentAmber: Color { Color(hex: "FBBF24") ?? .yellow }
 
     private var dummyNetWorthEntries: [DashboardViewModel.NetWorthEntry] {
         [
@@ -150,20 +240,149 @@ struct DashboardView: View {
         ]
     }
 
+    private var dummyIncomeVsExpenseSeries: [MonthlyComparisonPoint] {
+        let months = recentMonthStarts(count: 6)
+        let incomeValues: [Double] = [4_200, 4_600, 4_800, 5_000, 5_200, 5_400]
+        let expenseValues: [Double] = [2_800, 3_100, 2_950, 3_300, 3_500, 3_820]
+        return months.enumerated().map { index, date in
+            MonthlyComparisonPoint(
+                id: index,
+                date: date,
+                income: incomeValues.indices.contains(index) ? incomeValues[index] : 0,
+                expense: expenseValues.indices.contains(index) ? expenseValues[index] : 0
+            )
+        }
+    }
+
+    private var dummyExpenseTimelineSeries: [ExpenseTimelinePoint] {
+        let months = recentMonthStarts(count: 6)
+        let values: [Double] = [2_800, 3_100, 2_950, 3_300, 3_500, 3_820]
+        return months.enumerated().map { index, date in
+            ExpenseTimelinePoint(
+                id: index,
+                date: date,
+                expense: values.indices.contains(index) ? values[index] : 0
+            )
+        }
+    }
+
+    private var dummyBudgetVsSpendSeries: [BudgetSpendPoint] {
+        let months = recentMonthStarts(count: 6)
+        let budgetValues: [Double] = [3_600, 3_700, 3_800, 4_000, 4_100, 4_200]
+        let spendValues: [Double] = [2_800, 3_100, 2_950, 3_300, 3_500, 3_820]
+        return months.enumerated().map { index, date in
+            BudgetSpendPoint(
+                id: index,
+                date: date,
+                budget: budgetValues.indices.contains(index) ? budgetValues[index] : displayBudgetAmount,
+                spent: spendValues.indices.contains(index) ? spendValues[index] : 0
+            )
+        }
+    }
+
+    private var dummySmartInsights: [SmartInsight] {
+        [
+            SmartInsight(
+                id: "pace",
+                title: "Spending pace",
+                detail: "On track to stay under budget.",
+                metric: "Projected \(formatCurrency(3_820, currency: displayCurrency))",
+                severity: .positive
+            ),
+            SmartInsight(
+                id: "category",
+                title: "Top category",
+                detail: "Groceries leads your spend mix.",
+                metric: "28% of monthly spend",
+                severity: .neutral
+            ),
+            SmartInsight(
+                id: "coverage",
+                title: "Income coverage",
+                detail: "Income covers expenses this month.",
+                metric: "Surplus \(formatCurrency(1_380, currency: displayCurrency))",
+                severity: .positive
+            ),
+            SmartInsight(
+                id: "transactions",
+                title: "Transaction volume",
+                detail: "Activity logged this month.",
+                metric: "23 transactions",
+                severity: .neutral
+            )
+        ]
+    }
+
+    private struct MonthlyComparisonPoint: Identifiable {
+        let id: Int
+        let date: Date
+        let income: Double
+        let expense: Double
+    }
+
+    private struct ExpenseTimelinePoint: Identifiable {
+        let id: Int
+        let date: Date
+        let expense: Double
+    }
+
+    private struct BudgetSpendPoint: Identifiable {
+        let id: Int
+        let date: Date
+        let budget: Double
+        let spent: Double
+    }
+
+    private struct SmartInsight: Identifiable {
+        let id: String
+        let title: String
+        let detail: String
+        let metric: String?
+        let severity: InsightSeverity
+    }
+
+    private enum InsightSeverity {
+        case positive
+        case warning
+        case neutral
+
+        func color(_ isDarkMode: Bool) -> Color {
+            switch self {
+            case .positive: return DesignTokensV6.Status.positive
+            case .warning: return DesignTokensV6.Status.warning
+            case .neutral: return DesignTokensV6.Colors.muted(isDarkMode)
+            }
+        }
+
+        var label: String {
+            switch self {
+            case .positive: return "Positive"
+            case .warning: return "Warning"
+            case .neutral: return "Neutral"
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
-                v5Background
+                V6Background(isDarkMode: isDarkMode)
 
                 if viewModel.isLoading && viewModel.expenses.isEmpty && !useDummyData {
                     ProgressView("Loading...")
-                        .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                        .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
                 } else {
                     // Show dashboard with real data or dummy data as fallback
                     ScrollView {
                         VStack(spacing: 16) {
                             // Row 1: Dual Currency Snapshot
                             netWorthTile
+                            smartInsightsTile
+                            incomeVsExpensesTile
+                            expensesTimelineTile
+                            balanceTile
+                            budgetVsSpendTile
+                            recentTransactionsTile
                         }
                         .padding()
                     }
@@ -172,15 +391,23 @@ struct DashboardView: View {
                     }
                 }
             }
-            .navigationTitle("Dashboard")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(isDarkMode ? .dark : .light, for: .navigationBar)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    HStack {
+                        Text("Dashboard")
+                            .font(DesignTokensV6.Typography.h2)
+                            .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
+                        Spacer()
+                    }
+                }
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     Button {
                         showingAddExpense = true
                     } label: {
                         Image(systemName: "plus.circle.fill")
-                            .font(.title2)
+                            .font(DesignTokensV6.Typography.title2)
                             .foregroundStyle(accentCyan)
                     }
 
@@ -188,7 +415,7 @@ struct DashboardView: View {
                         showingProfile = true
                     } label: {
                         Image(systemName: "person.crop.circle.fill")
-                            .font(.title3)
+                            .font(DesignTokensV6.Typography.title3)
                             .foregroundStyle(accentCyan)
                     }
                 }
@@ -209,113 +436,78 @@ struct DashboardView: View {
     private func errorView(_ message: String) -> some View {
         VStack(spacing: 16) {
             Image(systemName: "wifi.slash")
-                .font(.system(size: 48))
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .font(DesignTokensV6.Typography.custom(size: 48, weight: .regular))
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
             Text("Unable to load data")
-                .font(DesignTokensV5.Typography.h2)
-                .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                        .font(DesignTokensV6.Typography.h2)
+                        .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
-            Text(message)
-                .font(DesignTokensV5.Typography.bodySmall)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
-                .multilineTextAlignment(.center)
+                    Text(message)
+                        .font(DesignTokensV6.Typography.bodySmall)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                        .multilineTextAlignment(.center)
 
-            Button {
-                Task { await viewModel.refresh() }
-            } label: {
-                Text("Try Again")
-                    .font(DesignTokensV5.Typography.label)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 12)
-                    .background(DesignTokensV5.Colors.info, in: Capsule())
-            }
-        }
-        .padding()
-    }
-
-    // MARK: - V5 Background
-    private var v5Background: some View {
-        ZStack {
-            DesignTokensV5.Colors.backgroundGradient(isDarkMode)
-                .ignoresSafeArea()
-
-            GeometryReader { geo in
-                if isDarkMode {
-                    StarsBackgroundV5()
-                        .opacity(0.6)
-                } else {
-                    Circle()
-                        .fill(accentCyan.opacity(0.15))
-                        .frame(width: 300, height: 300)
-                        .blur(radius: 80)
-                        .offset(x: geo.size.width * 0.5, y: -50)
-
-                    Circle()
-                        .fill(accentPurple.opacity(0.12))
-                        .frame(width: 250, height: 250)
-                        .blur(radius: 60)
-                        .offset(x: -50, y: geo.size.height * 0.4)
-
-                    Circle()
-                        .fill(accentPink.opacity(0.1))
-                        .frame(width: 200, height: 200)
-                        .blur(radius: 50)
-                        .offset(x: geo.size.width * 0.7, y: geo.size.height * 0.6)
+                    Button {
+                        Task { await viewModel.refresh() }
+                    } label: {
+                        Text("Try Again")
+                            .font(DesignTokensV6.Typography.label)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 12)
+                            .background(accentCyan, in: Capsule())
+                    }
                 }
+                .padding()
             }
-            .ignoresSafeArea()
-        }
-    }
 
-    // MARK: - Balance Tile (V5)
+    // MARK: - Expenses Tile
     private var balanceTile: some View {
-        LayeredTileV5(variant: tileVariant, depth: .level3, isDarkMode: isDarkMode) {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: panelVariant) {
             // Header
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("MONTHLY SPENDING")
-                        .font(DesignTokensV5.Typography.micro)
+                    Text("EXPENSES")
+                        .font(DesignTokensV6.Typography.micro)
                         .tracking(2)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
-                    Text("Overview")
-                        .font(DesignTokensV5.Typography.bodySmall)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                    Text("This month")
+                        .font(DesignTokensV6.Typography.bodySmall)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                 }
 
                 Spacer()
 
                 // Month indicator
                 Text(Date().formatted(.dateTime.month(.wide)))
-                    .font(DesignTokensV5.Typography.label)
+                    .font(DesignTokensV6.Typography.label)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: Capsule())
-                    .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                    .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: Capsule())
+                    .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
             }
 
             // Main Amount
             VStack(spacing: 6) {
                 Text(formatCurrency(displayTotalSpent, currency: displayCurrency))
-                    .font(DesignTokensV5.Typography.displayLarge)
-                    .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                    .font(DesignTokensV6.Typography.displayLarge)
+                    .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
                 // Change indicator
                 HStack(spacing: 6) {
                     Image(systemName: displayMonthChange >= 0 ? "arrow.up.right" : "arrow.down.right")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(DesignTokensV6.Typography.custom(size: 12, weight: .light))
 
                     Text(String(format: "%.1f%% vs last month", abs(displayMonthChange)))
-                        .font(DesignTokensV5.Typography.bodySmall)
+                        .font(DesignTokensV6.Typography.bodySmall)
                 }
-                .foregroundStyle(displayMonthChange >= 0 ? DesignTokensV5.Colors.negative : DesignTokensV5.Colors.positive)
+                .foregroundStyle(displayMonthChange >= 0 ? DesignTokensV6.Status.negative : DesignTokensV6.Status.positive)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(
-                    (displayMonthChange >= 0 ? DesignTokensV5.Colors.negative : DesignTokensV5.Colors.positive).opacity(0.2),
+                    (displayMonthChange >= 0 ? DesignTokensV6.Status.negative : DesignTokensV6.Status.positive).opacity(0.2),
                     in: Capsule()
                 )
             }
@@ -323,86 +515,25 @@ struct DashboardView: View {
 
             // Expense count
             Text("\(displayTransactionCount) transactions this month")
-                .font(DesignTokensV5.Typography.labelSmall)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .font(DesignTokensV6.Typography.label)
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                 .frame(maxWidth: .infinity)
         }
     }
 
-    // MARK: - Quick Stats Tile (V5)
-    private var quickStatsTile: some View {
-        HStack(spacing: 12) {
-            // Transactions count
-            quickStatCard(
-                label: "TRANSACTIONS",
-                value: "\(displayTransactionCount)",
-                icon: "list.bullet.rectangle",
-                gradient: [DesignTokensV5.Colors.info, DesignTokensV5.Colors.secondary]
-            )
-
-            // Categories used
-            quickStatCard(
-                label: "CATEGORIES",
-                value: "\(displayCategoriesUsed)",
-                icon: "folder.fill",
-                gradient: [DesignTokensV5.Colors.secondary, DesignTokensV5.Colors.chartRose]
-            )
-
-            // Average per day
-            quickStatCard(
-                label: "AVG/DAY",
-                value: formatCurrency(displayAveragePerDay, currency: displayCurrency),
-                icon: "calendar",
-                gradient: [DesignTokensV5.Colors.chartRose, DesignTokensV5.Colors.chartAmber]
-            )
-        }
-    }
-
-    private func quickStatCard(label: String, value: String, icon: String, gradient: [Color]) -> some View {
-        VStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(
-                    LinearGradient(colors: gradient, startPoint: .topLeading, endPoint: .bottomTrailing)
-                )
-
-            Text(value)
-                .font(DesignTokensV5.Typography.body)
-                .fontWeight(.semibold)
-                .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-
-            Text(label)
-                .font(DesignTokensV5.Typography.micro)
-                .tracking(1)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
-        .background {
-            RoundedRectangle(cornerRadius: 16)
-                .fill(DesignTokensV5.Colors.cardBackground(isDarkMode))
-        }
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
-        )
-    }
-
     // MARK: - Dual Currency Net Worth Tile
     private var netWorthTile: some View {
-        LayeredTileV5(variant: tileVariant, depth: .level3, isDarkMode: isDarkMode) {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .graphite) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("OVERALL NET WORTH")
-                        .font(DesignTokensV5.Typography.micro)
+                        .font(DesignTokensV6.Typography.micro)
                         .tracking(2)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                     Text("Multi-currency snapshot")
-                        .font(DesignTokensV5.Typography.bodySmall)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                        .font(DesignTokensV6.Typography.bodySmall)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                 }
 
                 Spacer()
@@ -413,24 +544,24 @@ struct DashboardView: View {
             }
 
             VStack(spacing: 12) {
-                ForEach(visibleNetWorthEntries) { entry in
-                    let trend = displayNetWorthTrends.first { $0.currency == entry.currency }
+                if let entry = selectedNetWorthEntry {
+                    let trend = selectedNetWorthTrend
                     let delta = trend?.change ?? 0
                     let deltaPct = trend?.changePct ?? 0
                     let deltaIsPositive = delta >= 0
-                    let deltaColor = deltaIsPositive ? DesignTokensV5.Colors.positive : DesignTokensV5.Colors.negative
+                    let deltaColor = deltaIsPositive ? accentPositive : accentNegative
 
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Text(entry.currency.rawValue)
-                                .font(DesignTokensV5.Typography.micro)
+                                .font(DesignTokensV6.Typography.micro)
                                 .tracking(2)
-                                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                             Spacer()
 
                             Text("\(deltaIsPositive ? "+" : "")\(String(format: "%.1f", deltaPct))% · MoM")
-                                .font(DesignTokensV5.Typography.labelSmall)
+                                .font(DesignTokensV6.Typography.label)
                                 .foregroundStyle(deltaColor)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
@@ -438,12 +569,12 @@ struct DashboardView: View {
                         }
 
                         Text(formatCurrency(entry.net, currency: entry.currency))
-                            .font(DesignTokensV5.Typography.h2)
-                            .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                            .font(DesignTokensV6.Typography.h2)
+                            .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
                         Text("Cash \(formatCurrency(entry.cash, currency: entry.currency)) · Liabilities \(formatCurrency(entry.due, currency: entry.currency))")
-                            .font(DesignTokensV5.Typography.labelSmall)
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .font(DesignTokensV6.Typography.label)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                         if let trend {
                             Chart(trendPoints(trend)) { point in
@@ -453,7 +584,7 @@ struct DashboardView: View {
                                 )
                                 .foregroundStyle(
                                     LinearGradient(
-                                        colors: [DesignTokensV5.Colors.info.opacity(0.4), .clear],
+                                        colors: [accentCyan.opacity(0.4), .clear],
                                         startPoint: .top,
                                         endPoint: .bottom
                                     )
@@ -465,7 +596,7 @@ struct DashboardView: View {
                                 )
                                 .interpolationMethod(.catmullRom)
                                 .lineStyle(StrokeStyle(lineWidth: 2))
-                                .foregroundStyle(DesignTokensV5.Colors.info)
+                                .foregroundStyle(accentCyan)
                             }
                             .frame(height: 70)
                             .chartXAxis(.hidden)
@@ -473,10 +604,10 @@ struct DashboardView: View {
                         }
                     }
                     .padding(12)
-                    .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 16))
+                    .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 16))
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
+                            .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
                     )
                 }
             }
@@ -494,226 +625,259 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: - Spending Trend Tile (V5 Aurora)
-    private var spendingTrendTile: some View {
-        LayeredTileV5(variant: isDarkMode ? .graphite : .aurora, depth: .level3, isDarkMode: isDarkMode) {
-            // Header
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("SPENDING TREND")
-                        .font(DesignTokensV5.Typography.micro)
-                        .tracking(2)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
-
-                    Text("Last 7 days")
-                        .font(DesignTokensV5.Typography.bodySmall)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
-                }
-
-                Spacer()
-            }
-
-            // Chart
-            Chart(displayDailyExpenses, id: \.0) { item in
-                BarMark(
-                    x: .value("Day", item.0, unit: .day),
-                    y: .value("Amount", item.1)
-                )
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [DesignTokensV5.Colors.info, DesignTokensV5.Colors.secondary],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .cornerRadius(6)
-            }
-            .frame(height: 140)
-            .chartXAxis {
-                AxisMarks(values: .stride(by: .day)) { _ in
-                    AxisValueLabel(format: .dateTime.weekday(.abbreviated))
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
-                }
-            }
-            .chartYAxis {
-                AxisMarks(position: .leading) { _ in
-                    AxisGridLine()
-                        .foregroundStyle(DesignTokensV5.Colors.cardBorder(isDarkMode))
-                    AxisValueLabel()
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
-                }
-            }
-        }
-    }
-
-    // MARK: - Category Breakdown Tile (V5)
-    private var categoryBreakdownTile: some View {
-        LayeredTileV5(variant: tileVariant, depth: .level3, isDarkMode: isDarkMode) {
-            // Header
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("CATEGORY BREAKDOWN")
-                        .font(DesignTokensV5.Typography.micro)
-                        .tracking(2)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
-
-                    Text("This month")
-                        .font(DesignTokensV5.Typography.bodySmall)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
-                }
-
-                Spacer()
-
-                NavigationLink {
-                    CategoriesView()
-                } label: {
-                    Text("See All")
-                        .font(DesignTokensV5.Typography.label)
-                        .foregroundStyle(DesignTokensV5.Colors.info)
-                }
-            }
-
-            // Category list (top 4)
-            VStack(spacing: 10) {
-                ForEach(Array(displayExpensesByCategory.prefix(4).enumerated()), id: \.element.0) { index, item in
-                    let (categoryName, amount) = item
-                    let percentage = displayTotalSpent > 0 ? (amount / displayTotalSpent) * 100 : 0
-                    let categoryColor = categoryColors[index % categoryColors.count]
-
-                    HStack(spacing: 12) {
-                        // Icon
-                        Circle()
-                            .fill(categoryColor.opacity(isDarkMode ? 0.3 : 0.25))
-                            .frame(width: 36, height: 36)
-                            .overlay {
-                                Image(systemName: "folder.fill")
-                                    .font(.system(size: 14, weight: .medium))
-                                    .foregroundStyle(categoryColor)
-                            }
-
-                        // Name
-                        Text(categoryName)
-                            .font(DesignTokensV5.Typography.body)
-                            .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
-
-                        Spacer()
-
-                        // Amount & percentage
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(formatCurrency(amount, currency: displayCurrency))
-                                .font(DesignTokensV5.Typography.body)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
-
-                            Text(String(format: "%.0f%%", percentage))
-                                .font(DesignTokensV5.Typography.labelSmall)
-                                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - Budget Progress Tile (V5 Rose variant)
-    private var budgetProgressTile: some View {
-        LayeredTileV5(variant: .rose, depth: .level3, isDarkMode: isDarkMode) {
-            // Header
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("BUDGET PROGRESS")
-                        .font(DesignTokensV5.Typography.micro)
-                        .tracking(2)
-                        .foregroundStyle(DesignTokensV5.Colors.chartRose.opacity(0.9))
-
-                    Text(Date().formatted(.dateTime.month(.wide).year()))
-                        .font(DesignTokensV5.Typography.bodySmall)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
-                }
-
-                Spacer()
-
-                // Percentage badge
-                Text(String(format: "%.0f%%", displayBudgetProgress * 100))
-                    .font(DesignTokensV5.Typography.label)
-                    .fontWeight(.bold)
-                    .foregroundStyle(displayBudgetProgress > 0.9 ? DesignTokensV5.Colors.negative : DesignTokensV5.Colors.positive)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(
-                        (displayBudgetProgress > 0.9 ? DesignTokensV5.Colors.negative : DesignTokensV5.Colors.positive).opacity(0.2),
-                        in: Capsule()
-                    )
-            }
-
-            // Progress bar
-            VStack(spacing: 8) {
-                GeometryReader { geometry in
-                    ZStack(alignment: .leading) {
-                        // Background
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(DesignTokensV5.Colors.cardBackground(isDarkMode))
-
-                        // Progress fill
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(
-                                LinearGradient(
-                                    colors: displayBudgetProgress > 0.9
-                                        ? [DesignTokensV5.Colors.negative, DesignTokensV5.Colors.chartAmber]
-                                        : [DesignTokensV5.Colors.chartRose, DesignTokensV5.Colors.secondary],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .frame(width: geometry.size.width * displayBudgetProgress)
-                    }
-                }
-                .frame(height: 12)
-
-                // Labels
+    // MARK: - Smart Insights Tile
+    private var smartInsightsTile: some View {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .midnight) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text(formatCurrency(displayTotalSpent, currency: displayCurrency))
-                        .font(DesignTokensV5.Typography.body)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("SMART INSIGHTS")
+                            .font(DesignTokensV6.Typography.micro)
+                            .tracking(2)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+
+                        Text("Highlights from your spending history")
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
 
                     Spacer()
+                }
 
-                    Text("of \(formatCurrency(displayBudgetAmount, currency: displayCurrency))")
-                        .font(DesignTokensV5.Typography.body)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                VStack(spacing: 12) {
+                    ForEach(smartInsights.prefix(4)) { insight in
+                        insightCard(insight)
+                    }
                 }
             }
+        }
+    }
 
-            // Remaining
-            let remaining = displayBudgetAmount - displayTotalSpent
-            HStack {
-                Image(systemName: remaining >= 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(remaining >= 0 ? DesignTokensV5.Colors.positive : DesignTokensV5.Colors.negative)
+    private func insightCard(_ insight: SmartInsight) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(insight.title)
+                        .font(DesignTokensV6.Typography.body)
+                        .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
+                    Text(insight.detail)
+                        .font(DesignTokensV6.Typography.bodySmall)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                }
 
-                Text(remaining >= 0
-                     ? "\(formatCurrency(remaining, currency: displayCurrency)) remaining"
-                         : "\(formatCurrency(abs(remaining), currency: displayCurrency)) over budget")
-                        .font(DesignTokensV5.Typography.labelSmall)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                Spacer()
+
+                Text(insight.severity.label)
+                    .font(DesignTokensV6.Typography.micro)
+                    .tracking(2)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(insight.severity.color(isDarkMode).opacity(0.2), in: Capsule())
+                    .foregroundStyle(insight.severity.color(isDarkMode))
+            }
+
+            if let metric = insight.metric {
+                Text("Key metric: \(metric)")
+                    .font(DesignTokensV6.Typography.label)
+                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+            }
+        }
+        .padding(12)
+        .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
+        )
+    }
+
+    // MARK: - Income vs Expenses Tile
+    private var incomeVsExpensesTile: some View {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .graphite) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("INCOME VS EXPENSES")
+                            .font(DesignTokensV6.Typography.micro)
+                            .tracking(2)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                        Text("Monthly comparison")
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+
+                    Spacer()
+                }
+
+                Chart(incomeVsExpenseSeries) { point in
+                    BarMark(
+                        x: .value("Month", point.date, unit: .month),
+                        y: .value("Amount", point.income)
+                    )
+                    .foregroundStyle(accentCyan)
+                    .position(by: .value("Type", "Income"))
+
+                    BarMark(
+                        x: .value("Month", point.date, unit: .month),
+                        y: .value("Amount", point.expense)
+                    )
+                    .foregroundStyle(accentRose)
+                    .position(by: .value("Type", "Expenses"))
+                }
+                .frame(height: 220)
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .month)) { value in
+                        AxisValueLabel {
+                            if let date = value.as(Date.self) {
+                                Text(date.formatted(.dateTime.month(.abbreviated)))
+                            }
+                        }
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading) { _ in
+                        AxisGridLine()
+                            .foregroundStyle(DesignTokensV6.Colors.glassBorder(isDarkMode))
+                        AxisValueLabel()
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Expense Timeline Tile
+    private var expensesTimelineTile: some View {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .cobalt) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("EXPENSE TIMELINE")
+                            .font(DesignTokensV6.Typography.micro)
+                            .tracking(2)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                        Text("Totals per month")
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+
+                    Spacer()
+                }
+
+                Chart(expenseTimelineSeries) { point in
+                    AreaMark(
+                        x: .value("Month", point.date, unit: .month),
+                        y: .value("Spend", point.expense)
+                    )
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [accentCyan.opacity(0.35), .clear],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+
+                    LineMark(
+                        x: .value("Month", point.date, unit: .month),
+                        y: .value("Spend", point.expense)
+                    )
+                    .interpolationMethod(.catmullRom)
+                    .lineStyle(StrokeStyle(lineWidth: 2))
+                    .foregroundStyle(accentCyan)
+                }
+                .frame(height: 200)
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .month)) { value in
+                        AxisValueLabel {
+                            if let date = value.as(Date.self) {
+                                Text(date.formatted(.dateTime.month(.abbreviated)))
+                            }
+                        }
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading) { _ in
+                        AxisGridLine()
+                            .foregroundStyle(DesignTokensV6.Colors.glassBorder(isDarkMode))
+                        AxisValueLabel()
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Budget vs Spend Tile
+    private var budgetVsSpendTile: some View {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .graphite) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("BUDGET VS SPEND")
+                            .font(DesignTokensV6.Typography.micro)
+                            .tracking(2)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                        Text("Last 6 months")
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+
+                    Spacer()
+                }
+
+                Chart(budgetVsSpendSeries) { point in
+                    BarMark(
+                        x: .value("Month", point.date, unit: .month),
+                        y: .value("Budget", point.budget)
+                    )
+                    .foregroundStyle(DesignTokensV6.Accent.secondary(isDarkMode))
+                    .position(by: .value("Type", "Budget"))
+
+                    BarMark(
+                        x: .value("Month", point.date, unit: .month),
+                        y: .value("Spend", point.spent)
+                    )
+                    .foregroundStyle(accentRose)
+                    .position(by: .value("Type", "Spend"))
+                }
+                .frame(height: 200)
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .month)) { value in
+                        AxisValueLabel {
+                            if let date = value.as(Date.self) {
+                                Text(date.formatted(.dateTime.month(.abbreviated)))
+                            }
+                        }
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading) { _ in
+                        AxisGridLine()
+                            .foregroundStyle(DesignTokensV6.Colors.glassBorder(isDarkMode))
+                        AxisValueLabel()
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+                }
             }
         }
     }
 
     // MARK: - Recent Transactions Tile (V5)
     private var recentTransactionsTile: some View {
-        LayeredTileV5(variant: tileVariant, depth: .level3, isDarkMode: isDarkMode) {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: panelVariant) {
             // Header
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("RECENT TRANSACTIONS")
-                        .font(DesignTokensV5.Typography.micro)
+                        .font(DesignTokensV6.Typography.micro)
                         .tracking(2)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                     Text("Latest activity")
-                        .font(DesignTokensV5.Typography.bodySmall)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                        .font(DesignTokensV6.Typography.bodySmall)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                 }
 
                 Spacer()
@@ -722,8 +886,8 @@ struct DashboardView: View {
                     ExpensesListView()
                 } label: {
                     Text("See All")
-                        .font(DesignTokensV5.Typography.label)
-                        .foregroundStyle(DesignTokensV5.Colors.info)
+                        .font(DesignTokensV6.Typography.label)
+                        .foregroundStyle(accentCyan)
                 }
             }
 
@@ -731,25 +895,24 @@ struct DashboardView: View {
                 // Empty state
                 VStack(spacing: 12) {
                     Image(systemName: "tray")
-                        .font(.system(size: 32))
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                        .font(DesignTokensV6.Typography.custom(size: 32, weight: .regular))
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                     Text("No expenses yet")
-                        .font(DesignTokensV5.Typography.body)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                        .font(DesignTokensV6.Typography.body)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                     Button {
                         showingAddExpense = true
                     } label: {
                         Text("Add Expense")
-                            .font(DesignTokensV5.Typography.label)
-                            .fontWeight(.semibold)
+                            .font(DesignTokensV6.Typography.label)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 10)
                             .background(
                                 LinearGradient(
-                                    colors: [DesignTokensV5.Colors.info, DesignTokensV5.Colors.secondary],
+                                    colors: [accentCyan, DesignTokensV6.Accent.secondary(isDarkMode)],
                                     startPoint: .leading,
                                     endPoint: .trailing
                                 ),
@@ -767,7 +930,7 @@ struct DashboardView: View {
 
                         if index < viewModel.recentExpenses.count - 1 {
                             Divider()
-                                .background(DesignTokensV5.Colors.cardBorder(isDarkMode))
+                                .background(DesignTokensV6.Colors.glassBorder(isDarkMode))
                                 .padding(.leading, 52)
                         }
                     }
@@ -799,6 +962,30 @@ struct DashboardView: View {
         }
     }
 
+    private func monthKey(_ date: Date) -> String {
+        let calendar = Calendar.current
+        let year = calendar.component(.year, from: date)
+        let month = calendar.component(.month, from: date)
+        return "\(year)-\(month)"
+    }
+
+    private func monthlyTotals(_ items: [(Date, Double)]) -> [String: Double] {
+        var totals: [String: Double] = [:]
+        for (date, amount) in items {
+            totals[monthKey(date), default: 0] += amount
+        }
+        return totals
+    }
+
+    private func monthlyBudgetTotals(_ budgets: [APIBudget]) -> [String: Double] {
+        var totals: [String: Double] = [:]
+        for budget in budgets {
+            let key = "\(budget.year)-\(budget.month)"
+            totals[key, default: 0] += budget.amount
+        }
+        return totals
+    }
+
     private func percentChange(current: Double, previous: Double) -> Double {
         previous == 0 ? 0 : (current - previous) / abs(previous) * 100
     }
@@ -811,29 +998,29 @@ struct DashboardView: View {
                     selectedNetWorthCurrency = currency
                 } label: {
                     Text(currency.rawValue)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(DesignTokensV6.Typography.label)
                         .textCase(.uppercase)
                         .tracking(2)
-                        .foregroundStyle(isSelected ? DesignTokensV5.Colors.positive : DesignTokensV5.Colors.muted(isDarkMode))
+                        .foregroundStyle(isSelected ? accentPositive : DesignTokensV6.Colors.muted(isDarkMode))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(
-                            isSelected ? DesignTokensV5.Colors.positive.opacity(0.2) : Color.clear,
+                            isSelected ? accentPositive.opacity(0.2) : Color.clear,
                             in: Capsule()
                         )
                         .overlay(
                             Capsule()
-                                .stroke(isSelected ? DesignTokensV5.Colors.positive.opacity(0.7) : Color.clear, lineWidth: 1)
+                                .stroke(isSelected ? accentPositive.opacity(0.7) : Color.clear, lineWidth: 1)
                         )
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(4)
-        .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: Capsule())
+        .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: Capsule())
         .overlay(
             Capsule()
-                .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
+                .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
         )
     }
 
@@ -860,29 +1047,28 @@ struct APIExpenseRowView: View {
                 .frame(width: 40, height: 40)
                 .overlay {
                     Image(systemName: "creditcard.fill")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(DesignTokensV6.Typography.custom(size: 16, weight: .light))
                         .foregroundStyle(.cyan)
                 }
 
             // Description & date
             VStack(alignment: .leading, spacing: 4) {
                 Text(expense.description)
-                    .font(DesignTokensV5.Typography.body)
-                    .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                    .font(DesignTokensV6.Typography.body)
+                    .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
                     .lineLimit(1)
 
                 Text(expense.date.formatted(.dateTime.month(.abbreviated).day()))
-                    .font(DesignTokensV5.Typography.labelSmall)
-                    .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                    .font(DesignTokensV6.Typography.label)
+                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
             }
 
             Spacer()
 
             // Amount
             Text(formatAmount(expense.amount, currency: expense.currency))
-                .font(DesignTokensV5.Typography.body)
-                .fontWeight(.semibold)
-                .foregroundStyle(DesignTokensV5.Colors.negative)
+                .font(DesignTokensV6.Typography.body)
+                .foregroundStyle(DesignTokensV6.Status.negative)
         }
         .padding(.vertical, 8)
     }

@@ -176,13 +176,13 @@ struct DesignTokensV7 {
     }
 
     struct Typography {
-        static let displayLarge = Font.system(size: 40, weight: .semibold, design: .rounded)
-        static let h1 = Font.system(size: 26, weight: .semibold, design: .rounded)
-        static let h2 = Font.system(size: 20, weight: .semibold, design: .default)
+        static let displayLarge = Font.system(size: 40, weight: .light, design: .rounded)
+        static let h1 = Font.system(size: 26, weight: .light, design: .rounded)
+        static let h2 = Font.system(size: 20, weight: .light, design: .default)
         static let body = Font.system(size: 15, weight: .regular, design: .default)
         static let bodySmall = Font.system(size: 13, weight: .regular, design: .default)
-        static let label = Font.system(size: 11, weight: .medium, design: .default)
-        static let micro = Font.system(size: 9, weight: .semibold, design: .default)
+        static let label = Font.system(size: 11, weight: .light, design: .default)
+        static let micro = Font.system(size: 9, weight: .light, design: .default)
     }
 
     struct Radius {
@@ -423,7 +423,7 @@ struct ThemeToggleV7: View {
                 Image(systemName: isDarkMode ? "moon.stars.fill" : "sun.max.fill")
                 Text(isDarkMode ? "Graphite" : "Bright")
                     .font(.caption)
-                    .fontWeight(.semibold)
+                    .fontWeight(.light)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)

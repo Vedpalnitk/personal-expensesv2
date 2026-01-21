@@ -1,0 +1,27 @@
+# Gradle files
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration
+local.properties
+
+# Android Studio
+*.iml
+.idea/
+.DS_Store
+
+# Proguard
+proguard/
+
+# Generated files
+*.apk
+*.ap_
+*.aab
+
+# Signing
+*.jks
+*.keystore
+
+# Log files
+*.log

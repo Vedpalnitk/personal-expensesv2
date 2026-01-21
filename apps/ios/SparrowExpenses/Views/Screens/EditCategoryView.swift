@@ -50,7 +50,7 @@ struct EditCategoryView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 16) {
                         ForEach(icons, id: \.self) { icon in
                             Image(systemName: icon)
-                                .font(.title2)
+                                .font(DesignTokensV6.Typography.title2)
                                 .frame(width: 44, height: 44)
                                 .background(
                                     selectedIcon == icon ? selectedColor.opacity(0.2) : Color.clear,
@@ -105,7 +105,7 @@ struct EditCategoryView: View {
                     Button("Save") {
                         saveChanges()
                     }
-                    .fontWeight(.semibold)
+                    .fontWeight(.light)
                     .disabled(!isValid)
                 }
             }

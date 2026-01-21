@@ -17,7 +17,7 @@ struct IncomeView: View {
 
     private var isDarkMode: Bool { colorScheme == .dark }
 
-    private var accentCyan: Color { DesignTokensV5.Colors.info }
+    private var accentCyan: Color { DesignTokensV6.Accent.primary(isDarkMode) }
 
     private var useDummyData: Bool {
         viewModel.errorMessage != nil || viewModel.incomes.isEmpty
@@ -133,11 +133,11 @@ struct IncomeView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                v5Background
+                V6Background(isDarkMode: isDarkMode)
 
                 if viewModel.isLoading && viewModel.incomes.isEmpty && !useDummyData {
                     ProgressView("Loading...")
-                        .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                        .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
                 } else {
                     ScrollView {
                         VStack(spacing: 16) {
@@ -153,15 +153,23 @@ struct IncomeView: View {
                     }
                 }
             }
-            .navigationTitle("Income")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(isDarkMode ? .dark : .light, for: .navigationBar)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    HStack {
+                        Text("Income")
+                            .font(DesignTokensV6.Typography.h2)
+                            .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
+                        Spacer()
+                    }
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         showingProfile = true
                     } label: {
                         Image(systemName: "person.crop.circle.fill")
-                            .font(.title3)
+                            .font(DesignTokensV6.Typography.title3)
                             .foregroundStyle(accentCyan)
                     }
                 }
@@ -187,18 +195,18 @@ struct IncomeView: View {
     }
 
     private var incomeOverviewTile: some View {
-        LayeredTileV5(variant: .aurora, depth: .level3, isDarkMode: isDarkMode) {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .aurora) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("INCOME OVERVIEW")
-                            .font(DesignTokensV5.Typography.micro)
+                            .font(DesignTokensV6.Typography.micro)
                             .tracking(2)
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                         Text("Salary, bonus, and other intake feeding your savings accounts")
-                            .font(DesignTokensV5.Typography.bodySmall)
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                     }
 
                     Spacer()
@@ -217,29 +225,29 @@ struct IncomeView: View {
                     incomeStatCard(
                         label: "Month-to-date",
                         value: formatCurrency(monthToDateIncome),
-                        accent: DesignTokensV5.Colors.positive
+                        accent: DesignTokensV6.Status.positive
                     )
                     incomeStatCard(
                         label: "Recurring income",
                         value: formatCurrency(recurringIncome),
-                        accent: DesignTokensV5.Colors.secondary
+                        accent: DesignTokensV6.Accent.secondary(isDarkMode)
                     )
                     incomeStatCard(
                         label: "One-time income",
                         value: formatCurrency(oneOffIncome),
-                        accent: DesignTokensV5.Colors.info
+                        accent: accentCyan
                     )
                     incomeStatCard(
                         label: "Top category",
                         value: topIncomeCategory,
-                        accent: DesignTokensV5.Colors.cardBorder(isDarkMode)
+                        accent: DesignTokensV6.Colors.glassBorder(isDarkMode)
                     )
                 }
 
                 if let latestIncome {
                     Text("Last deposit · \(latestIncome.date.formatted(.dateTime.month().day().year())) · \(latestIncome.description)")
-                        .font(DesignTokensV5.Typography.labelSmall)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                        .font(DesignTokensV6.Typography.label)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                 }
             }
         }
@@ -247,25 +255,25 @@ struct IncomeView: View {
 
     private var cadenceAndMixRow: some View {
         VStack(spacing: 16) {
-            LayeredTileV5(variant: .graphite, depth: .level3, isDarkMode: isDarkMode) {
+            GlassPanelV6(isDarkMode: isDarkMode, variant: .graphite) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("INCOME CADENCE")
-                                .font(DesignTokensV5.Typography.micro)
+                                .font(DesignTokensV6.Typography.micro)
                                 .tracking(2)
-                                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                             Text("Monthly inflows")
-                                .font(DesignTokensV5.Typography.bodySmall)
-                                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                                .font(DesignTokensV6.Typography.bodySmall)
+                                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                         }
                         Spacer()
                     }
 
                     if cadenceData.allSatisfy({ $0.1 == 0 }) {
                         Text("No income data yet.")
-                            .font(DesignTokensV5.Typography.bodySmall)
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                     } else {
                         Chart {
                             ForEach(cadenceData, id: \.0) { item in
@@ -273,7 +281,7 @@ struct IncomeView: View {
                                     x: .value("Month", item.0, unit: .month),
                                     y: .value("Income", item.1)
                                 )
-                                .foregroundStyle(DesignTokensV5.Colors.info)
+                                .foregroundStyle(accentCyan)
                                 .cornerRadius(6)
 
                                 LineMark(
@@ -282,47 +290,47 @@ struct IncomeView: View {
                                 )
                                 .interpolationMethod(.catmullRom)
                                 .lineStyle(StrokeStyle(lineWidth: 2))
-                                .foregroundStyle(DesignTokensV5.Colors.secondary)
+                                .foregroundStyle(DesignTokensV6.Accent.secondary(isDarkMode))
                             }
                         }
                         .frame(height: 220)
                         .chartYAxis {
                             AxisMarks(position: .leading) { _ in
                                 AxisGridLine()
-                                    .foregroundStyle(DesignTokensV5.Colors.cardBorder(isDarkMode))
+                                    .foregroundStyle(DesignTokensV6.Colors.glassBorder(isDarkMode))
                                 AxisValueLabel()
-                                    .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                             }
                         }
                         .chartXAxis {
                             AxisMarks(values: .stride(by: .month)) { value in
                                 AxisValueLabel(format: .dateTime.month(.abbreviated))
-                                    .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                             }
                         }
                     }
                 }
             }
 
-            LayeredTileV5(variant: .rose, depth: .level3, isDarkMode: isDarkMode) {
+            GlassPanelV6(isDarkMode: isDarkMode, variant: .rose) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("INCOME MIX")
-                                .font(DesignTokensV5.Typography.micro)
+                                .font(DesignTokensV6.Typography.micro)
                                 .tracking(2)
-                                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                             Text("Top categories by total")
-                                .font(DesignTokensV5.Typography.bodySmall)
-                                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                                .font(DesignTokensV6.Typography.bodySmall)
+                                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                         }
                         Spacer()
                     }
 
                     if incomeMixData.isEmpty {
                         Text("No income data yet.")
-                            .font(DesignTokensV5.Typography.bodySmall)
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                     } else {
                         Chart(incomeMixData, id: \.0) { item in
                             SectorMark(
@@ -341,17 +349,17 @@ struct IncomeView: View {
     }
 
     private var savingsTile: some View {
-        LayeredTileV5(variant: .midnight, depth: .level3, isDarkMode: isDarkMode) {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .midnight) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("SAVINGS & DEPOSITS")
-                            .font(DesignTokensV5.Typography.micro)
+                            .font(DesignTokensV6.Typography.micro)
                             .tracking(2)
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                         Text("Compact summary")
-                            .font(DesignTokensV5.Typography.bodySmall)
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                     }
                     Spacer()
                 }
@@ -361,14 +369,14 @@ struct IncomeView: View {
                         title: "Total on hand",
                         value: formatCurrency(totalSavings),
                         footnote: "Accounts: \(savingsAccounts.count)",
-                        accent: DesignTokensV5.Colors.positive
+                        accent: DesignTokensV6.Status.positive
                     )
 
                     summaryCard(
                         title: "Latest deposit",
                         value: latestIncome?.description ?? "No deposits",
                         footnote: latestIncome.map { formatCurrency($0.amount) } ?? "Add income to track",
-                        accent: DesignTokensV5.Colors.info
+                        accent: accentCyan
                     )
                 }
 
@@ -378,28 +386,28 @@ struct IncomeView: View {
     }
 
     private var incomeLedgerTile: some View {
-        LayeredTileV5(variant: .sunset, depth: .level3, isDarkMode: isDarkMode) {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .sunset) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("INCOME LEDGER")
-                            .font(DesignTokensV5.Typography.micro)
+                            .font(DesignTokensV6.Typography.micro)
                             .tracking(2)
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                         Text("Salary, bonus, and other intake")
-                            .font(DesignTokensV5.Typography.bodySmall)
-                            .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                     }
                     Spacer()
 
                     Button {
                     } label: {
                         Text("Log income")
-                            .font(DesignTokensV5.Typography.labelSmall)
+                            .font(DesignTokensV6.Typography.label)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
-                            .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: Capsule())
+                            .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: Capsule())
                     }
                 }
 
@@ -408,8 +416,8 @@ struct IncomeView: View {
                         .textFieldStyle(.plain)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
-                        .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: Capsule())
-                        .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                        .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: Capsule())
+                        .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
                     Menu {
                         ForEach(incomeCategories, id: \.self) { category in
@@ -424,24 +432,24 @@ struct IncomeView: View {
                             Text(selectedCategory == "all" ? "All" : selectedCategory)
                             Image(systemName: "chevron.down")
                         }
-                        .font(DesignTokensV5.Typography.labelSmall)
+                        .font(DesignTokensV6.Typography.label)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
-                        .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: Capsule())
+                        .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: Capsule())
                     }
                 }
 
                 if filteredIncomes.isEmpty {
                     Text("No income entries yet.")
-                        .font(DesignTokensV5.Typography.bodySmall)
-                        .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                        .font(DesignTokensV6.Typography.bodySmall)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
                 } else {
                     VStack(spacing: 0) {
                         ForEach(filteredIncomes.prefix(7), id: \.id) { income in
                             incomeRow(income)
                             if income.id != filteredIncomes.prefix(7).last?.id {
                                 Divider()
-                                    .background(DesignTokensV5.Colors.cardBorder(isDarkMode))
+                                    .background(DesignTokensV6.Colors.glassBorder(isDarkMode))
                                     .padding(.leading, 52)
                             }
                         }
@@ -455,14 +463,13 @@ struct IncomeView: View {
         HStack {
             VStack(alignment: .leading, spacing: 6) {
                 Text(label.uppercased())
-                    .font(DesignTokensV5.Typography.micro)
+                    .font(DesignTokensV6.Typography.micro)
                     .tracking(2)
-                    .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
                 Text(value)
-                    .font(DesignTokensV5.Typography.body)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                    .font(DesignTokensV6.Typography.body)
+                    .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
                     .lineLimit(2)
             }
 
@@ -473,104 +480,101 @@ struct IncomeView: View {
                 .frame(width: 36, height: 36)
                 .overlay {
                     Image(systemName: "banknote")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(DesignTokensV6.Typography.custom(size: 16, weight: .light))
                         .foregroundStyle(accent)
                 }
         }
         .padding(12)
-        .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 18))
+        .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 18))
         .overlay(
             RoundedRectangle(cornerRadius: 18)
-                .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
+                .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
         )
     }
 
     private func summaryCard(title: String, value: String, footnote: String, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title.uppercased())
-                .font(DesignTokensV5.Typography.micro)
+                .font(DesignTokensV6.Typography.micro)
                 .tracking(2)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
             Text(value)
-                .font(DesignTokensV5.Typography.body)
-                .fontWeight(.semibold)
+                .font(DesignTokensV6.Typography.body)
                 .foregroundStyle(accent)
 
             Text(footnote)
-                .font(DesignTokensV5.Typography.labelSmall)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .font(DesignTokensV6.Typography.label)
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
         }
         .padding(12)
-        .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 18))
+        .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 18))
         .overlay(
             RoundedRectangle(cornerRadius: 18)
-                .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
+                .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
         )
     }
 
     private func summaryCardList(title: String, rows: [APIAccount]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title.uppercased())
-                .font(DesignTokensV5.Typography.micro)
+                .font(DesignTokensV6.Typography.micro)
                 .tracking(2)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
             if rows.isEmpty {
                 Text("No balances yet.")
-                    .font(DesignTokensV5.Typography.bodySmall)
-                    .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                    .font(DesignTokensV6.Typography.bodySmall)
+                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
             } else {
                 ForEach(rows, id: \.id) { account in
                     HStack {
                         Text(account.name)
-                            .font(DesignTokensV5.Typography.bodySmall)
-                            .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
                         Spacer()
                         Text(formatCurrency(account.balance ?? 0, currency: account.currency))
-                            .font(DesignTokensV5.Typography.bodySmall)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
                     }
                 }
             }
         }
         .padding(12)
-        .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 18))
+        .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 18))
         .overlay(
             RoundedRectangle(cornerRadius: 18)
-                .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
+                .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
         )
     }
 
     private func incomeRow(_ income: APIIncome) -> some View {
         HStack(spacing: 12) {
             Circle()
-                .fill(DesignTokensV5.Colors.info.opacity(0.2))
+                .fill(accentCyan.opacity(0.2))
                 .frame(width: 40, height: 40)
                 .overlay {
                     Image(systemName: "arrow.down")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(DesignTokensV5.Colors.info)
+                        .font(DesignTokensV6.Typography.custom(size: 16, weight: .light))
+                        .foregroundStyle(accentCyan)
                 }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(income.description)
-                    .font(DesignTokensV5.Typography.body)
-                    .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                    .font(DesignTokensV6.Typography.body)
+                    .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
                     .lineLimit(1)
 
                 Text("\(income.categoryName ?? "Other") · \(income.date.formatted(.dateTime.month(.abbreviated).day()))")
-                    .font(DesignTokensV5.Typography.labelSmall)
-                    .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                    .font(DesignTokensV6.Typography.label)
+                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
             }
 
             Spacer()
 
             Text(formatCurrency(income.amount, currency: income.currency))
-                .font(DesignTokensV5.Typography.body)
-                .fontWeight(.semibold)
-                .foregroundStyle(DesignTokensV5.Colors.positive)
+                .font(DesignTokensV6.Typography.body)
+                .foregroundStyle(DesignTokensV6.Status.positive)
         }
         .padding(.vertical, 8)
     }
@@ -583,29 +587,29 @@ struct IncomeView: View {
                     selectedCurrency = currency
                 } label: {
                     Text(currency.rawValue)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(DesignTokensV6.Typography.label)
                         .textCase(.uppercase)
                         .tracking(2)
-                        .foregroundStyle(isSelected ? DesignTokensV5.Colors.positive : DesignTokensV5.Colors.muted(isDarkMode))
+                        .foregroundStyle(isSelected ? DesignTokensV6.Status.positive : DesignTokensV6.Colors.muted(isDarkMode))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(
-                            isSelected ? DesignTokensV5.Colors.positive.opacity(0.2) : Color.clear,
+                            isSelected ? DesignTokensV6.Status.positive.opacity(0.2) : Color.clear,
                             in: Capsule()
                         )
                         .overlay(
                             Capsule()
-                                .stroke(isSelected ? DesignTokensV5.Colors.positive.opacity(0.7) : Color.clear, lineWidth: 1)
+                                .stroke(isSelected ? DesignTokensV6.Status.positive.opacity(0.7) : Color.clear, lineWidth: 1)
                         )
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(4)
-        .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: Capsule())
+        .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: Capsule())
         .overlay(
             Capsule()
-                .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
+                .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
         )
     }
 
@@ -614,14 +618,14 @@ struct IncomeView: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(DesignTokensV6.Typography.custom(size: 12, weight: .light))
                 Text(title)
-                    .font(DesignTokensV5.Typography.labelSmall)
+                    .font(DesignTokensV6.Typography.label)
             }
             .foregroundStyle(.white)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(DesignTokensV5.Colors.cardBackground(isDarkMode), in: Capsule())
+            .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -728,32 +732,6 @@ struct IncomeView: View {
         ]
     }
 
-    private var v5Background: some View {
-        ZStack {
-            DesignTokensV5.Colors.backgroundGradient(isDarkMode)
-                .ignoresSafeArea()
-
-            GeometryReader { geo in
-                if isDarkMode {
-                    StarsBackgroundV5()
-                        .opacity(0.6)
-                } else {
-                    Circle()
-                        .fill(accentCyan.opacity(0.12))
-                        .frame(width: 260, height: 260)
-                        .blur(radius: 70)
-                        .offset(x: geo.size.width * 0.6, y: geo.size.height * 0.2)
-
-                    Circle()
-                        .fill(DesignTokensV5.Colors.secondary.opacity(0.1))
-                        .frame(width: 200, height: 200)
-                        .blur(radius: 50)
-                        .offset(x: -30, y: geo.size.height * 0.55)
-                }
-            }
-            .ignoresSafeArea()
-        }
-    }
 }
 
 #Preview {

@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct MainTabView: View {
     @State private var selectedTab: Tab = .dashboard
@@ -12,7 +13,7 @@ struct MainTabView: View {
     private var isDarkMode: Bool { colorScheme == .dark }
 
     init() {
-        let attributes = [NSAttributedString.Key.font: UIFont.systemFont(ofSize: 10, weight: .semibold)]
+        let attributes = [NSAttributedString.Key.font: DesignTokensV6.Typography.uiFont(size: 11, weight: .regular)]
         UITabBarItem.appearance().setTitleTextAttributes(attributes, for: .normal)
         UITabBarItem.appearance().setTitleTextAttributes(attributes, for: .selected)
         UITabBarItem.appearance().titlePositionAdjustment = UIOffset(horizontal: 0, vertical: -2)
@@ -22,7 +23,7 @@ struct MainTabView: View {
         case dashboard
         case income
         case expenses
-        case moneyflow
+        case budget
         case goals
     }
 
@@ -30,13 +31,13 @@ struct MainTabView: View {
         TabView(selection: $selectedTab) {
             DashboardView()
                 .tabItem {
-                    tabItem(label: "Dashboard", systemImage: "chart.line.uptrend.xyaxis")
+                    tabItem(label: "Dashboard", systemImage: "chart.xyaxis.line")
                 }
                 .tag(Tab.dashboard)
 
             IncomeView()
                 .tabItem {
-                    tabItem(label: "Income", systemImage: "piggybank")
+                    tabItem(label: "Income", systemImage: "piggybank", fallback: "banknote")
                 }
                 .tag(Tab.income)
 
@@ -46,11 +47,13 @@ struct MainTabView: View {
                 }
                 .tag(Tab.expenses)
 
-            MoneyFlowView()
+            NavigationStack {
+                BudgetView()
+            }
                 .tabItem {
-                    tabItem(label: "Moneyflow", systemImage: "arrow.left.arrow.right")
+                    tabItem(label: "Budget", systemImage: "chart.bar.xaxis")
                 }
-                .tag(Tab.moneyflow)
+                .tag(Tab.budget)
 
             GoalsView()
                 .tabItem {
@@ -58,16 +61,17 @@ struct MainTabView: View {
                 }
                 .tag(Tab.goals)
         }
-        .tint(Color(hex: "38bdf8") ?? .cyan)
+        .tint(DesignTokensV6.Accent.primary(isDarkMode))
     }
 
     @ViewBuilder
-    private func tabItem(label: String, systemImage: String) -> some View {
+    private func tabItem(label: String, systemImage: String, fallback: String? = nil) -> some View {
+        let resolvedSymbol = UIImage(systemName: systemImage) == nil ? (fallback ?? systemImage) : systemImage
         VStack(spacing: 3) {
-            Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .regular))
+            Image(systemName: resolvedSymbol)
+                .font(.system(size: 16, weight: .light))
             Text(label)
-                .font(.system(size: 10, weight: .semibold))
+                .font(DesignTokensV6.Typography.tabLabel)
         }
     }
 }

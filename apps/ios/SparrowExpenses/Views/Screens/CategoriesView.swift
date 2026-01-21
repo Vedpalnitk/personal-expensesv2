@@ -17,18 +17,12 @@ struct CategoriesView: View {
 
     private var isDarkMode: Bool { colorScheme == .dark }
 
-    // V5 theme-aware tile variant
-    private var tileVariant: DesignTokensV5.Colors.TileVariant {
-        isDarkMode ? .graphite : .cobalt
-    }
-
-    // V5 accent color
-    private var accentCyan: Color { DesignTokensV5.Colors.info }
+    private var accentCyan: Color { DesignTokensV6.Accent.primary(isDarkMode) }
 
     var body: some View {
         ZStack {
             // V5 Background
-            v5Background
+            V6Background(isDarkMode: isDarkMode)
 
             ScrollView {
                 LazyVStack(spacing: 12) {
@@ -50,7 +44,7 @@ struct CategoriesView: View {
                     showingAddCategory = true
                 } label: {
                     Image(systemName: "plus.circle.fill")
-                        .font(.title2)
+                        .font(DesignTokensV6.Typography.title2)
                         .foregroundStyle(accentCyan)
                 }
             }
@@ -65,36 +59,6 @@ struct CategoriesView: View {
             if categories.isEmpty {
                 v5EmptyState
             }
-        }
-    }
-
-    // MARK: - V5 Background
-    private var v5Background: some View {
-        ZStack {
-            DesignTokensV5.Colors.backgroundGradient(isDarkMode)
-                .ignoresSafeArea()
-
-            GeometryReader { geo in
-                if isDarkMode {
-                    // Night sky stars for dark mode
-                    StarsBackgroundV5()
-                        .opacity(0.6)
-                } else {
-                    // Floating orbs for light mode (blue sky)
-                    Circle()
-                        .fill(accentCyan.opacity(0.1))
-                        .frame(width: 250, height: 250)
-                        .blur(radius: 70)
-                        .offset(x: geo.size.width * 0.6, y: geo.size.height * 0.3)
-
-                    Circle()
-                        .fill(DesignTokensV5.Colors.secondary.opacity(0.08))
-                        .frame(width: 200, height: 200)
-                        .blur(radius: 50)
-                        .offset(x: -20, y: geo.size.height * 0.6)
-                }
-            }
-            .ignoresSafeArea()
         }
     }
 
@@ -116,41 +80,41 @@ struct CategoriesView: View {
                 .frame(width: 44, height: 44)
                 .overlay {
                     Image(systemName: category.icon)
-                        .font(.system(size: 18, weight: .medium))
+                        .font(DesignTokensV6.Typography.custom(size: 18, weight: .light))
                         .foregroundStyle(category.color)
                 }
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(category.name)
-                    .font(DesignTokensV5.Typography.body)
-                    .fontWeight(.medium)
-                    .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                    .font(DesignTokensV6.Typography.body)
+                    .fontWeight(.light)
+                    .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
                 Text("\(category.expenses.count) expenses")
-                    .font(DesignTokensV5.Typography.labelSmall)
-                    .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                    .font(DesignTokensV6.Typography.label)
+                    .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
             }
 
             Spacer()
 
             Text(category.totalExpenses.asCurrency)
-                .font(DesignTokensV5.Typography.body)
-                .fontWeight(.medium)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .font(DesignTokensV6.Typography.body)
+                .fontWeight(.light)
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode).opacity(0.6))
+                .font(DesignTokensV6.Typography.custom(size: 12, weight: .light))
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode).opacity(0.6))
         }
         .padding(14)
         .background {
-            RoundedRectangle(cornerRadius: DesignTokensV5.Radius.md)
-                .fill(DesignTokensV5.Colors.cardBackground(isDarkMode))
+            RoundedRectangle(cornerRadius: DesignTokensV6.Radius.md)
+                .fill(DesignTokensV6.Colors.cardBackground(isDarkMode))
         }
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokensV5.Radius.md))
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokensV6.Radius.md))
         .overlay(
-            RoundedRectangle(cornerRadius: DesignTokensV5.Radius.md)
-                .stroke(DesignTokensV5.Colors.cardBorder(isDarkMode), lineWidth: 1)
+            RoundedRectangle(cornerRadius: DesignTokensV6.Radius.md)
+                .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
         )
         .shadow(color: .black.opacity(isDarkMode ? 0.2 : 0.06), radius: 8, x: 0, y: 4)
         .contentShape(Rectangle())
@@ -160,16 +124,16 @@ struct CategoriesView: View {
     private var v5EmptyState: some View {
         VStack(spacing: 16) {
             Image(systemName: "folder")
-                .font(.system(size: 48))
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .font(DesignTokensV6.Typography.custom(size: 48, weight: .regular))
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
             Text("No Categories")
-                .font(DesignTokensV5.Typography.h2)
-                .foregroundStyle(DesignTokensV5.Colors.foreground(isDarkMode))
+                .font(DesignTokensV6.Typography.h2)
+                .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
             Text("Tap + to create a category")
-                .font(DesignTokensV5.Typography.body)
-                .foregroundStyle(DesignTokensV5.Colors.muted(isDarkMode))
+                .font(DesignTokensV6.Typography.body)
+                .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

@@ -83,15 +83,15 @@ struct DesignTokensV3 {
     // MARK: - Typography (From V1 + Enhanced)
     struct Typography {
         // Display - Liquid Glass Numbers
-        static let displayHero = Font.system(size: 64, weight: .bold, design: .rounded)
-        static let displayLarge = Font.system(size: 48, weight: .bold, design: .rounded)
-        static let displayMedium = Font.system(size: 36, weight: .semibold, design: .rounded)
-        static let displaySmall = Font.system(size: 28, weight: .semibold, design: .rounded)
+        static let displayHero = Font.system(size: 64, weight: .light, design: .rounded)
+        static let displayLarge = Font.system(size: 48, weight: .light, design: .rounded)
+        static let displayMedium = Font.system(size: 36, weight: .light, design: .rounded)
+        static let displaySmall = Font.system(size: 28, weight: .light, design: .rounded)
 
         // Headers - SF Pro
-        static let h1 = Font.system(size: 28, weight: .bold, design: .default)
-        static let h2 = Font.system(size: 22, weight: .semibold, design: .default)
-        static let h3 = Font.system(size: 18, weight: .semibold, design: .default)
+        static let h1 = Font.system(size: 28, weight: .light, design: .default)
+        static let h2 = Font.system(size: 22, weight: .light, design: .default)
+        static let h3 = Font.system(size: 18, weight: .light, design: .default)
 
         // Body
         static let bodyLarge = Font.system(size: 17, weight: .regular)
@@ -99,9 +99,9 @@ struct DesignTokensV3 {
         static let bodySmall = Font.system(size: 13, weight: .regular)
 
         // Labels - Uppercase
-        static let label = Font.system(size: 12, weight: .semibold)
-        static let labelSmall = Font.system(size: 10, weight: .semibold)
-        static let micro = Font.system(size: 9, weight: .bold)
+        static let label = Font.system(size: 12, weight: .light)
+        static let labelSmall = Font.system(size: 10, weight: .light)
+        static let micro = Font.system(size: 9, weight: .light)
     }
 
     // MARK: - Spacing (From V1)
@@ -457,7 +457,7 @@ struct LiquidToggle: View {
                         .frame(width: 26, height: 26)
                         .overlay {
                             Image(systemName: isDarkMode ? "moon.fill" : "sun.max.fill")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 12, weight: .light))
                                 .foregroundStyle(.white)
                         }
                         .shadow(color: isDarkMode ? .indigo.opacity(0.5) : .orange.opacity(0.5), radius: 4)
@@ -699,7 +699,7 @@ struct SemanticColorV3: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(DesignTokensV3.Typography.body)
-                    .fontWeight(.medium)
+                    .fontWeight(.light)
                     .foregroundStyle(DesignTokensV3.Colors.foreground(isDarkMode))
 
                 Text("#\(hex)")
@@ -770,7 +770,7 @@ struct GlassSectionV3: View {
                         .overlay(
                             Text("Foreground Layer")
                                 .font(DesignTokensV3.Typography.body)
-                                .fontWeight(.medium)
+                                .fontWeight(.light)
                                 .foregroundStyle(DesignTokensV3.Colors.foreground(isDarkMode))
                         )
                 }
@@ -968,7 +968,7 @@ struct ComponentsSectionV3: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Dinner at Nobu")
                             .font(DesignTokensV3.Typography.body)
-                            .fontWeight(.medium)
+                            .fontWeight(.light)
                             .foregroundStyle(DesignTokensV3.Colors.foreground(isDarkMode))
 
                         Text("Food & Dining")
@@ -981,7 +981,7 @@ struct ComponentsSectionV3: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text("-$125.00")
                             .font(DesignTokensV3.Typography.body)
-                            .fontWeight(.semibold)
+                            .fontWeight(.light)
                             .foregroundStyle(DesignTokensV3.Colors.negative)
 
                         Text("Today")
@@ -1051,7 +1051,7 @@ struct MetricCardV3: View {
                 Spacer()
 
                 Image(systemName: icon)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 14, weight: .light))
                     .foregroundStyle(color)
                     .frame(width: 32, height: 32)
                     .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
@@ -1095,7 +1095,7 @@ struct LiquidButton: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 14, weight: .light))
             Text(title)
                 .font(DesignTokensV3.Typography.label)
         }
@@ -1435,7 +1435,7 @@ struct AnimationCurveV3: View {
         HStack {
             Text(name)
                 .font(DesignTokensV3.Typography.body)
-                .fontWeight(.medium)
+                .fontWeight(.light)
                 .monospaced()
                 .frame(width: 90, alignment: .leading)
                 .foregroundStyle(DesignTokensV3.Colors.primary)
