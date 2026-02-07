@@ -25,48 +25,54 @@ struct DesignTokensV6 {
             endPoint: .bottomTrailing
         )
 
-        static let lightBackgroundGradient = LinearGradient(
+        static let nightBackgroundGradient = LinearGradient(
             colors: [
-                Color(hex: "FDF3E8") ?? .white,
-                Color(hex: "FFE6F3") ?? .pink,
-                Color(hex: "E8F2FF") ?? .blue,
-                Color(hex: "DFF9FF") ?? .cyan
+                Color(hex: "02030A") ?? .black,
+                Color(hex: "0A1024") ?? .black,
+                Color(hex: "121741") ?? .blue,
+                Color(hex: "1B1B4B") ?? .blue
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
 
         static func backgroundGradient(_ isDark: Bool) -> LinearGradient {
-            isDark ? darkBackgroundGradient : lightBackgroundGradient
+            if !isDark { return darkBackgroundGradient }
+            return ThemeModeStore.current() == .night ? nightBackgroundGradient : darkBackgroundGradient
         }
 
         static let foregroundDark = Color(hex: "F6FBFF") ?? .white
-        static let foregroundLight = Color(hex: "0B1C38") ?? .black
+        static let foregroundNight = Color(hex: "F8FAFF") ?? .white
         static let mutedDark = Color(hex: "B5C6FF") ?? .blue
-        static let mutedLight = Color(hex: "243A63") ?? .blue
+        static let mutedNight = Color(hex: "A6B3FF") ?? .blue
 
         static func foreground(_ isDark: Bool) -> Color {
-            isDark ? foregroundDark : foregroundLight
+            if !isDark { return foregroundDark }
+            return ThemeModeStore.current() == .night ? foregroundNight : foregroundDark
         }
 
         static func muted(_ isDark: Bool) -> Color {
-            isDark ? mutedDark : mutedLight
+            if !isDark { return mutedDark }
+            return ThemeModeStore.current() == .night ? mutedNight : mutedDark
         }
 
         static func cardBackground(_ isDark: Bool) -> Color {
-            isDark ? Color.white.opacity(0.15) : Color.white.opacity(0.65)
+            if !isDark { return Color.white.opacity(0.15) }
+            return ThemeModeStore.current() == .night ? Color.white.opacity(0.08) : Color.white.opacity(0.15)
         }
 
         static func glassBorder(_ isDark: Bool) -> Color {
-            isDark ? Color.white.opacity(0.35) : Color(hex: "0B1C38")?.opacity(0.18) ?? .black.opacity(0.18)
+            if !isDark { return Color.white.opacity(0.35) }
+            return ThemeModeStore.current() == .night ? Color.white.opacity(0.22) : Color.white.opacity(0.35)
         }
 
         static func glassShadow(_ isDark: Bool) -> Color {
-            isDark ? Color.black.opacity(0.4) : Color(hex: "3C6EBE")?.opacity(0.25) ?? .blue.opacity(0.2)
+            if !isDark { return Color.black.opacity(0.4) }
+            return ThemeModeStore.current() == .night ? Color.black.opacity(0.6) : Color.black.opacity(0.4)
         }
 
         static func chartPalette(_ isDark: Bool) -> [Color] {
-            if isDark {
+            if !isDark {
                 return [
                     Color(hex: "38BDF8") ?? .cyan,
                     Color(hex: "34D399") ?? .green,
@@ -76,13 +82,23 @@ struct DesignTokensV6 {
                     Color(hex: "818CF8") ?? .indigo
                 ]
             }
+            if ThemeModeStore.current() == .night {
+                return [
+                    Color(hex: "50D2FF") ?? .cyan,
+                    Color(hex: "4ADE80") ?? .green,
+                    Color(hex: "F87171") ?? .red,
+                    Color(hex: "EC4899") ?? .pink,
+                    Color(hex: "FBBF24") ?? .yellow,
+                    Color(hex: "818CF8") ?? .indigo
+                ]
+            }
             return [
-                Color(hex: "2563EB") ?? .blue,
-                Color(hex: "10B981") ?? .green,
-                Color(hex: "EA580C") ?? .orange,
-                Color(hex: "DB2777") ?? .pink,
-                Color(hex: "D97706") ?? .orange,
-                Color(hex: "4F46E5") ?? .indigo
+                Color(hex: "38BDF8") ?? .cyan,
+                Color(hex: "34D399") ?? .green,
+                Color(hex: "F87171") ?? .red,
+                Color(hex: "EC4899") ?? .pink,
+                Color(hex: "FBBF24") ?? .yellow,
+                Color(hex: "818CF8") ?? .indigo
             ]
         }
 
@@ -95,7 +111,8 @@ struct DesignTokensV6 {
             case rose = "Rose"
 
             func gradient(isDark: Bool) -> LinearGradient {
-                isDark ? darkGradient : lightGradient
+                if !isDark { return darkGradient }
+                return ThemeModeStore.current() == .night ? nightGradient : darkGradient
             }
 
             var darkGradient: LinearGradient {
@@ -162,14 +179,13 @@ struct DesignTokensV6 {
                 }
             }
 
-            var lightGradient: LinearGradient {
+            var nightGradient: LinearGradient {
                 switch self {
                 case .graphite:
                     return LinearGradient(
                         colors: [
-                            DesignTokensV6.Colors.rgba(208, 231, 255, 0.88),
-                            DesignTokensV6.Colors.rgba(178, 206, 255, 0.74),
-                            DesignTokensV6.Colors.rgba(158, 220, 255, 0.64)
+                            DesignTokensV6.Colors.rgba(6, 10, 24, 0.98),
+                            DesignTokensV6.Colors.rgba(12, 24, 46, 0.82)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -177,9 +193,9 @@ struct DesignTokensV6 {
                 case .aurora:
                     return LinearGradient(
                         colors: [
-                            DesignTokensV6.Colors.rgba(255, 208, 226, 0.85),
-                            DesignTokensV6.Colors.rgba(205, 223, 255, 0.7),
-                            DesignTokensV6.Colors.rgba(185, 250, 255, 0.6)
+                            DesignTokensV6.Colors.rgba(9, 45, 56, 0.88),
+                            DesignTokensV6.Colors.rgba(20, 89, 135, 0.62),
+                            DesignTokensV6.Colors.rgba(80, 68, 180, 0.58)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -187,9 +203,9 @@ struct DesignTokensV6 {
                 case .midnight:
                     return LinearGradient(
                         colors: [
-                            DesignTokensV6.Colors.rgba(255, 180, 220, 0.88),
-                            DesignTokensV6.Colors.rgba(166, 199, 255, 0.74),
-                            DesignTokensV6.Colors.rgba(136, 238, 226, 0.64)
+                            DesignTokensV6.Colors.rgba(190, 62, 138, 0.92),
+                            DesignTokensV6.Colors.rgba(90, 80, 205, 0.78),
+                            DesignTokensV6.Colors.rgba(10, 140, 140, 0.68)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -197,9 +213,9 @@ struct DesignTokensV6 {
                 case .cobalt:
                     return LinearGradient(
                         colors: [
-                            DesignTokensV6.Colors.rgba(210, 235, 255, 0.88),
-                            DesignTokensV6.Colors.rgba(182, 208, 255, 0.74),
-                            DesignTokensV6.Colors.rgba(162, 225, 255, 0.64)
+                            DesignTokensV6.Colors.rgba(9, 70, 160, 0.78),
+                            DesignTokensV6.Colors.rgba(32, 100, 210, 0.58),
+                            DesignTokensV6.Colors.rgba(12, 120, 200, 0.5)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -207,9 +223,9 @@ struct DesignTokensV6 {
                 case .sunset:
                     return LinearGradient(
                         colors: [
-                            DesignTokensV6.Colors.rgba(255, 216, 168, 0.88),
-                            DesignTokensV6.Colors.rgba(255, 178, 140, 0.74),
-                            DesignTokensV6.Colors.rgba(255, 142, 120, 0.64)
+                            DesignTokensV6.Colors.rgba(185, 80, 90, 0.78),
+                            DesignTokensV6.Colors.rgba(205, 105, 55, 0.7),
+                            DesignTokensV6.Colors.rgba(190, 70, 125, 0.65)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -217,9 +233,9 @@ struct DesignTokensV6 {
                 case .rose:
                     return LinearGradient(
                         colors: [
-                            DesignTokensV6.Colors.rgba(190, 244, 236, 0.86),
-                            DesignTokensV6.Colors.rgba(160, 229, 244, 0.72),
-                            DesignTokensV6.Colors.rgba(140, 210, 255, 0.62)
+                            DesignTokensV6.Colors.rgba(200, 90, 150, 0.85),
+                            DesignTokensV6.Colors.rgba(170, 65, 140, 0.68),
+                            DesignTokensV6.Colors.rgba(105, 120, 225, 0.62)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -228,7 +244,7 @@ struct DesignTokensV6 {
             }
         }
 
-        private static func rgba(_ r: Double, _ g: Double, _ b: Double, _ a: Double) -> Color {
+        static func rgba(_ r: Double, _ g: Double, _ b: Double, _ a: Double) -> Color {
             Color(red: r / 255, green: g / 255, blue: b / 255, opacity: a)
         }
     }
@@ -275,7 +291,9 @@ struct DesignTokensV6 {
 // MARK: - Main V6 Design System View
 struct DesignSystemV6View: View {
     @State private var selectedSection: SectionV6 = .overview
-    @State private var isDarkMode: Bool = true
+    @AppStorage("appearance") private var appearance = ThemeMode.dark.rawValue
+    private var isDarkMode: Bool { true }
+    private var themeMode: ThemeMode { ThemeModeStore.sanitized(appearance) }
 
     enum SectionV6: String, CaseIterable {
         case overview = "Overview"
@@ -306,38 +324,17 @@ struct DesignSystemV6View: View {
                     .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
             }
             ToolbarItem(placement: .primaryAction) {
-                ThemeToggleV6(isDarkMode: $isDarkMode)
+                ThemeToggleV6(mode: Binding(
+                    get: { themeMode },
+                    set: { appearance = $0.rawValue }
+                ))
             }
         }
-        .preferredColorScheme(isDarkMode ? .dark : .light)
+        .preferredColorScheme(.dark)
     }
 
     private var backgroundView: some View {
-        ZStack {
-            DesignTokensV6.Colors.backgroundGradient(isDarkMode)
-                .ignoresSafeArea()
-
-            GeometryReader { geo in
-                Circle()
-                    .fill(Color.white.opacity(isDarkMode ? 0.12 : 0.4))
-                    .frame(width: 260, height: 260)
-                    .blur(radius: 50)
-                    .offset(x: geo.size.width * 0.6, y: geo.size.height * 0.1)
-
-                Circle()
-                    .fill(Color(hex: "FFB45C")?.opacity(isDarkMode ? 0.22 : 0.5) ?? .orange.opacity(0.3))
-                    .frame(width: 220, height: 220)
-                    .blur(radius: 60)
-                    .offset(x: -40, y: geo.size.height * 0.55)
-
-                Circle()
-                    .fill(Color(hex: "55ACFF")?.opacity(isDarkMode ? 0.2 : 0.4) ?? .blue.opacity(0.3))
-                    .frame(width: 200, height: 200)
-                    .blur(radius: 60)
-                    .offset(x: geo.size.width * 0.3, y: geo.size.height * 0.8)
-            }
-            .ignoresSafeArea()
-        }
+        V6Background(isDarkMode: isDarkMode)
     }
 
     private var headerSection: some View {
@@ -380,7 +377,7 @@ struct DesignSystemV6View: View {
 
             HStack(spacing: 10) {
                 FeatureBadgeV6(text: "Glass Panels", icon: "square.on.square", isDarkMode: isDarkMode)
-                FeatureBadgeV6(text: "Pastel Light", icon: "sun.max.fill", isDarkMode: isDarkMode)
+                FeatureBadgeV6(text: "Night + Dark", icon: "moon.stars.fill", isDarkMode: isDarkMode)
                 FeatureBadgeV6(text: "Neon Charts", icon: "chart.xyaxis.line", isDarkMode: isDarkMode)
                 Spacer()
             }
@@ -410,11 +407,7 @@ struct DesignSystemV6View: View {
                                 Capsule()
                                     .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
                             )
-                            .foregroundStyle(
-                                selectedSection == section
-                                    ? DesignTokensV6.Colors.foregroundLight
-                                    : DesignTokensV6.Colors.foreground(isDarkMode)
-                            )
+                            .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
                     }
                     .buttonStyle(.plain)
                 }
@@ -479,29 +472,29 @@ struct FeatureBadgeV6: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(Color.white.opacity(isDarkMode ? 0.18 : 0.8), in: Capsule())
-            .foregroundStyle(isDarkMode ? .white : DesignTokensV6.Colors.foregroundLight)
+            .foregroundStyle(.white)
     }
 }
 
 struct ThemeToggleV6: View {
-    @Binding var isDarkMode: Bool
+    @Binding var mode: ThemeMode
 
     var body: some View {
         Button {
             withAnimation(.easeInOut(duration: 0.25)) {
-                isDarkMode.toggle()
+                mode = mode == .night ? .dark : .night
             }
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: isDarkMode ? "moon.stars.fill" : "sun.max.fill")
-                Text(isDarkMode ? "Dark" : "Light")
+                Image(systemName: mode == .night ? "moon.stars.fill" : "sparkles")
+                Text(mode == .night ? "Night" : "Dark")
                     .font(DesignTokensV6.Typography.caption)
                     .fontWeight(.light)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(Color.white.opacity(isDarkMode ? 0.2 : 0.7), in: Capsule())
-            .foregroundStyle(isDarkMode ? .white : DesignTokensV6.Colors.foregroundLight)
+            .background(Color.white.opacity(0.2), in: Capsule())
+            .foregroundStyle(.white)
         }
     }
 }
@@ -520,7 +513,7 @@ struct OverviewSectionV6: View {
                         .font(DesignTokensV6.Typography.h2)
                         .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
 
-                    Text("Soft pastel atmospheres in light mode, neon glass in dark mode.")
+                    Text("Neon glass in dark mode, with an even deeper night profile.")
                         .font(DesignTokensV6.Typography.bodySmall)
                         .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
@@ -755,7 +748,7 @@ struct ActionButtonV6: View {
                 RoundedRectangle(cornerRadius: DesignTokensV6.Radius.md)
                     .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
             )
-            .foregroundStyle(isPrimary ? DesignTokensV6.Colors.foregroundLight : DesignTokensV6.Colors.foreground(isDarkMode))
+            .foregroundStyle(isPrimary ? .white : DesignTokensV6.Colors.foreground(isDarkMode))
     }
 }
 

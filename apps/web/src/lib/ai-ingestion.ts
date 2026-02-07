@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { Buffer } from "node:buffer";
 import { PDFParse } from "pdf-parse";
+import fs from "node:fs";
 import path from "node:path";
 import { Prisma, Currency, ExpenseType, AccountTransactionType } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { ensureMetadataBootstrap, createMetadataCategory } from "@/lib/metadata";
+import { ensureMetadataBootstrap } from "@/lib/metadata";
 import { requireActiveFolio } from "@/lib/folio";
 import { getOrCreateUserSettings } from "@/lib/settings";
+import { recordAuditEvent } from "@/lib/audit";
 
 const MODEL_PRIMARY = process.env.AI_MODEL_PRIMARY?.trim() ?? "";
 const MODEL_FALLBACK = process.env.AI_MODEL_FALLBACK?.trim() ?? "";
@@ -14,19 +16,37 @@ const PROVIDER_BASE_URL = process.env.AI_PROVIDER_BASE_URL ?? "https://api.anthr
 const PROVIDER_FALLBACK_BASE_URL =
   process.env.AI_PROVIDER_FALLBACK_BASE_URL ?? process.env.AI_PROVIDER_BASE_URL ?? PROVIDER_BASE_URL;
 
-export const ingestionPayloadSchema = z.object({
-  sourceType: z.enum(["pdf", "csv", "ofx", "text"]),
-  content: z.string().min(1, "content is required"),
-  accountHint: z.string().trim().optional(),
+const manualTransactionSchema = z.object({
+  date: z.string(),
+  description: z.string(),
+  amount: z.number(),
+  reference: z.string().optional(),
   currency: z.nativeEnum(Currency).optional(),
-  dryRun: z.boolean().default(true),
+  category: z.enum(["INCOME", "INVESTMENT", "EXPENSE"]),
+  categoryName: z.string().min(1),
 });
+
+export const ingestionPayloadSchema = z
+  .object({
+    sourceType: z.enum(["pdf", "csv", "ofx", "text"]),
+    content: z.string().optional(),
+    accountId: z.string().optional(),
+    currency: z.nativeEnum(Currency).optional(),
+    dryRun: z.boolean().default(true),
+    transactions: z.array(manualTransactionSchema).optional(),
+  })
+  .refine(
+    (payload) => Boolean(payload.transactions?.length || payload.content?.trim()),
+    { message: "content is required" },
+  );
 
 export type BankStatementIngestionRequest = z.infer<typeof ingestionPayloadSchema>;
 
 export type ParsedStatement = {
   accountName?: string | null;
   accountNumber?: string | null;
+  accountType?: "SAVINGS" | "CREDIT_CARD" | "INVESTMENT" | "DEPOSIT" | null;
+  bankName?: string | null;
   currency?: Currency;
   transactions: ParsedTransaction[];
 };
@@ -50,10 +70,18 @@ export type ClassifiedTransaction = ParsedTransaction & {
 
 export type IngestionSummary = {
   accountId: string | null;
+  ingestionRunId?: string | null;
   createdCount: number;
   dryRun: boolean;
   model: string;
   warnings: string[];
+  transactions?: ClassifiedTransaction[];
+  detectedAccount?: {
+    name?: string | null;
+    number?: string | null;
+    type?: "SAVINGS" | "CREDIT_CARD" | "INVESTMENT" | "DEPOSIT" | null;
+    bankName?: string | null;
+  };
 };
 
 type ClassificationResult = {
@@ -98,9 +126,116 @@ export async function ingestBankStatement(
   }
   await ensureMetadataBootstrap(resolvedUserId, resolvedFolioId);
   const userSettings = await getOrCreateUserSettings(resolvedUserId);
+  const recordIngestionRun = async (data: {
+    accountId: string | null;
+    sourceType: string;
+    currency: Currency;
+    dryRun: boolean;
+    createdCount: number;
+    modelUsed: string;
+    usedLlm: boolean;
+    warnings: string[];
+  }) => {
+    try {
+      const run = await prisma.ingestionRun.create({
+        data: {
+          userId: resolvedUserId,
+          folioId: resolvedFolioId,
+          accountId: data.accountId,
+          sourceType: data.sourceType,
+          currency: data.currency,
+          dryRun: data.dryRun,
+          createdCount: data.createdCount,
+          modelUsed: data.modelUsed,
+          usedLlm: data.usedLlm,
+          warnings: data.warnings,
+        },
+      });
+      await recordAuditEvent({
+        userId: resolvedUserId,
+        folioId: resolvedFolioId,
+        action: "ingestion.run",
+        entityType: "ingestionRun",
+        entityId: run.id,
+        metadata: {
+          sourceType: data.sourceType,
+          createdCount: data.createdCount,
+          modelUsed: data.modelUsed,
+          usedLlm: data.usedLlm,
+          dryRun: data.dryRun,
+        },
+      });
+      return run.id;
+    } catch (error) {
+      console.error("Failed to record ingestion run", error);
+      return null;
+    }
+  };
+
+  if (payload.transactions?.length) {
+    const manualTransactions = payload.transactions.map((txn) => ({
+      ...txn,
+      confidence: 1,
+      accountId: payload.accountId ?? null,
+    }));
+    const resolvedCurrency = payload.currency ?? userSettings.primaryCurrency;
+    if (payload.dryRun) {
+      const ingestionRunId = await recordIngestionRun({
+        accountId: payload.accountId ?? null,
+        sourceType: payload.sourceType,
+        currency: resolvedCurrency,
+        dryRun: true,
+        createdCount: manualTransactions.length,
+        modelUsed: "manual",
+        usedLlm: false,
+        warnings: [],
+      });
+      return {
+        accountId: payload.accountId ?? null,
+        ingestionRunId,
+        createdCount: manualTransactions.length,
+        dryRun: true,
+        model: "manual",
+        warnings: [],
+        transactions: manualTransactions,
+      };
+    }
+    const { createdCount, warnings: persistWarnings } = await persistClassifiedTransactions(
+      manualTransactions,
+      resolvedUserId,
+      resolvedFolioId,
+      payload.accountId ?? null,
+      resolvedCurrency,
+    );
+    const ingestionRunId = await recordIngestionRun({
+      accountId: payload.accountId ?? null,
+      sourceType: payload.sourceType,
+      currency: resolvedCurrency,
+      dryRun: false,
+      createdCount,
+      modelUsed: "manual",
+      usedLlm: false,
+      warnings: persistWarnings,
+    });
+    return {
+      accountId: payload.accountId ?? null,
+      ingestionRunId,
+      createdCount,
+      dryRun: false,
+      model: "manual",
+      warnings: persistWarnings,
+    };
+  }
 
   const parsed = await parseStatement(payload, userSettings.primaryCurrency);
-  const account = await mapAccountForStatement(parsed, resolvedUserId, resolvedFolioId, payload.accountHint);
+
+  // Validate that the content looks like a financial statement
+  const validationResult = validateStatementContent(payload.content, parsed);
+  if (!validationResult.isValid) {
+    throw new Error(validationResult.error ?? "The uploaded content does not appear to be a valid bank or credit card statement.");
+  }
+
+  const account = await mapAccountForStatement(parsed, resolvedUserId, resolvedFolioId, payload.accountId);
   const classification = await classifyTransactionsWithLlm(parsed.transactions, {
     currency: payload.currency ?? parsed.currency ?? userSettings.primaryCurrency,
     accountId: account?.id ?? null,
@@ -112,13 +247,36 @@ export async function ingestBankStatement(
     warnings.push("No transactions detected in the statement content.");
   }
 
+  const detectedAccount = {
+    name: parsed.accountName,
+    number: parsed.accountNumber,
+    type: parsed.accountType,
+    bankName: parsed.bankName,
+  };
+
+  const resolvedCurrency =
+    payload.currency ?? parsed.currency ?? userSettings.primaryCurrency;
   if (payload.dryRun) {
+    const modelUsed = (classification.modelUsed ?? MODEL_PRIMARY) || "heuristic";
+    const ingestionRunId = await recordIngestionRun({
+      accountId: account?.id ?? null,
+      sourceType: payload.sourceType,
+      currency: resolvedCurrency,
+      dryRun: true,
+      createdCount: classified.length,
+      modelUsed,
+      usedLlm: modelUsed !== "heuristic" && modelUsed !== "manual",
+      warnings,
+    });
     return {
       accountId: account?.id ?? null,
-      createdCount: 0,
+      ingestionRunId,
+      createdCount: classified.length,
       dryRun: true,
-      model: classification.modelUsed ?? MODEL_PRIMARY,
+      model: modelUsed,
       warnings,
+      transactions: classified,
+      detectedAccount,
     };
   }
 
@@ -127,16 +285,29 @@ export async function ingestBankStatement(
     resolvedUserId,
     resolvedFolioId,
     account?.id ?? null,
-    payload.currency ?? parsed.currency ?? userSettings.primaryCurrency,
+    resolvedCurrency,
   );
   warnings.push(...persistWarnings);
 
+  const modelUsed = (classification.modelUsed ?? MODEL_PRIMARY) || "heuristic";
+  const ingestionRunId = await recordIngestionRun({
+    accountId: account?.id ?? null,
+    sourceType: payload.sourceType,
+    currency: resolvedCurrency,
+    dryRun: false,
+    createdCount,
+    modelUsed,
+    usedLlm: modelUsed !== "heuristic" && modelUsed !== "manual",
+    warnings,
+  });
   return {
     accountId: account?.id ?? null,
+    ingestionRunId,
     createdCount,
     dryRun: false,
-    model: classification.modelUsed ?? MODEL_PRIMARY,
+    model: modelUsed,
     warnings,
+    detectedAccount,
   };
 }
 
@@ -145,13 +316,93 @@ function safeDate(value: string) {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
+/**
+ * Validates that uploaded content appears to be a financial statement.
+ * Checks for common statement indicators and transaction patterns.
+ */
+function validateStatementContent(
+  rawContent: string,
+  parsed: ParsedStatement,
+): { isValid: boolean; error?: string } {
+  // Check if we found any valid transactions first - if yes, it's a valid statement
+  const hasTransactions = parsed.transactions.length > 0;
+  if (hasTransactions) {
+    const validTransactions = parsed.transactions.filter(
+      (txn) => txn.date && txn.description && typeof txn.amount === "number",
+    );
+    if (validTransactions.length > 0) {
+      return { isValid: true };
+    }
+  }
+
+  // Skip content validation for base64 PDF data (raw bytes can match text patterns)
+  const isBase64Pdf = rawContent.startsWith("data:application/pdf;base64,");
+  if (isBase64Pdf) {
+    // For PDFs without extracted transactions, just fail with a generic message
+    return {
+      isValid: false,
+      error: "Could not extract any transactions from this PDF. Please ensure it's a valid bank or credit card statement.",
+    };
+  }
+
+  const content = rawContent.toLowerCase();
+
+  // Check for non-statement document types (only for text/CSV content)
+  const nonStatementIndicators = [
+    { pattern: /\bresume\b|curriculum vitae|\bcv\b|work experience|education.*skills/i, type: "resume" },
+    { pattern: /invoice\s*#|bill\s*to|ship\s*to|subtotal.*tax/i, type: "invoice" },
+    { pattern: /\bcontract\b|hereby agree|terms and conditions|party of the first/i, type: "contract" },
+    { pattern: /dear\s+(sir|madam|customer)|sincerely yours|thank you for your inquiry/i, type: "letter" },
+    { pattern: /chapter\s+\d|table of contents|bibliography/i, type: "document/book" },
+    { pattern: /\brecipe\b|ingredients|preheat|tablespoon|teaspoon/i, type: "recipe" },
+    { pattern: /\bpatient\b|diagnosis|prescription|medication|dosage/i, type: "medical document" },
+  ];
+
+  for (const indicator of nonStatementIndicators) {
+    if (indicator.pattern.test(content)) {
+      return {
+        isValid: false,
+        error: `This appears to be a ${indicator.type}, not a bank or credit card statement. Please upload a valid financial statement.`,
+      };
+    }
+  }
+
+  // Check for statement indicators
+  const statementIndicators = [
+    /statement|account\s*(number|summary|activity|balance)/i,
+    /transaction|debit|credit|payment|purchase|withdrawal|deposit/i,
+    /balance|previous\s*balance|new\s*balance|available\s*(credit|balance)/i,
+    /bank|chase|citi|wells\s*fargo|bofa|hdfc|icici|axis|sbi/i,
+    /visa|mastercard|amex|american\s*express|discover/i,
+  ];
+
+  const hasStatementIndicator = statementIndicators.some((pattern) => pattern.test(content));
+
+  if (!hasStatementIndicator) {
+    return {
+      isValid: false,
+      error: "No financial transactions detected. Please upload a valid bank or credit card statement with transaction history.",
+    };
+  }
+
+  return {
+    isValid: false,
+    error: "Could not extract any transactions from this document. Please ensure the statement contains transaction details.",
+  };
+}
+
 async function parseStatement(payload: BankStatementIngestionRequest, defaultCurrency: Currency): Promise<ParsedStatement> {
   const currency = payload.currency ?? defaultCurrency;
+  const content = payload.content ?? "";
 
   if (payload.sourceType === "csv" || payload.sourceType === "text") {
-    const lines = payload.content.split(/\r?\n/).map((line) => line.trim());
+    const lines = content.split(/\r?\n/).map((line) => line.trim());
+    const accountInfo = detectAccountInfo(content);
     return {
-      accountName: payload.accountHint,
+      accountName: accountInfo.accountName,
+      accountNumber: accountInfo.accountNumber,
+      accountType: accountInfo.accountType,
+      bankName: accountInfo.bankName,
       transactions: parseLinesToTransactions(lines, currency),
       currency,
     };
@@ -159,25 +410,31 @@ async function parseStatement(payload: BankStatementIngestionRequest, defaultCur
 
   if (payload.sourceType === "pdf") {
     try {
-      const pdfBuffer = decodePdfContent(payload.content);
+      const pdfBuffer = decodePdfContent(content);
       const pdfText = await extractTextFromPdf(pdfBuffer);
       const parsedPdf = parsePdfStatement(pdfText, currency);
       return {
-        accountName: parsedPdf.accountName ?? payload.accountHint,
+        accountName: parsedPdf.accountName,
         accountNumber: parsedPdf.accountNumber,
+        accountType: parsedPdf.accountType,
+        bankName: parsedPdf.bankName,
         transactions: parsedPdf.transactions,
         currency: parsedPdf.currency ?? currency,
       };
     } catch (error) {
       console.error("Failed to parse PDF statement", error);
-      return { accountName: payload.accountHint, transactions: [], currency };
+      return { accountName: null, transactions: [], currency };
     }
   }
 
   // OFX and other formats: treat content as plain text lines for now.
-  const lines = payload.content.split(/\r?\n/).map((line) => line.trim());
+  const lines = content.split(/\r?\n/).map((line) => line.trim());
+  const accountInfo = detectAccountInfo(content);
   return {
-    accountName: payload.accountHint,
+    accountName: accountInfo.accountName,
+    accountNumber: accountInfo.accountNumber,
+    accountType: accountInfo.accountType,
+    bankName: accountInfo.bankName,
     transactions: parseLinesToTransactions(lines, currency),
     currency,
   };
@@ -187,10 +444,15 @@ async function mapAccountForStatement(
   statement: ParsedStatement,
   userId: string,
   folioId: string,
-  accountHint?: string,
+  accountId?: string,
 ) {
+  if (accountId) {
+    const exact = await prisma.userAccount.findFirst({
+      where: { id: accountId, folioId },
+    });
+    if (exact) return exact;
+  }
   const orFilters: Array<{ name: string }> = [];
-  if (accountHint) orFilters.push({ name: accountHint });
   if (statement.accountName) orFilters.push({ name: statement.accountName });
 
   const account = await prisma.userAccount.findFirst({
@@ -338,15 +600,16 @@ async function classifyChunkWithModel(
     const makeBody = (useJsonFormat: boolean) =>
       JSON.stringify({
         model: resolvedModel,
-        max_tokens: 1024,
+        max_tokens: 4096,
         temperature: 0,
-        ...(useJsonFormat ? { response_format: { type: "json_object" } } : {}),
+        ...(useJsonFormat ? { response_format: { type: "json" } } : {}),
         system:
-          "You are a strict JSON generator. Respond ONLY with a JSON array, no prose, no Markdown. " +
-          "Each item: { date: string(ISO), description: string, amount: number, reference?: string, currency?: string, " +
-          'category: "INCOME"|"EXPENSE"|"INVESTMENT", categoryName: string, tags?: string[], notes?: string, ' +
+          "You are a strict JSON generator. Respond ONLY with a JSON object, no prose, no Markdown. " +
+          'Return: { "transactions": [ ... ] } where each item is ' +
+          "{ date: string(ISO), description: string, amount: number, reference?: string, currency?: string, " +
+          '"category": "INCOME"|"EXPENSE"|"INVESTMENT", categoryName: string, tags?: string[], notes?: string, ' +
           "accountId?: string|null, confidence: number }. Preserve the signed amount exactly. " +
-          "Do not wrap the JSON in code fences. Do not include any keys other than the array items.",
+          "Do not wrap the JSON in code fences. Do not include any keys other than transactions and its items.",
         messages: [
           {
             role: "user",
@@ -382,8 +645,13 @@ async function classifyChunkWithModel(
         const json = await response.json();
         const text = json?.content?.[0]?.text;
         if (!text || typeof text !== "string") throw new Error("Anthropic response missing text content");
-        const parsed = parseLlmJson(text);
-        return normalizeClassifications(parsed, params.defaultCurrency, params.defaultAccountId);
+        try {
+          const parsed = parseLlmJson(text);
+          return normalizeClassifications(parsed, params.defaultCurrency, params.defaultAccountId);
+        } catch (parseError) {
+          console.error("ingestion: LLM JSON parse failed, raw response:", text.slice(0, 500));
+          throw parseError;
+        }
       } catch (error) {
         lastError = error;
         if (!useJsonFormat) throw error;
@@ -407,11 +675,12 @@ async function classifyChunkWithModel(
         {
           role: "system",
           content:
-            "You are a strict JSON generator. Respond ONLY with a JSON array, no prose, no Markdown. " +
-            "Each item: { date: string(ISO), description: string, amount: number, reference?: string, currency?: string, " +
-            'category: "INCOME"|"EXPENSE"|"INVESTMENT", categoryName: string, tags?: string[], notes?: string, ' +
+            "You are a strict JSON generator. Respond ONLY with a JSON object, no prose, no Markdown. " +
+            'Return: { "transactions": [ ... ] } where each item is ' +
+            "{ date: string(ISO), description: string, amount: number, reference?: string, currency?: string, " +
+            '"category": "INCOME"|"EXPENSE"|"INVESTMENT", categoryName: string, tags?: string[], notes?: string, ' +
             "accountId?: string|null, confidence: number }. Preserve the signed amount exactly. " +
-            "Do not wrap the JSON in code fences. Do not include any keys other than the array items.",
+            "Do not wrap the JSON in code fences. Do not include any keys other than transactions and its items.",
         },
         { role: "user", content: prompt },
       ],
@@ -434,7 +703,8 @@ function buildClassificationPrompt(
   accountId?: string | null,
 ): string {
   const instruction = [
-    "Return ONLY a JSON array (no prose, no markdown, no leading/trailing text) where each item is:",
+    'Return ONLY a JSON object (no prose, no markdown, no leading/trailing text) in the form { "transactions": [ ... ] }.',
+    "Each transaction item is:",
     "{ date: string(ISO), description: string, amount: number, reference?: string, currency?: string,",
     '  category: "INCOME"|"EXPENSE"|"INVESTMENT", categoryName: string, tags?: string[], notes?: string,',
     "  accountId?: string|null, confidence: number }",
@@ -498,8 +768,21 @@ function extractFirstJsonArray(text: string): string | null {
 }
 
 function sanitizeJson(text: string): string {
+  let sanitized = normalizeSmartQuotes(text);
   // Remove trailing commas before object/array closure
-  return normalizeSmartQuotes(text).replace(/,\s*([}\]])/g, "$1");
+  sanitized = sanitized.replace(/,\s*([}\]])/g, "$1");
+  // Escape unescaped newlines inside strings (heuristic: replace actual newlines with \n)
+  sanitized = sanitized.replace(/\r\n/g, "\\n").replace(/\r/g, "\\n");
+  // Fix common LLM issue: unescaped quotes in string values
+  // This is a heuristic - replace \" that might have been missed
+  sanitized = sanitized.replace(/:\s*"([^"]*?)(?<!\\)"([^"]*?)"/g, (match, before, after) => {
+    // If there's content after a quote but before the closing quote, escape internal quotes
+    if (after && !after.match(/^\s*[,}\]]/)) {
+      return `: "${before}\\"${after}"`;
+    }
+    return match;
+  });
+  return sanitized;
 }
 
 function normalizeSmartQuotes(text: string) {
@@ -578,9 +861,30 @@ async function persistClassifiedTransactions(
 
   const warnings: string[] = [];
   let createdCount = 0;
+  let skippedCount = 0;
+
+  // Date validation bounds: 10 years ago to 1 year in future
+  const now = new Date();
+  const minDate = new Date(now.getFullYear() - 10, 0, 1);
+  const maxDate = new Date(now.getFullYear() + 1, 11, 31);
 
   for (const txn of transactions) {
+    // Validate date is reasonable
+    const txnDate = new Date(txn.date);
+    if (Number.isNaN(txnDate.getTime()) || txnDate < minDate || txnDate > maxDate) {
+      warnings.push(`Skipped transaction "${txn.description.slice(0, 30)}..." - invalid date: ${txn.date}`);
+      skippedCount++;
+      continue;
+    }
+
+    // Validate amount is reasonable (not zero, not absurdly large)
     const amountAbs = Math.abs(txn.amount);
+    if (amountAbs === 0 || amountAbs > 100_000_000) {
+      warnings.push(`Skipped transaction "${txn.description.slice(0, 30)}..." - invalid amount: ${txn.amount}`);
+      skippedCount++;
+      continue;
+    }
+
     const currency = txn.currency ?? currencyFallback ?? Currency.INR;
     const effectiveAccountId = await resolveAccountId(folioId, accountId);
 
@@ -698,6 +1002,10 @@ async function persistClassifiedTransactions(
     }
   }
 
+  if (skippedCount > 0) {
+    warnings.unshift(`${skippedCount} transaction(s) skipped due to invalid date or amount.`);
+  }
+
   return { createdCount, warnings };
 }
 
@@ -716,24 +1024,48 @@ async function resolveAccountId(folioId: string, preferred?: string | null) {
   return fallback?.id ?? null;
 }
 
-function parseDelimitedLine(line: string) {
+function detectColumnIndices(headerRow: string) {
+  const cols = splitDelimitedRow(headerRow);
+  if (!cols) return null;
+
+  const indices: { date?: number; description?: number; amount?: number; reference?: number } = {};
+
+  cols.forEach((col, i) => {
+    const lower = col.toLowerCase().trim();
+    // Date column
+    if (/^(date|transaction\s*date|posted\s*date|txn\s*date|value\s*date)$/i.test(lower)) {
+      indices.date = i;
+    }
+    // Description column
+    else if (/^(description|details|particulars|narration|memo|transaction\s*details)$/i.test(lower)) {
+      indices.description = i;
+    }
+    // Amount column - be specific to avoid matching "Balance"
+    else if (/^(amount|debit|credit|transaction\s*amount|txn\s*amount|dr\/cr|withdrawal|deposit)$/i.test(lower)) {
+      if (indices.amount === undefined) indices.amount = i;
+    }
+    // Reference column
+    else if (/^(reference|ref|ref\s*no|transaction\s*id|txn\s*id|cheque\s*no)$/i.test(lower)) {
+      indices.reference = i;
+    }
+  });
+
+  // Only return if we have at least date and amount
+  if (indices.date !== undefined && indices.amount !== undefined) {
+    return indices;
+  }
+  return null;
+}
+
+function splitDelimitedRow(line: string): string[] | null {
   const delimiters = [",", ";", "\t", "|"];
   for (const delimiter of delimiters) {
     const cols = line
       .split(new RegExp(`${delimiter}(?=(?:[^"]*"[^"]*")*[^"]*$)`))
       .map((c) => c.replace(/^"|"$/g, "").trim());
     if (cols.length >= 3) {
-      const [dateRaw, description, amountRaw, reference] = cols;
-      return { date: dateRaw, description, amount: amountRaw, reference };
+      return cols;
     }
-  }
-  // Fallback: attempt "date description amount"
-  const parts = line.split(/\s+/);
-  if (parts.length >= 3) {
-    const amountRaw = parts.pop() as string;
-    const dateRaw = parts.shift() as string;
-    const description = parts.join(" ");
-    return { date: dateRaw, description, amount: amountRaw, reference: undefined };
   }
   return null;
 }
@@ -743,26 +1075,111 @@ function parseLinesToTransactions(lines: string[], currency: Currency) {
   if (!normalized.length) return [];
 
   const [headerCandidate] = normalized;
-  const looksLikeHeader = /date/i.test(headerCandidate) && /amount/i.test(headerCandidate);
+  const looksLikeHeader = /date/i.test(headerCandidate) && (/amount/i.test(headerCandidate) || /debit|credit/i.test(headerCandidate));
+
+  // Try to detect column positions from header
+  const columnIndices = looksLikeHeader ? detectColumnIndices(headerCandidate) : null;
   const startIndex = looksLikeHeader ? 1 : 0;
 
   const transactions: ParsedTransaction[] = [];
   for (let i = startIndex; i < normalized.length; i += 1) {
-    const parsed = parseDelimitedLine(normalized[i]);
-    if (!parsed) continue;
-    const parsedDate = safeDate(parsed.date);
+    const cols = splitDelimitedRow(normalized[i]);
+    if (!cols) continue;
+
+    let dateRaw: string;
+    let description: string;
+    let amountRaw: string;
+    let reference: string | undefined;
+
+    if (columnIndices) {
+      // Use detected column positions
+      dateRaw = cols[columnIndices.date!] ?? "";
+      description = cols[columnIndices.description ?? 1] ?? "";
+      amountRaw = cols[columnIndices.amount!] ?? "";
+      reference = columnIndices.reference !== undefined ? cols[columnIndices.reference] : undefined;
+    } else {
+      // Fallback: assume date, description, amount, reference order
+      [dateRaw, description, amountRaw, reference] = cols;
+    }
+
+    const parsedDate = safeDate(dateRaw);
     if (!parsedDate) continue;
-    const amount = Number(parsed.amount.replace(/[^0-9.-]/g, ""));
+    const amount = Number((amountRaw ?? "").replace(/[^0-9.-]/g, ""));
     if (!Number.isFinite(amount)) continue;
+
     transactions.push({
       date: parsedDate.toISOString(),
-      description: parsed.description,
+      description: description ?? "",
       amount,
-      reference: parsed.reference,
+      reference,
       currency,
     });
   }
   return transactions;
+}
+
+function detectAccountInfo(text: string): {
+  accountType?: "SAVINGS" | "CREDIT_CARD" | "INVESTMENT" | "DEPOSIT";
+  bankName?: string;
+  accountNumber?: string;
+  accountName?: string;
+} {
+  const lower = text.toLowerCase();
+  const result: ReturnType<typeof detectAccountInfo> = {};
+
+  // Detect bank name
+  const bankPatterns: [RegExp, string][] = [
+    [/chase/i, "Chase"],
+    [/bank of america|bofa/i, "Bank of America"],
+    [/wells fargo/i, "Wells Fargo"],
+    [/citi(?:bank)?/i, "Citibank"],
+    [/capital one/i, "Capital One"],
+    [/hdfc/i, "HDFC"],
+    [/icici/i, "ICICI"],
+    [/sbi|state bank/i, "SBI"],
+    [/axis/i, "Axis"],
+    [/kotak/i, "Kotak"],
+    [/amex|american express/i, "American Express"],
+    [/discover/i, "Discover"],
+    [/barclays/i, "Barclays"],
+    [/hsbc/i, "HSBC"],
+  ];
+  for (const [pattern, name] of bankPatterns) {
+    if (pattern.test(text)) {
+      result.bankName = name;
+      break;
+    }
+  }
+
+  // Detect account type
+  if (/credit\s*card|card\s*statement|visa|mastercard|amex/i.test(lower)) {
+    result.accountType = "CREDIT_CARD";
+  } else if (/checking|current\s*account|chequing/i.test(lower)) {
+    result.accountType = "SAVINGS";
+  } else if (/saving|savings/i.test(lower)) {
+    result.accountType = "SAVINGS";
+  } else if (/fixed\s*deposit|fd\s*statement|term\s*deposit/i.test(lower)) {
+    result.accountType = "DEPOSIT";
+  } else if (/brokerage|investment|trading|demat|portfolio/i.test(lower)) {
+    result.accountType = "INVESTMENT";
+  }
+
+  // Extract account number (last 4 digits pattern)
+  const acctNumMatch = text.match(/(?:account|acct|a\/c)[\s#:]*(?:no\.?|number)?[\s:]*[*xX\d]*(\d{4})\b/i);
+  if (acctNumMatch) {
+    result.accountNumber = `****${acctNumMatch[1]}`;
+  }
+
+  // Build account name
+  if (result.bankName || result.accountType) {
+    const typeName = result.accountType === "CREDIT_CARD" ? "Card" :
+      result.accountType === "SAVINGS" ? "Account" :
+      result.accountType === "DEPOSIT" ? "Deposit" :
+      result.accountType === "INVESTMENT" ? "Investment" : "Account";
+    result.accountName = [result.bankName, typeName, result.accountNumber].filter(Boolean).join(" ");
+  }
+
+  return result;
 }
 
 function parsePdfStatement(text: string, defaultCurrency: Currency): ParsedStatement {
@@ -771,22 +1188,48 @@ function parsePdfStatement(text: string, defaultCurrency: Currency): ParsedState
     .map((line) => line.trim())
     .filter(Boolean);
   const lowerText = normalizedLines.join(" ").toLowerCase();
+  const fullText = normalizedLines.join(" ");
+
+  // Detect account info
+  const accountInfo = detectAccountInfo(fullText);
 
   if (lowerText.includes("chase total checking") || lowerText.includes("checking summary")) {
-    return parseChaseCheckingPdf(normalizedLines, defaultCurrency);
+    const parsed = parseChaseCheckingPdf(normalizedLines, defaultCurrency);
+    return {
+      ...parsed,
+      bankName: "Chase",
+      accountType: "SAVINGS",
+      accountName: accountInfo.accountName ?? "Chase Checking",
+      accountNumber: accountInfo.accountNumber,
+    };
   }
 
   if (lowerText.includes("account activity") && lowerText.includes("merchant name or transaction description")) {
-    return parseChaseCreditCardPdf(normalizedLines, defaultCurrency);
+    const parsed = parseChaseCreditCardPdf(normalizedLines, defaultCurrency);
+    return {
+      ...parsed,
+      bankName: "Chase",
+      accountType: "CREDIT_CARD",
+      accountName: accountInfo.accountName ?? "Chase Credit Card",
+      accountNumber: accountInfo.accountNumber,
+    };
   }
 
   if (lowerText.includes("transactions list") && lowerText.includes("(inr")) {
-    return parseIciciStatementPdf(normalizedLines, Currency.INR);
+    const parsed = parseIciciStatementPdf(normalizedLines, Currency.INR);
+    return {
+      ...parsed,
+      bankName: "ICICI",
+      accountType: accountInfo.accountType ?? "SAVINGS",
+      accountName: accountInfo.accountName ?? "ICICI Account",
+      accountNumber: accountInfo.accountNumber,
+    };
   }
 
   return {
     transactions: parseLinesToTransactions(normalizedLines, defaultCurrency),
     currency: defaultCurrency,
+    ...accountInfo,
   };
 }
 
@@ -964,13 +1407,25 @@ function normalizeYear(raw?: string) {
 }
 
 function inferYearFromText(text: string): number | null {
-  const fourDigit = text.match(/20\d{2}/);
-  if (fourDigit) return Number(fourDigit[0]);
-  const twoDigit = text.match(/(?:\b|\/)(\d{2})(?:\b|\/)/);
-  if (twoDigit) {
-    const value = Number(twoDigit[1]);
-    if (Number.isFinite(value)) return 2000 + value;
+  // Look for 4-digit years like 2024, 2025, 2026
+  const fourDigit = text.match(/\b(20[12]\d)\b/);
+  if (fourDigit) return Number(fourDigit[1]);
+
+  // Look for 2-digit years in date patterns like MM/DD/YY or DD/MM/YY
+  const datePatternYY = text.match(/\d{1,2}\/\d{1,2}\/(\d{2})\b/);
+  if (datePatternYY) {
+    const value = Number(datePatternYY[1]);
+    // Only accept reasonable years (20-30 for 2020-2030)
+    if (value >= 20 && value <= 35) return 2000 + value;
   }
+
+  // Look for year mentions like "Year 25" or similar
+  const yearMention = text.match(/\byear\s*['"]?(\d{2})\b/i);
+  if (yearMention) {
+    const value = Number(yearMention[1]);
+    if (value >= 20 && value <= 35) return 2000 + value;
+  }
+
   return null;
 }
 
@@ -1003,23 +1458,58 @@ async function extractTextFromPdf(buffer: Buffer) {
 let workerConfigured = false;
 function configurePdfWorker() {
   if (workerConfigured) return;
-  const workerPath = path.join(process.cwd(), "node_modules", "pdf-parse", "dist", "worker", "pdf.worker.mjs");
+  const workerCandidates = [
+    path.join(process.cwd(), "node_modules", "pdf-parse", "dist", "worker", "pdf.worker.mjs"),
+    path.join(process.cwd(), "..", "..", "node_modules", "pdf-parse", "dist", "worker", "pdf.worker.mjs"),
+  ];
+  const workerPath = workerCandidates.find((candidate) => fs.existsSync(candidate));
   try {
-    PDFParse.setWorker(workerPath);
+    if (workerPath) {
+      PDFParse.setWorker(workerPath);
+    } else {
+      throw new Error("pdf.worker.mjs not found in expected locations");
+    }
     workerConfigured = true;
   } catch (error) {
     console.warn("Failed to configure PDF worker, falling back to default worker resolution", error);
   }
 }
 
-async function ensureExpenseCategory(userId: string, folioId: string, name: string) {
-  const normalizedName = name.trim() || "General";
-  const existingMetadata = await prisma.transactionCategory.findFirst({
-    where: { folioId, kind: "EXPENSE", name: normalizedName },
+async function resolveMetadataCategory(
+  folioId: string,
+  kind: "EXPENSE" | "INCOME",
+  preferredName: string,
+  fallbackName: string,
+) {
+  const normalizedName = preferredName.trim();
+  const preferredActive = normalizedName
+    ? await prisma.transactionCategory.findFirst({
+        where: { folioId, kind, name: normalizedName, isActive: true },
+      })
+    : null;
+  if (preferredActive) return preferredActive;
+
+  const fallbackActive = await prisma.transactionCategory.findFirst({
+    where: { folioId, kind, name: fallbackName, isActive: true },
   });
-  let metadata = existingMetadata;
+  if (fallbackActive) return fallbackActive;
+
+  const anyActive = await prisma.transactionCategory.findFirst({
+    where: { folioId, kind, isActive: true },
+    orderBy: { name: "asc" },
+  });
+  if (anyActive) return anyActive;
+
+  return prisma.transactionCategory.findFirst({
+    where: { folioId, kind },
+    orderBy: { name: "asc" },
+  });
+}
+
+async function ensureExpenseCategory(userId: string, folioId: string, name: string) {
+  const metadata = await resolveMetadataCategory(folioId, "EXPENSE", name, "Other");
   if (!metadata) {
-    metadata = await createMetadataCategory(userId, folioId, "EXPENSE", normalizedName);
+    throw new Error("No expense categories available for ingestion.");
   }
   const existingExpenseCategory = await prisma.expenseCategory.findFirst({
     where: { folioId, name: metadata.name },
@@ -1036,11 +1526,10 @@ async function ensureExpenseCategory(userId: string, folioId: string, name: stri
   });
 }
 
-async function ensureIncomeCategory(userId: string, folioId: string, name: string) {
-  const normalizedName = name.trim() || "Income";
-  const existing = await prisma.transactionCategory.findFirst({
-    where: { folioId, kind: "INCOME", name: normalizedName },
-  });
-  if (existing) return existing;
-  return createMetadataCategory(userId, folioId, "INCOME", normalizedName);
+async function ensureIncomeCategory(_userId: string, folioId: string, name: string) {
+  const metadata = await resolveMetadataCategory(folioId, "INCOME", name, "Other income");
+  if (!metadata) {
+    throw new Error("No income categories available for ingestion.");
+  }
+  return metadata;
 }

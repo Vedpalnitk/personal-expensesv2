@@ -8,7 +8,7 @@ export async function getOrCreateUserSettings(userId: string) {
     create: {
       userId,
       activeFolioId: null,
-      primaryCurrency: Currency.INR,
+      primaryCurrency: Currency.USD,
       secondaryCurrency: null,
     },
   });

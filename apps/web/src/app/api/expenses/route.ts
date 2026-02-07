@@ -3,7 +3,6 @@ import { Prisma, ExpenseType, Recurrence } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireActiveFolio } from "@/lib/folio";
 import { ensureMetadataBootstrap } from "@/lib/metadata";
-import { ensureStatementData } from "@/lib/statement-seed";
 import { buildRecurrenceSchedule } from "@/lib/recurrence";
 import { handleApiError } from "@/lib/api";
 
@@ -65,7 +64,6 @@ export async function GET() {
   try {
     const { user, active } = await requireActiveFolio();
     await ensureMetadataBootstrap(user.id, active.folioId);
-    await ensureStatementData(user.id, active.folioId);
     const expenses = await prisma.expense.findMany({
       where: { folioId: active.folioId },
       orderBy: { date: "desc" },
@@ -250,7 +248,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const { user, active } = await requireActiveFolio();
+    const { active } = await requireActiveFolio();
     const payload = await request.json();
     const id = typeof payload.id === "string" ? payload.id : "";
     const attachmentKey = typeof payload.attachmentKey === "string" ? payload.attachmentKey : "";

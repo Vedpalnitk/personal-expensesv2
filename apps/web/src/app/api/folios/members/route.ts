@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { AuthError, hashPassword, requireUser } from "@/lib/auth";
+import { AuthError, hashPassword } from "@/lib/auth";
 import { requireActiveFolio, requireFolioRole } from "@/lib/folio";
 import { handleApiError } from "@/lib/api";
 
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
         data: {
           userId: targetUser.id,
           activeFolioId: active.folioId,
-          primaryCurrency: "INR",
+          primaryCurrency: "USD",
           secondaryCurrency: null,
         },
       });

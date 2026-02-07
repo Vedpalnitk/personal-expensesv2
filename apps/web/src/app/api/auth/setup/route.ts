@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         data: {
           userId: createdUser.id,
           activeFolioId: folio.id,
-          primaryCurrency: "INR",
+          primaryCurrency: "USD",
           secondaryCurrency: null,
         },
       });

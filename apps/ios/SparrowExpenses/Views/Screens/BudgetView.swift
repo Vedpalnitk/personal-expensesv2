@@ -164,7 +164,7 @@ struct BudgetView: View {
                     } label: {
                         Text("+ Budget")
                             .font(DesignTokensV6.Typography.label)
-                            .foregroundStyle(isDarkMode ? .white : DesignTokensV6.Colors.foregroundLight)
+                            .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                             .background(

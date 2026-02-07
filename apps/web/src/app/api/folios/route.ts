@@ -63,7 +63,7 @@ export async function POST(request: Request) {
         create: {
           userId: user.id,
           activeFolioId: folio.id,
-          primaryCurrency: "INR",
+          primaryCurrency: "USD",
           secondaryCurrency: null,
         },
       });
@@ -100,7 +100,7 @@ export async function PATCH(request: Request) {
       create: {
         userId: user.id,
         activeFolioId: folioId,
-        primaryCurrency: "INR",
+        primaryCurrency: "USD",
         secondaryCurrency: null,
       },
     });

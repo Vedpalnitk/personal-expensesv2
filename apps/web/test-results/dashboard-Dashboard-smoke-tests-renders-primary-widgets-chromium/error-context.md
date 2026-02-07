@@ -1,0 +1,348 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - complementary [ref=e4]:
+        - generic [ref=e5]:
+          - generic [ref=e6]:
+            - img [ref=e7]
+            - generic [ref=e10]:
+              - paragraph [ref=e11]: Sparrow
+              - paragraph [ref=e12]: Personal expenses
+          - button "Night Mode OFF" [ref=e13]:
+            - generic [ref=e14]:
+              - img [ref=e15]
+              - generic [ref=e17]: Night Mode
+            - generic [ref=e18]: "OFF"
+          - navigation [ref=e19]:
+            - button "Dashboard" [ref=e20]:
+              - generic [ref=e21]:
+                - img [ref=e22]
+                - generic [ref=e25]: Dashboard
+              - img [ref=e26]
+            - button "Income" [ref=e29]:
+              - generic [ref=e30]:
+                - img [ref=e31]
+                - generic [ref=e34]: Income
+              - img [ref=e35]
+            - button "Investments" [ref=e38]:
+              - generic [ref=e39]:
+                - img [ref=e40]
+                - generic [ref=e43]: Investments
+              - img [ref=e44]
+            - button "Expenses" [ref=e47]:
+              - generic [ref=e48]:
+                - img [ref=e49]
+                - generic [ref=e52]: Expenses
+              - img [ref=e53]
+            - button "Ledger" [ref=e56]:
+              - generic [ref=e57]:
+                - img [ref=e58]
+                - generic [ref=e59]: Ledger
+              - img [ref=e60]
+            - button "Moneyflow" [ref=e63]:
+              - generic [ref=e64]:
+                - img [ref=e65]
+                - generic [ref=e68]: Moneyflow
+              - img [ref=e69]
+            - button "Goals" [ref=e72]:
+              - generic [ref=e73]:
+                - img [ref=e74]
+                - generic [ref=e78]: Goals
+              - img [ref=e79]
+          - link "DU Profile Default User Log out" [ref=e82] [cursor=pointer]:
+            - /url: /settings
+            - generic [ref=e83]:
+              - generic [ref=e84]:
+                - generic [ref=e85]: DU
+                - generic [ref=e86]:
+                  - paragraph [ref=e87]: Profile
+                  - paragraph [ref=e88]: Default User
+              - button "Log out" [ref=e89]:
+                - img [ref=e90]
+      - generic [ref=e94]:
+        - generic [ref=e95]:
+          - button [ref=e96]:
+            - img [ref=e97]
+          - generic:
+            - button:
+              - generic:
+                - img
+            - button:
+              - generic:
+                - img
+            - button:
+              - generic:
+                - img
+            - button:
+              - generic:
+                - img
+            - button:
+              - generic:
+                - img
+            - button:
+              - generic:
+                - img
+        - button "Customize" [ref=e101]:
+          - img [ref=e102]
+          - text: Customize
+        - generic [ref=e105]:
+          - generic [ref=e106]:
+            - generic [ref=e107]:
+              - heading "Setup checklist" [level=2] [ref=e108]
+              - paragraph [ref=e109]: Complete 0/3 steps to finish setup
+            - button "Dismiss" [ref=e111]
+          - generic [ref=e112]:
+            - generic [ref=e113]:
+              - generic [ref=e114]:
+                - img [ref=e115]
+                - generic [ref=e117]:
+                  - paragraph [ref=e118]: Confirm currencies
+                  - paragraph [ref=e119]: Pick a primary currency and optional secondary.
+              - generic [ref=e121]:
+                - generic [ref=e122]:
+                  - text: Primary *
+                  - combobox "Primary *" [ref=e123]:
+                    - option "Select" [selected]
+                    - option "INR"
+                    - option "USD"
+                    - option "EUR"
+                    - option "GBP"
+                    - option "SGD"
+                - generic [ref=e124]:
+                  - text: Secondary
+                  - combobox "Secondary" [ref=e125]:
+                    - option "None" [selected]
+                    - option "INR"
+                    - option "USD"
+                    - option "EUR"
+                    - option "GBP"
+                    - option "SGD"
+                - button "Confirm" [disabled] [ref=e126]
+            - generic [ref=e127]:
+              - generic [ref=e128]:
+                - img [ref=e129]
+                - generic [ref=e131]:
+                  - paragraph [ref=e132]: Add your first account
+                  - paragraph [ref=e133]: Track balances for cash, cards, or investments.
+              - button "Add account" [ref=e135]
+            - generic [ref=e136]:
+              - generic [ref=e137]:
+                - img [ref=e138]
+                - generic [ref=e140]:
+                  - paragraph [ref=e141]: Import a statementOptional
+                  - paragraph [ref=e142]: Optional. Upload CSV/PDF to auto-fill entries.
+              - button "Run ingestion" [ref=e144]
+        - generic [ref=e145]:
+          - generic [ref=e146]:
+            - generic [ref=e147]:
+              - heading "Overall net worth" [level=2] [ref=e148]
+              - paragraph [ref=e149]: Multi-currency snapshot
+            - button "USD" [ref=e152]
+          - generic [ref=e154]:
+            - generic [ref=e155]:
+              - paragraph [ref=e156]: USD
+              - generic [ref=e157]: +0.0% · MoM
+            - paragraph [ref=e158]: "-$5,000.00"
+            - paragraph [ref=e159]: Cash $0.00 · Liabilities $5,000.00
+        - generic [ref=e164]:
+          - generic [ref=e165]:
+            - generic [ref=e166]:
+              - heading "Smart Insights" [level=2] [ref=e167]
+              - paragraph [ref=e168]: Highlights from your spending history
+            - generic [ref=e170]:
+              - button "Generate insights" [ref=e171]:
+                - img [ref=e172]
+                - text: Generate insights
+              - generic [ref=e175]: Generated 2/3/2026, 10:23:30 PM
+          - generic [ref=e176]:
+            - generic [ref=e177]:
+              - generic [ref=e178]:
+                - generic [ref=e179]:
+                  - paragraph [ref=e180]: Monthly spend trend
+                  - paragraph [ref=e181]: Spend is $46,000.00, -32.4% vs last month.
+                - generic [ref=e182]: info
+              - paragraph [ref=e183]: "Key metric: $46,000.00"
+            - generic [ref=e184]:
+              - generic [ref=e185]:
+                - generic [ref=e186]:
+                  - paragraph [ref=e187]: Top spending category
+                  - paragraph [ref=e188]: Remittance to India leads with $166,000.00 spent.
+                - generic [ref=e189]: info
+              - paragraph [ref=e190]: "Key metric: $166,000.00"
+            - generic [ref=e191]:
+              - generic [ref=e192]:
+                - generic [ref=e193]:
+                  - paragraph [ref=e194]: Upcoming due
+                  - paragraph [ref=e195]: ApplianceCare AMC due on 2025-01-25 for $5,000.00.
+                - generic [ref=e196]: warning
+              - paragraph [ref=e197]: "Key metric: $5,000.00"
+        - generic [ref=e198]:
+          - generic [ref=e199]:
+            - generic [ref=e200]:
+              - generic [ref=e201]:
+                - heading "Income vs expenses" [level=2] [ref=e202]
+                - paragraph [ref=e203]: Monthly comparison
+              - combobox [ref=e205]:
+                - option "Last 6 months" [selected]
+                - option "Last 12 months"
+                - option "Year to date"
+            - paragraph [ref=e210]: Click a month to filter recent transactions.
+          - generic [ref=e211]:
+            - generic [ref=e212]:
+              - generic [ref=e213]:
+                - heading "Expense timeline" [level=2] [ref=e214]
+                - paragraph [ref=e215]: Totals per month
+              - combobox [ref=e217]:
+                - option "Last 3 months"
+                - option "Last 6 months" [selected]
+            - generic [ref=e223]: Click a bar to drill down into recent transactions.
+        - generic [ref=e224]:
+          - generic [ref=e226]:
+            - generic [ref=e227]:
+              - heading "Cashflow bridge" [level=2] [ref=e228]
+              - paragraph [ref=e229]: Cashflow · Feb-26
+            - generic [ref=e231]:
+              - button "Prev" [ref=e232]
+              - generic [ref=e233]: Feb-26
+              - button "Next" [disabled] [ref=e234]
+          - generic [ref=e238]:
+            - generic [ref=e239]:
+              - generic [ref=e240]:
+                - heading "Investment mix" [level=2] [ref=e241]
+                - paragraph [ref=e242]: Allocation · Feb-26
+              - generic [ref=e244]:
+                - button "Prev" [ref=e245]
+                - generic [ref=e246]: Feb-26
+                - button "Next" [disabled] [ref=e247]
+                - combobox [ref=e248]:
+                  - option "All" [selected]
+                  - option "One-time"
+                  - option "Recurring"
+            - paragraph [ref=e249]: No investment data yet.
+        - generic [ref=e250]:
+          - generic [ref=e251]:
+            - generic [ref=e252]:
+              - generic [ref=e253]:
+                - heading "Spending calendar" [level=2] [ref=e254]
+                - paragraph [ref=e255]: Calendar · 31 Jan – 30 Apr
+              - generic [ref=e257]:
+                - button "Prev" [ref=e258]
+                - generic [ref=e259]: Feb-26
+                - button "Next" [disabled] [ref=e260]
+            - paragraph [ref=e261]: No recent expenses to map.
+          - generic [ref=e263]:
+            - generic [ref=e264]:
+              - heading "Category treemap" [level=2] [ref=e265]
+              - paragraph [ref=e266]: Top categories · Feb-26
+            - generic [ref=e268]:
+              - button "Prev" [ref=e269]
+              - generic [ref=e270]: Feb-26
+              - button "Next" [disabled] [ref=e271]
+        - generic [ref=e275]:
+          - generic [ref=e276]:
+            - generic [ref=e278]:
+              - heading "Budget vs spend" [level=2] [ref=e279]
+              - paragraph [ref=e280]: Last 6 months
+            - paragraph [ref=e285]: Remaining $1,00,000.00
+          - generic [ref=e286]:
+            - generic [ref=e287]:
+              - generic [ref=e288]:
+                - heading "Weekly spend rhythm" [level=2] [ref=e289]
+                - paragraph [ref=e290]: Day-of-week distribution
+              - generic [ref=e292]:
+                - button "Prev" [ref=e293]
+                - generic [ref=e294]: 26 Jan - 1 Feb
+                - button "Next" [disabled] [ref=e295]
+            - paragraph [ref=e296]: No spending cadence yet.
+        - generic [ref=e297]:
+          - generic [ref=e298]:
+            - generic [ref=e300]:
+              - heading "Cash runway" [level=2] [ref=e301]
+              - paragraph [ref=e302]: Months of coverage
+            - generic [ref=e303]:
+              - paragraph [ref=e304]: 0.0 mo
+              - paragraph [ref=e305]: Based on $47,625.00 average spend.
+              - paragraph [ref=e306]: "Cash balance: $0.00"
+          - generic [ref=e307]:
+            - generic [ref=e309]:
+              - heading "Category spike" [level=2] [ref=e310]
+              - paragraph [ref=e311]: Largest MoM increase
+            - paragraph [ref=e312]: No month-over-month spikes yet.
+          - generic [ref=e313]:
+            - generic [ref=e315]:
+              - heading "Moneyflow" [level=2] [ref=e316]
+              - paragraph [ref=e317]: See where cash is moving
+            - generic [ref=e318]:
+              - paragraph [ref=e319]: +$0.00 MTD
+              - paragraph [ref=e320]: Open the Sankey to trace sources and uses.
+              - button "View Moneyflow" [ref=e321]
+        - generic [ref=e322]:
+          - generic [ref=e323]:
+            - generic [ref=e324]:
+              - generic [ref=e325]:
+                - heading "Goals progress" [level=2] [ref=e326]
+                - paragraph [ref=e327]: Latest milestones across goals
+              - combobox [ref=e329]:
+                - option "Recently added" [selected]
+                - option "Due next"
+                - option "Highest funded"
+            - paragraph [ref=e331]: No goals added yet.
+          - generic [ref=e332]:
+            - generic [ref=e333]:
+              - generic [ref=e334]:
+                - heading "Recent transactions" [level=2] [ref=e335]
+                - paragraph [ref=e336]: Latest ledger entries
+              - combobox [ref=e339]:
+                - option "All types" [selected]
+                - option "Income"
+                - option "Expense"
+                - option "Investment"
+                - option "Transfer"
+            - generic [ref=e340]:
+              - generic [ref=e341]:
+                - generic [ref=e342]:
+                  - paragraph [ref=e343]: Remittance · Emergency fund
+                  - generic [ref=e344]:
+                    - generic [ref=e345]: Expense
+                    - generic [ref=e347]: Miscellaneous
+                    - generic [ref=e348]: · 3/11/2025
+                - paragraph [ref=e349]: $46,000.00
+              - generic [ref=e350]:
+                - generic [ref=e351]:
+                  - paragraph [ref=e352]: Remittance · Tuition transfer
+                  - generic [ref=e353]:
+                    - generic [ref=e354]: Expense
+                    - generic [ref=e356]: Miscellaneous
+                    - generic [ref=e357]: · 2/11/2025
+                - paragraph [ref=e358]: $68,000.00
+              - generic [ref=e359]:
+                - generic [ref=e360]:
+                  - paragraph [ref=e361]: Remittance · Family support
+                  - generic [ref=e362]:
+                    - generic [ref=e363]: Expense
+                    - generic [ref=e365]: Miscellaneous
+                    - generic [ref=e366]: · 1/11/2025
+                - paragraph [ref=e367]: $52,000.00
+              - generic [ref=e368]:
+                - generic [ref=e369]:
+                  - paragraph [ref=e370]: Monthly grocery shopping
+                  - generic [ref=e371]:
+                    - generic [ref=e372]: Expense
+                    - generic [ref=e374]: Miscellaneous
+                    - generic [ref=e375]: · 1/4/2025
+                - paragraph [ref=e376]: $8,500.00
+              - generic [ref=e377]:
+                - generic [ref=e378]:
+                  - paragraph [ref=e379]: Inverter and generator service, foyer fixtures
+                  - generic [ref=e380]:
+                    - generic [ref=e381]: Expense
+                    - generic [ref=e383]: Miscellaneous
+                    - generic [ref=e384]: · 12/31/2024
+                - paragraph [ref=e385]: $12,750.00
+  - button "Open Next.js Dev Tools" [ref=e391] [cursor=pointer]:
+    - img [ref=e392]
+  - alert [ref=e395]
+```

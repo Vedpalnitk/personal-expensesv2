@@ -2,7 +2,7 @@
 // @ts-nocheck
 "use client";
 
-import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState, useId } from "react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { EChartsOption } from "echarts";
 import {
@@ -10,6 +10,7 @@ import {
   ArrowLeftRight,
   BarChart2,
   Banknote,
+  Check,
   ClipboardList,
   Calendar,
   LineChart,
@@ -21,16 +22,17 @@ import {
   RefreshCw,
   Settings,
   Sparkles,
-  Sun,
   TrendingUp,
   Trash2,
   Wallet2,
   Target,
   PiggyBank,
   FileUp,
+  Briefcase,
 } from "lucide-react";
 import { deriveCategoryGroup } from "@/lib/category-groups";
 import { GlassPanel } from "@/components/glass-panel";
+import { SetupChecklist } from "@/components/setup-checklist";
 import { EChartsChart } from "@/components/charts/echarts-chart";
 import { StatusBadge } from "@/components/status-badge";
 import { ToastProvider, useToast } from "@/components/toast-provider";
@@ -59,6 +61,7 @@ function arrayBufferToBase64(buffer: ArrayBuffer) {
 }
 
 type SectionId = (typeof navItems)[number]["id"];
+type ThemeMode = "dark" | "night";
 const PAGE_SIZE = 10;
 type VendorPaymentRecord = {
   id: string;
@@ -137,9 +140,17 @@ type ExpenseFormData = {
 type IngestionFormState = {
   sourceType: "csv" | "text" | "pdf" | "ofx";
   content: string;
-  accountHint: string;
+  accountId: string;
   currency: string;
   dryRun: boolean;
+};
+type IngestionPreviewRow = {
+  date: string;
+  description: string;
+  amount: number;
+  category: "INCOME" | "EXPENSE" | "INVESTMENT";
+  categoryName: string;
+  confidence: number;
 };
 type UploadedAttachment = {
   key: string;
@@ -169,6 +180,44 @@ const goalTypeLabels: Record<GoalItem["type"], string> = {
 
 const formatGoalStatus = (status: GoalItem["status"]) => goalStatusLabels[status] ?? status;
 const formatGoalType = (type: GoalItem["type"]) => goalTypeLabels[type] ?? type;
+const chartThemeDefaults = {
+  text: "rgba(246, 251, 255, 0.95)",
+  textMuted: "rgba(181, 198, 255, 0.75)",
+  primary: "rgba(56, 189, 248, 0.95)",
+  secondary: "rgba(52, 211, 153, 0.95)",
+  accent: "rgba(248, 113, 113, 0.95)",
+  rose: "rgba(236, 72, 153, 0.9)",
+  amber: "rgba(251, 191, 36, 0.9)",
+  indigo: "rgba(129, 140, 248, 0.9)",
+  grid: "rgba(148, 163, 184, 0.2)",
+  surface: "rgba(255, 255, 255, 0.08)",
+  tooltipBg: "rgba(6, 12, 31, 0.92)",
+  tooltipText: "rgba(248, 250, 252, 0.95)",
+};
+const useChartTheme = (displayTheme?: ThemeMode) =>
+  useMemo(() => {
+    if (typeof window === "undefined") return chartThemeDefaults;
+    void displayTheme;
+    const styles = getComputedStyle(document.documentElement);
+    const readVar = (name: string, fallback: string) => {
+      const value = styles.getPropertyValue(name).trim();
+      return value || fallback;
+    };
+    return {
+      text: readVar("--chart-text", chartThemeDefaults.text),
+      textMuted: readVar("--chart-text-muted", chartThemeDefaults.textMuted),
+      primary: readVar("--chart-primary", chartThemeDefaults.primary),
+      secondary: readVar("--chart-secondary", chartThemeDefaults.secondary),
+      accent: readVar("--chart-accent", chartThemeDefaults.accent),
+      rose: readVar("--chart-rose", chartThemeDefaults.rose),
+      amber: readVar("--chart-amber", chartThemeDefaults.amber),
+      indigo: readVar("--chart-indigo", chartThemeDefaults.indigo),
+      grid: readVar("--chart-grid", chartThemeDefaults.grid),
+      surface: readVar("--chart-surface", chartThemeDefaults.surface),
+      tooltipBg: readVar("--chart-tooltip-bg", chartThemeDefaults.tooltipBg),
+      tooltipText: readVar("--chart-tooltip-text", chartThemeDefaults.tooltipText),
+    };
+  }, [displayTheme]);
 const formatLedgerKind = (kind: LedgerTableRow["kind"]) =>
   kind === "INCOME"
     ? "Income"
@@ -254,11 +303,18 @@ type AddExpenseFormProps = {
   onSubmit: (expense: ExpenseFormData) => void;
 };
 type AddExpenseFormComponentProps = AddExpenseFormProps & { onSubmitted?: () => void };
+type AccountFormData = {
+  name: string;
+  category: string;
+  currency: string;
+};
 
 type GoalFormValues = Omit<GoalItem, "id">;
 
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const recurrenceOptions: Recurrence[] = ["NONE", "WEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"];
+const resolveAllowedCurrencies = (primary: string, secondary?: string | null) =>
+  secondary && secondary !== primary ? [primary, secondary] : [primary];
 type IncomeEntry = {
   id: string;
   categoryId: string;
@@ -361,7 +417,7 @@ function DashboardApp() {
     [pushToast],
   );
   const [activeSection, setActiveSection] = useState<SectionId>("dashboard");
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<ThemeMode>("dark");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [expenses, setExpenses] = useState<ExpenseEntry[]>([]);
   const [goalList, setGoalList] = useState<GoalItem[]>([]);
@@ -382,12 +438,15 @@ function DashboardApp() {
   const [ingestionFormState, setIngestionForm] = useState<IngestionFormState>({
     sourceType: "csv",
     content: "",
-    accountHint: "",
+    accountId: "",
     currency: "",
     dryRun: true,
   });
   const [ingestionSubmitting, setIngestionSubmitting] = useState(false);
   const [ingestionWarnings, setIngestionWarnings] = useState<string[]>([]);
+  const [parsedTransactions, setParsedTransactions] = useState<unknown[]>([]);
+  const [editableTransactions, setEditableTransactions] = useState<IngestionPreviewRow[]>([]);
+  const [originalIngestionPayload, setOriginalIngestionPayload] = useState<IngestionFormState | null>(null);
   const [moneyflowMonth, setMoneyflowMonth] = useState(() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -418,6 +477,8 @@ function DashboardApp() {
   const [addInvestmentOpen, setAddInvestmentOpen] = useState(false);
   const [addTransferOpen, setAddTransferOpen] = useState(false);
   const [addRemittanceOpen, setAddRemittanceOpen] = useState(false);
+  const [addAccountOpen, setAddAccountOpen] = useState(false);
+  const [addAccountSaving, setAddAccountSaving] = useState(false);
   const [ingestionOpen, setIngestionOpen] = useState(false);
   const [ledgerEditing, setLedgerEditing] = useState<LedgerTableRow | null>(null);
   const [ledgerSaving, setLedgerSaving] = useState(false);
@@ -425,32 +486,29 @@ function DashboardApp() {
   const [goalEditing, setGoalEditing] = useState<GoalItem | null>(null);
   const [profileEditOpen, setProfileEditOpen] = useState(false);
   const [currencyPreferences, setCurrencyPreferences] = useState<{ primary: string; secondary: string | null }>({
-    primary: "INR",
+    primary: "USD",
     secondary: null,
   });
-  const [displayCurrency, setDisplayCurrency] = useState<string>("INR");
+  const [availableCurrencies, setAvailableCurrencies] = useState<string[]>([]);
+  const [displayCurrency, setDisplayCurrency] = useState<string>("USD");
   const fetchAccountBalances = useCallback(async () => {
     try {
       const response = await fetch("/api/accounts", { cache: "no-store" });
       if (!response.ok) throw new Error("Failed to load accounts");
       const payload = await response.json();
       if (Array.isArray(payload?.accounts)) {
-        setAccounts((previous) => {
-          const map = new Map(previous.map((account) => [account.id, account]));
-          payload.accounts.forEach((account: AccountItem) => {
-            map.set(account.id, {
-              ...(map.get(account.id) ?? account),
-              balance: account.balance,
-              recent: account.recent,
-            });
-          });
-          return Array.from(map.values());
-        });
+        const allowed = resolveAllowedCurrencies(
+          currencyPreferences.primary || "INR",
+          currencyPreferences.secondary,
+        );
+        const allowedSet = new Set(allowed);
+        const filtered = payload.accounts.filter((account: AccountItem) => allowedSet.has(account.currency));
+        setAccounts(filtered);
       }
     } catch (error) {
       console.error("Failed to load account balances", error);
     }
-  }, []);
+  }, [currencyPreferences.primary, currencyPreferences.secondary]);
   const updateLedgerEntry = useCallback(
     async (
       id: string,
@@ -531,7 +589,7 @@ function DashboardApp() {
 
         await fetchAccountBalances();
         notifySuccess("Ledger entry updated", row.description);
-      } catch (error) {
+      } catch {
         notifyError("Failed to update ledger entry", error);
         throw error;
       }
@@ -552,12 +610,23 @@ function DashboardApp() {
     () => (allowedCurrencies.length ? allowedCurrencies : ["INR"]),
     [allowedCurrencies],
   );
-  const canSubmitIngestion = ingestionFormState.content.trim().length > 0 && !!ingestionFormState.sourceType;
+  const canSubmitIngestion =
+    ingestionFormState.content.trim().length > 0 &&
+    !!ingestionFormState.sourceType &&
+    !!ingestionFormState.accountId;
   const [currentUser, setCurrentUser] = useState<ResidentProfile | null>(null);
+  const [hasImported, setHasImported] = useState(false);
+  const [hasCurrencySelection, setHasCurrencySelection] = useState(false);
+  const [setupChecklistDismissedRemote, setSetupChecklistDismissedRemote] = useState(false);
+  const [setupCurrencyConfirmedRemote, setSetupCurrencyConfirmedRemote] = useState(false);
   const storageKey = useCallback(
     (key: string) => (currentUser?.id ? `sparrow:${currentUser.id}:${key}` : `sparrow:${key}`),
     [currentUser?.id],
   );
+  useEffect(() => {
+    const stored = window.localStorage.getItem(storageKey("setup-has-imported"));
+    setHasImported(stored === "1");
+  }, [storageKey]);
   useEffect(() => {
     if (!currentUser?.id) return;
     const legacyKeys = [
@@ -727,7 +796,7 @@ function DashboardApp() {
         }
         await fetchAccountBalances();
         notifySuccess("Transaction deleted", entry.description);
-      } catch (error) {
+      } catch {
         notifyError("Failed to delete ledger entry", error);
       }
     },
@@ -738,10 +807,6 @@ function DashboardApp() {
     const resolvedPrimary = currencyPreferences.primary || "INR";
     return expenses.filter((expense) => (expense.currency ?? resolvedPrimary) === displayCurrency);
   }, [currencyPreferences.primary, displayCurrency, expenses]);
-  const vendorPaymentsForCurrency = useMemo(() => {
-    const resolvedPrimary = currencyPreferences.primary || "INR";
-    return vendorPaymentRecords.filter((payment) => (payment.accountCurrency ?? resolvedPrimary) === displayCurrency);
-  }, [currencyPreferences.primary, displayCurrency, vendorPaymentRecords]);
   const incomesForCurrency = useMemo(
     () => incomeEntries.filter((income) => income.currency === displayCurrency),
     [incomeEntries, displayCurrency],
@@ -796,30 +861,7 @@ function DashboardApp() {
       accountsForCurrency.reduce((sum, account) => sum + (account.balance?.available ?? 0), 0),
     [accountsForCurrency],
   );
-  const calcUpcomingImpact = useCallback(
-    (days: number) => {
-      const now = new Date();
-      const horizon = new Date();
-      horizon.setDate(now.getDate() + days);
-      const upcomingIncome = incomesForCurrency
-        .filter((income) => {
-          const d = new Date(income.receivedDate);
-          return d > now && d <= horizon;
-        })
-        .reduce((sum, income) => sum + income.amount, 0);
-      const upcomingBills = vendorPaymentsForCurrency
-        .filter((bill) => {
-          if (!bill.dueDate) return false;
-          const d = new Date(bill.dueDate);
-          return d > now && d <= horizon && bill.status === "DUE";
-        })
-        .reduce((sum, bill) => sum + bill.amount, 0);
-      return upcomingIncome - upcomingBills;
-    },
-    [incomesForCurrency, vendorPaymentsForCurrency],
-  );
   const monthToDateRemaining = budgetCap - monthlyExpenseTotal;
-  const upcomingImpact30 = calcUpcomingImpact(30);
   const categoryBreakdown = useMemo(() => {
     const totals: Record<string, number> = {};
     sortedExpenses.forEach((expense) => {
@@ -827,10 +869,6 @@ function DashboardApp() {
     });
     return totals;
   }, [sortedExpenses]);
-  const recentExpensesList = useMemo(
-    () => sortedExpenses.slice(-5).reverse(),
-    [sortedExpenses],
-  );
   const handleSaveGoal = async (goal: GoalFormValues) => {
     try {
       if (goalEditing) {
@@ -930,11 +968,22 @@ function DashboardApp() {
         let normalizedIncome: IncomeEntry[] = [];
         let normalizedVendorPayments: VendorPaymentRecord[] = [];
 
+        const selectedPrimary = metadataData?.currencies?.selected?.primary ?? "INR";
+        const selectedSecondary = metadataData?.currencies?.selected?.secondary ?? null;
+        const allowedCurrencySet = new Set(resolveAllowedCurrencies(selectedPrimary, selectedSecondary));
         if (metadataData?.currencies?.selected) {
           setCurrencyPreferences({
             primary: metadataData.currencies.selected.primary,
             secondary: metadataData.currencies.selected.secondary ?? null,
           });
+          setHasCurrencySelection(true);
+        }
+        if (metadataData?.setup) {
+          setSetupChecklistDismissedRemote(Boolean(metadataData.setup.checklistDismissed));
+          setSetupCurrencyConfirmedRemote(Boolean(metadataData.setup.currencyConfirmed));
+        }
+        if (Array.isArray(metadataData?.currencies?.available)) {
+          setAvailableCurrencies(metadataData.currencies.available);
         }
         if (Array.isArray(metadataData?.categories?.income)) {
           setIncomeCategories(
@@ -952,9 +1001,9 @@ function DashboardApp() {
           setExpenseCategories(enriched);
         }
         if (Array.isArray(accountsData?.accounts)) {
-          setAccounts(accountsData.accounts);
+          setAccounts(accountsData.accounts.filter((account: AccountItem) => allowedCurrencySet.has(account.currency)));
         } else if (Array.isArray(metadataData?.accounts)) {
-          setAccounts(metadataData.accounts);
+          setAccounts(metadataData.accounts.filter((account: AccountItem) => allowedCurrencySet.has(account.currency)));
         }
 
         if (Array.isArray(expensesData.expenses)) {
@@ -1016,7 +1065,7 @@ function DashboardApp() {
           );
           setInvestmentEntries(normalizedInvestments);
         }
-      } catch (error) {
+      } catch {
         console.error("Failed to load dashboard data", error);
         notifyError("Failed to load dashboard data", error);
       }
@@ -1223,6 +1272,7 @@ function DashboardApp() {
         body: JSON.stringify({
           ...ingestionFormState,
           currency: ingestionFormState.currency || undefined,
+          dryRun: true,
         }),
       });
       const payload = await response.json().catch(() => null);
@@ -1234,20 +1284,98 @@ function DashboardApp() {
       if (payload?.warnings?.length) {
         setIngestionWarnings(payload.warnings as string[]);
       }
-      notifySuccess(
-        ingestionFormState.dryRun ? "Dry run complete" : "Statement ingested",
-        `${payload?.createdCount ?? 0} records processed`,
-      );
-      if (!ingestionFormState.dryRun) {
-        await refreshIngestedData();
+      if (payload?.transactions?.length) {
+        const transactions = payload.transactions as IngestionPreviewRow[];
+        setParsedTransactions(transactions);
+        setEditableTransactions(
+          transactions.map((txn) => ({
+            ...txn,
+            date: txn.date.split("T")[0] ?? txn.date,
+          })),
+        );
+        setOriginalIngestionPayload({ ...ingestionFormState });
       }
+      notifySuccess("Parse complete", `${payload?.createdCount ?? 0} transactions parsed. Review and approve to save.`);
     } catch (error) {
       console.error("Failed to ingest statement", error);
       notifyError("Failed to ingest statement", error);
     } finally {
       setIngestionSubmitting(false);
     }
-  }, [ingestionFormState, notifyError, notifySuccess, refreshIngestedData]);
+  }, [ingestionFormState, notifyError, notifySuccess]);
+
+  const approveIngestion = useCallback(async () => {
+    if (!ingestionFormState.accountId) {
+      notifyError("Missing account", "Select an account before saving.");
+      return;
+    }
+    if (!originalIngestionPayload) {
+      notifyError("No parsed data", "Please ingest a statement first.");
+      return;
+    }
+    setIngestionSubmitting(true);
+    try {
+      const editedPayload = editableTransactions.map((txn) => ({
+        date: txn.date,
+        description: txn.description,
+        amount: txn.amount,
+        category: txn.category,
+        categoryName: txn.categoryName,
+        currency: ingestionFormState.currency || undefined,
+      }));
+      const response = await fetch("/api/imports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...originalIngestionPayload,
+          accountId: ingestionFormState.accountId,
+          transactions: editedPayload.length ? editedPayload : undefined,
+          currency: ingestionFormState.currency || originalIngestionPayload.currency || undefined,
+          dryRun: false,
+        }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(payload?.error || "Failed to save transactions");
+      }
+      setParsedTransactions([]);
+      setEditableTransactions([]);
+      setOriginalIngestionPayload(null);
+      setIngestionForm((prev) => ({ ...prev, content: "" }));
+      notifySuccess("Statement saved", `${payload?.createdCount ?? 0} transactions created`);
+      window.localStorage.setItem(storageKey("setup-has-imported"), "1");
+      setHasImported(true);
+      await refreshIngestedData();
+    } catch (error) {
+      console.error("Failed to save transactions", error);
+      notifyError("Failed to save transactions", error);
+    } finally {
+      setIngestionSubmitting(false);
+    }
+  }, [
+    editableTransactions,
+    ingestionFormState.accountId,
+    ingestionFormState.currency,
+    originalIngestionPayload,
+    notifyError,
+    notifySuccess,
+    storageKey,
+    refreshIngestedData,
+  ]);
+
+  const resetIngestion = useCallback(() => {
+    setIngestionForm(() => ({
+      sourceType: "csv",
+      content: "",
+      accountId: "",
+      currency: "",
+      dryRun: true,
+    }));
+    setIngestionWarnings([]);
+    setParsedTransactions([]);
+    setEditableTransactions([]);
+    setOriginalIngestionPayload(null);
+  }, []);
   const handleLogout = useCallback(async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
@@ -1262,7 +1390,7 @@ function DashboardApp() {
 
   useEffect(() => {
     const stored = window.localStorage.getItem(storageKey("xp-theme"));
-    const initial = stored === "light" || stored === "dark" ? stored : "dark";
+    const initial = stored === "night" ? "night" : "dark";
     setTheme(initial);
   }, [storageKey]);
 
@@ -1309,7 +1437,7 @@ function DashboardApp() {
             isAdmin: Boolean(payload.user.isAdmin),
           });
         }
-      } catch (error) {
+      } catch {
         if (!ignore) {
           window.location.href = "/login";
         }
@@ -1349,19 +1477,15 @@ function DashboardApp() {
       </div>
       <button
         type="button"
-        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+        onClick={() => setTheme(theme === "night" ? "dark" : "night")}
         className="flex items-center justify-between rounded-3xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-medium uppercase tracking-[0.3em] text-slate-200 transition hover:border-white/40"
       >
         <div className="flex items-center gap-3 text-sm normal-case tracking-normal">
-          {theme === "dark" ? (
-            <Sun className="h-4 w-4 text-amber-300" />
-          ) : (
-            <Moon className="h-4 w-4 text-indigo-500" />
-          )}
-          <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+          <Moon className="h-4 w-4 text-fuchsia-300" />
+          <span>Night Mode</span>
         </div>
         <span className="rounded-full border border-white/30 px-2 py-0.5 text-[10px]">
-          {theme === "dark" ? "OFF" : "ON"}
+          {theme === "night" ? "ON" : "OFF"}
         </span>
       </button>
       <nav className="space-y-2">
@@ -1408,9 +1532,6 @@ function DashboardApp() {
               <div>
                 <p className="text-[10px] uppercase tracking-[0.3em] text-slate-400">Profile</p>
                 <p className="text-lg font-semibold text-white">{currentUser.name}</p>
-                <p className="text-[11px] text-slate-400">
-                  {currentUser.role === "OWNER" ? "Owner" : "Member"}
-                </p>
               </div>
             </div>
             <button
@@ -1422,7 +1543,7 @@ function DashboardApp() {
               }}
               aria-label="Log out"
               title="Log out"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white opacity-0 transition hover:border-white/40 group-hover:opacity-100"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:border-white/40"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -1518,6 +1639,35 @@ function DashboardApp() {
       notifyError("Failed to add investment", error);
     }
   };
+  const handleAddAccount = async (data: AccountFormData) => {
+    try {
+      if (!data.name.trim()) {
+        notifyError("Account name required", "Add a name to continue.");
+        return;
+      }
+      setAddAccountSaving(true);
+      const response = await fetch("/api/accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message =
+          (payload && typeof payload.error === "string" && payload.error) ||
+          "Failed to create account";
+        throw new Error(message);
+      }
+      notifySuccess("Account added", data.name);
+      await fetchAccountBalances();
+      closeAddAccountForm();
+    } catch (error) {
+      console.error("Failed to add account", error);
+      notifyError("Failed to add account", error);
+    } finally {
+      setAddAccountSaving(false);
+    }
+  };
   const refreshFloors = async () => {
     try {
       const response = await fetch("/api/floors", { cache: "no-store" });
@@ -1529,18 +1679,6 @@ function DashboardApp() {
       }
     } catch (error) {
       console.error("Failed to refresh floor balances", error);
-    }
-  };
-  const refreshIncome = async () => {
-    try {
-      const response = await fetch("/api/income", { cache: "no-store" });
-      if (!response.ok) throw new Error("Failed to refresh income");
-      const data = await response.json();
-      if (Array.isArray(data.incomes)) {
-        setIncomeEntries(data.incomes);
-      }
-    } catch (error) {
-      console.error("Failed to refresh income entries", error);
     }
   };
   const refreshInvestments = async () => {
@@ -1575,6 +1713,8 @@ const addExpenseProps = {
   const closeAddTransferForm = () => setAddTransferOpen(false);
   const openAddRemittanceForm = () => setAddRemittanceOpen(true);
   const closeAddRemittanceForm = () => setAddRemittanceOpen(false);
+  const openAddAccountForm = () => setAddAccountOpen(true);
+  const closeAddAccountForm = () => setAddAccountOpen(false);
   const openIngestionForm = () => setIngestionOpen(true);
   const closeIngestionForm = () => setIngestionOpen(false);
   const openAddProjectForm = () => {
@@ -1601,6 +1741,15 @@ const addExpenseProps = {
           onClose={closeAddExpenseForm}
         />
       )}
+      {addAccountOpen && (
+        <AddAccountDialog
+          currencyOptions={allowedCurrencies}
+          defaultCurrency={currencyPreferences.primary || "USD"}
+          saving={addAccountSaving}
+          onClose={closeAddAccountForm}
+          onSubmit={handleAddAccount}
+        />
+      )}
       {addTransferOpen && (
         <AddTransferDialog
           accounts={accountsForCurrency}
@@ -1623,10 +1772,18 @@ const addExpenseProps = {
           form={ingestionFormState}
           setForm={setIngestionForm}
           currencyOptions={ingestionCurrencyOptions}
+          accounts={accounts}
           canSubmit={canSubmitIngestion}
           submitting={ingestionSubmitting}
           warnings={ingestionWarnings}
           onSubmit={submitIngestion}
+          onApprove={approveIngestion}
+          onReset={resetIngestion}
+          hasParsedTransactions={parsedTransactions.length > 0}
+          editableTransactions={editableTransactions}
+          onEditableChange={setEditableTransactions}
+          activeIncomeCategories={incomeCategories.filter((category) => category.isActive)}
+          activeExpenseCategories={expenseCategories.filter((category) => category.isActive)}
           onClose={closeIngestionForm}
         />
       )}
@@ -1695,11 +1852,7 @@ const addExpenseProps = {
       )}
       <div className="mx-auto flex max-w-7xl flex-col gap-6 pb-6 lg:flex-row lg:pb-0">
         <aside
-          className={`hidden w-64 flex-shrink-0 flex-col gap-4 rounded-4xl border p-5 text-sm text-slate-100 shadow-2xl backdrop-blur-2xl lg:flex lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto ${
-            theme === "light"
-              ? "border-slate-200/70 bg-[linear-gradient(160deg,rgba(255,226,241,0.96),rgba(214,236,255,0.88))] shadow-slate-200/60"
-              : "border-white/10 bg-white/5 shadow-slate-900/20"
-          }`}
+          className="hidden w-64 flex-shrink-0 flex-col gap-4 rounded-4xl border border-white/10 bg-white/5 p-5 text-sm text-slate-100 shadow-2xl shadow-slate-900/20 backdrop-blur-2xl lg:flex lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto"
         >
           {sidebarContent}
         </aside>
@@ -1711,11 +1864,9 @@ const addExpenseProps = {
           />
         )}
         <div
-          className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-4 rounded-r-4xl border p-5 text-sm text-slate-100 shadow-2xl backdrop-blur-2xl transition-transform duration-300 lg:hidden ${
-            theme === "light"
-              ? "border-slate-200/70 bg-[linear-gradient(160deg,rgba(255,226,241,0.97),rgba(214,236,255,0.9))] shadow-slate-200/60"
-              : "border-white/10 bg-white/5 shadow-slate-900/20"
-          } ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}
+          className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-4 rounded-r-4xl border border-white/10 bg-white/5 p-5 text-sm text-slate-100 shadow-2xl shadow-slate-900/20 backdrop-blur-2xl transition-transform duration-300 lg:hidden ${
+            mobileNavOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
         >
           {sidebarContent}
         </div>
@@ -1731,11 +1882,11 @@ const addExpenseProps = {
             </button>
             <button
               type="button"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              onClick={() => setTheme(theme === "night" ? "dark" : "night")}
               className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-2 text-sm font-medium text-white"
             >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              {theme === "dark" ? "Light" : "Dark"}
+              <Moon className="h-4 w-4" />
+              {theme === "night" ? "Night" : "Dark"}
             </button>
           </div>
           {activeSection === "dashboard" && (
@@ -1744,11 +1895,9 @@ const addExpenseProps = {
               monthlyIncomeTotal={monthlyIncomeTotal}
               monthlyExpenseTotal={monthlyExpenseTotal}
               netBalance={netBalance}
-              upcomingImpact30={upcomingImpact30}
               monthToDateRemaining={monthToDateRemaining}
               budgetCap={budgetCap}
               displayCurrency={displayCurrency}
-              displayTheme={theme}
               currencyOptions={allowedCurrencies}
               onCurrencyChange={setDisplayCurrency}
               accounts={accounts}
@@ -1759,15 +1908,14 @@ const addExpenseProps = {
               investmentsForCurrency={investmentsForCurrency}
               monthlyTrend={monthlyTrend}
               categoryBreakdown={categoryBreakdown}
-              recentExpenses={recentExpensesList}
               projectsData={goalsForCurrency}
-              vendorPaymentRecords={vendorPaymentsForCurrency}
               allVendorPayments={vendorPaymentRecords}
               onAddExpenseClick={openAddExpenseForm}
               onAddIncomeClick={openAddIncomeForm}
               onAddInvestmentClick={openAddInvestmentForm}
               onAddTransferClick={openAddTransferForm}
               onAddRemittanceClick={openAddRemittanceForm}
+              onAddAccountClick={openAddAccountForm}
               onAddIngestionClick={openIngestionForm}
               smartInsights={smartInsights}
               insightsGeneratedAt={insightsGeneratedAt}
@@ -1778,6 +1926,12 @@ const addExpenseProps = {
               llmInsightsGeneratedAt={llmInsightsGeneratedAt}
               onFetchLlmInsights={fetchLlmInsights}
               onOpenMoneyflow={() => setActiveSection("moneyflow")}
+              hasImported={hasImported}
+              hasCurrencySelection={hasCurrencySelection}
+              availableCurrencies={availableCurrencies}
+              onUpdateCurrencyPreferences={setCurrencyPreferences}
+              setupChecklistDismissedRemote={setupChecklistDismissedRemote}
+              setupCurrencyConfirmedRemote={setupCurrencyConfirmedRemote}
               storageKey={storageKey}
             />
           )}
@@ -1791,7 +1945,6 @@ const addExpenseProps = {
               currencyOptions={allowedCurrencies}
               onCurrencyChange={setDisplayCurrency}
               onAddIncomeClick={openAddIncomeForm}
-              onRefresh={refreshIncome}
               onToggleRecurring={toggleIncomeRecurring}
               openAddTransferForm={openAddTransferForm}
               openAddRemittanceForm={openAddRemittanceForm}
@@ -1871,7 +2024,6 @@ function DashboardSection({
   monthlyIncomeTotal,
   monthlyExpenseTotal,
   netBalance,
-  upcomingImpact30,
   monthToDateRemaining,
   budgetCap,
   displayCurrency,
@@ -1886,15 +2038,14 @@ function DashboardSection({
   investmentsForCurrency,
   monthlyTrend,
   categoryBreakdown,
-  recentExpenses,
   projectsData,
-  vendorPaymentRecords,
   allVendorPayments,
   onAddExpenseClick,
   onAddIncomeClick,
   onAddInvestmentClick,
   onAddTransferClick,
   onAddRemittanceClick,
+  onAddAccountClick,
   onAddIngestionClick,
   smartInsights,
   insightsGeneratedAt,
@@ -1905,17 +2056,22 @@ function DashboardSection({
   llmInsightsGeneratedAt,
   onFetchLlmInsights,
   onOpenMoneyflow,
+  hasImported,
+  hasCurrencySelection,
+  availableCurrencies,
+  onUpdateCurrencyPreferences,
+  setupChecklistDismissedRemote,
+  setupCurrencyConfirmedRemote,
   storageKey,
 }: {
   monthlyAverage: number;
   monthlyIncomeTotal: number;
   monthlyExpenseTotal: number;
   netBalance: number;
-  upcomingImpact30: number;
   monthToDateRemaining: number;
   budgetCap: number;
   displayCurrency: string;
-  displayTheme: "dark" | "light";
+  displayTheme: ThemeMode;
   currencyOptions: string[];
   onCurrencyChange: (currency: string) => void;
   accounts: AccountItem[];
@@ -1926,15 +2082,14 @@ function DashboardSection({
   investmentsForCurrency: InvestmentEntry[];
   monthlyTrend: MonthlyTrendRow[];
   categoryBreakdown: Record<string, number>;
-  recentExpenses: ExpenseEntry[];
   projectsData: GoalItem[];
-  vendorPaymentRecords: VendorPaymentRecord[];
   allVendorPayments: VendorPaymentRecord[];
   onAddExpenseClick: () => void;
   onAddIncomeClick: () => void;
   onAddInvestmentClick: () => void;
   onAddTransferClick: () => void;
   onAddRemittanceClick: () => void;
+  onAddAccountClick: () => void;
   onAddIngestionClick: () => void;
   smartInsights: SmartInsight[];
   insightsGeneratedAt: Date | null;
@@ -1945,53 +2100,44 @@ function DashboardSection({
   llmInsightsGeneratedAt: Date | null;
   onFetchLlmInsights: () => void;
   onOpenMoneyflow: () => void;
+  hasImported: boolean;
+  hasCurrencySelection: boolean;
+  availableCurrencies: string[];
+  onUpdateCurrencyPreferences: (next: { primary: string; secondary: string | null }) => void;
+  setupChecklistDismissedRemote: boolean;
+  setupCurrencyConfirmedRemote: boolean;
   storageKey: (key: string) => string;
 }) {
   const resolveStorageKey = useCallback(
     (key: string) => (typeof storageKey === "function" ? storageKey(key) : `sparrow:${key}`),
     [storageKey],
   );
-  const [chartTheme, setChartTheme] = useState({
-    text: "rgba(246, 251, 255, 0.95)",
-    textMuted: "rgba(181, 198, 255, 0.75)",
-    primary: "rgba(56, 189, 248, 0.95)",
-    secondary: "rgba(52, 211, 153, 0.95)",
-    accent: "rgba(248, 113, 113, 0.95)",
-    rose: "rgba(236, 72, 153, 0.9)",
-    amber: "rgba(251, 191, 36, 0.9)",
-    indigo: "rgba(129, 140, 248, 0.9)",
-    grid: "rgba(148, 163, 184, 0.2)",
-    surface: "rgba(255, 255, 255, 0.08)",
-    tooltipBg: "rgba(6, 12, 31, 0.92)",
-    tooltipText: "rgba(248, 250, 252, 0.95)",
-  });
+  const chartTheme = useChartTheme(displayTheme);
+  const [setupChecklistDismissed, setSetupChecklistDismissed] = useState(setupChecklistDismissedRemote);
+  const [hasCurrencyConfirmed, setHasCurrencyConfirmed] = useState(setupCurrencyConfirmedRemote);
   useEffect(() => {
-    const styles = getComputedStyle(document.documentElement);
-    const readVar = (name: string, fallback: string) => {
-      const value = styles.getPropertyValue(name).trim();
-      return value || fallback;
-    };
-    setChartTheme({
-      text: readVar("--chart-text", chartTheme.text),
-      textMuted: readVar("--chart-text-muted", chartTheme.textMuted),
-      primary: readVar("--chart-primary", chartTheme.primary),
-      secondary: readVar("--chart-secondary", chartTheme.secondary),
-      accent: readVar("--chart-accent", chartTheme.accent),
-      rose: readVar("--chart-rose", chartTheme.rose),
-      amber: readVar("--chart-amber", chartTheme.amber),
-      indigo: readVar("--chart-indigo", chartTheme.indigo),
-      grid: readVar("--chart-grid", chartTheme.grid),
-      surface: readVar("--chart-surface", chartTheme.surface),
-      tooltipBg: readVar("--chart-tooltip-bg", chartTheme.tooltipBg),
-      tooltipText: readVar("--chart-tooltip-text", chartTheme.tooltipText),
-    });
-  }, [displayTheme]);
+    setSetupChecklistDismissed(setupChecklistDismissedRemote);
+  }, [setupChecklistDismissedRemote]);
+  useEffect(() => {
+    setHasCurrencyConfirmed(setupCurrencyConfirmedRemote);
+  }, [setupCurrencyConfirmedRemote]);
+  const handleDismissSetupChecklist = useCallback(async () => {
+    try {
+      await fetch("/api/metadata", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ setupChecklistDismissed: true }),
+      });
+    } catch (error) {
+      console.error("Failed to persist checklist dismissal", error);
+    } finally {
+      setSetupChecklistDismissed(true);
+    }
+  }, []);
   const formatDisplay = useCallback((value: number) => formatCurrency(value, displayCurrency), [displayCurrency]);
-  const yearlyProjection = monthlyAverage * 12;
-  const weeklyRunRate = monthlyAverage / 4.33;
   const [trendRange, setTrendRange] = useState<"3m" | "6m">("6m");
   const [comparisonRange, setComparisonRange] = useState<"6m" | "12m" | "ytd">("6m");
-  const [categoryFilter, setCategoryFilter] = useState<"all" | "top3">("all");
+  const categoryFilter: "all" | "top3" = "all";
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [transactionsFilter, setTransactionsFilter] = useState<"all" | LedgerTableRow["kind"]>("all");
@@ -2074,6 +2220,140 @@ function DashboardSection({
     if (!selectedMonth) return null;
     return monthlyTrend.find((trend) => trend.id === selectedMonth)?.label ?? null;
   }, [monthlyTrend, selectedMonth]);
+  const hasAccounts = accounts.length > 0;
+  const hasCurrency = hasCurrencySelection && hasCurrencyConfirmed;
+  const setupPrimaryCurrency = hasCurrencyConfirmed ? currencyPreferences.primary : "";
+  const setupSecondaryCurrency = hasCurrencyConfirmed ? currencyPreferences.secondary : null;
+  const selectableCurrencies = availableCurrencies.length ? availableCurrencies : currencyOptions;
+  const [setupPrimarySelection, setSetupPrimarySelection] = useState(setupPrimaryCurrency);
+  const [setupSecondarySelection, setSetupSecondarySelection] = useState<string>(setupSecondaryCurrency ?? "");
+  const [setupSaving, setSetupSaving] = useState(false);
+  const [setupError, setSetupError] = useState<string | null>(null);
+  useEffect(() => {
+    setSetupPrimarySelection(setupPrimaryCurrency);
+    setSetupSecondarySelection(setupSecondaryCurrency ?? "");
+  }, [setupPrimaryCurrency, setupSecondaryCurrency]);
+  const handleSetupPrimaryChange = (value: string) => {
+    setSetupPrimarySelection(value);
+    if (setupSecondarySelection === value) {
+      setSetupSecondarySelection("");
+    }
+  };
+  const handleSetupCurrencySave = async () => {
+    if (!setupPrimarySelection) return;
+    setSetupSaving(true);
+    setSetupError(null);
+    try {
+      const response = await fetch("/api/metadata", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          primaryCurrency: setupPrimarySelection,
+          secondaryCurrency: setupSecondarySelection || null,
+          setupCurrencyConfirmed: true,
+        }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(payload?.error || "Unable to update currencies");
+      }
+      onUpdateCurrencyPreferences({
+        primary: setupPrimarySelection,
+        secondary: setupSecondarySelection || null,
+      });
+      setHasCurrencyConfirmed(true);
+    } catch (error) {
+      setSetupError(error instanceof Error ? error.message : "Unable to update currencies");
+    } finally {
+      setSetupSaving(false);
+    }
+  };
+  const setupSteps = [
+    {
+      id: "currency",
+      title: "Confirm currencies",
+      description: "Pick a primary currency and optional secondary.",
+      done: hasCurrency,
+      action: (
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex flex-col gap-1 text-[11px] uppercase tracking-[0.3em] text-slate-300">
+            Primary *
+            <select
+              className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs text-white"
+              value={setupPrimarySelection}
+              onChange={(event) => handleSetupPrimaryChange(event.target.value)}
+            >
+              <option value="">Select</option>
+              {selectableCurrencies.map((currency) => (
+                <option key={currency} value={currency} className="bg-slate-900">
+                  {currency}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-[11px] uppercase tracking-[0.3em] text-slate-300">
+            Secondary
+            <select
+              className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs text-white"
+              value={setupSecondarySelection}
+              onChange={(event) => setSetupSecondarySelection(event.target.value)}
+            >
+              <option value="">None</option>
+              {selectableCurrencies
+                .filter((currency) => currency !== setupPrimarySelection)
+                .map((currency) => (
+                  <option key={currency} value={currency} className="bg-slate-900">
+                    {currency}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={handleSetupCurrencySave}
+            disabled={setupSaving || !setupPrimarySelection}
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-300/60 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:border-emerald-200 disabled:opacity-60"
+          >
+            {setupSaving ? "Saving..." : "Confirm"}
+          </button>
+          {setupError && <p className="text-xs text-amber-200">{setupError}</p>}
+        </div>
+      ),
+    },
+    {
+      id: "accounts",
+      title: "Add your first account",
+      description: "Track balances for cash, cards, or investments.",
+      done: hasAccounts,
+      action: (
+        <button
+          type="button"
+          onClick={onAddAccountClick}
+          className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white hover:border-white/50"
+        >
+          Add account
+        </button>
+      ),
+    },
+    {
+      id: "imports",
+      title: "Import a statement",
+      description: "Optional. Upload CSV/PDF to auto-fill entries.",
+      done: hasImported,
+      optional: true,
+      action: (
+        <button
+          type="button"
+          onClick={onAddIngestionClick}
+          className="inline-flex items-center gap-2 rounded-full border border-emerald-300/60 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:border-emerald-200"
+        >
+          Run ingestion
+        </button>
+      ),
+    },
+  ];
+  const completedStepCount = setupSteps.filter((step) => step.done).length;
+  const shouldShowSetupChecklist = !setupChecklistDismissed;
   const incomeTrend = useMemo(
     () => groupAmountsByMonth(incomesForCurrency, (income) => income.receivedDate, (income) => income.amount),
     [incomesForCurrency],
@@ -2164,7 +2444,6 @@ function DashboardSection({
     return budgetTrendMonths.map((key) => map.get(key) ?? 0);
   }, [budgetTrendMonths, monthlyTrend]);
   const budgetTrendCap = useMemo(() => budgetTrendMonths.map(() => budgetCap), [budgetCap, budgetTrendMonths]);
-  const latestBudgetSpend = budgetTrendSpent[budgetTrendSpent.length - 1] ?? monthlyExpenseTotal;
   const cashflowIncome = useMemo(
     () =>
       incomesForCurrency
@@ -2195,22 +2474,9 @@ function DashboardSection({
     const map = new Map(incomeTrend.map((row) => [row.id, row.total]));
     return comparisonMonths.map((key) => map.get(key) ?? 0);
   }, [comparisonMonths, incomeTrend]);
-  const liabilitiesDue = useMemo(
-    () => vendorPaymentRecords.filter((payment) => payment.status === "DUE").reduce((sum, payment) => sum + payment.amount, 0),
-    [vendorPaymentRecords],
-  );
-  const netWorth = netBalance - liabilitiesDue;
   const netCashflow = monthlyIncomeTotal - monthlyExpenseTotal;
   const runwayBase = monthlyAverage > 0 ? monthlyAverage : monthlyExpenseTotal;
   const cashRunwayMonths = runwayBase > 0 ? Math.max(0, netBalance / runwayBase) : null;
-  const currentMonthKey = new Date().toISOString().slice(0, 7);
-  const monthToDateInvested = useMemo(
-    () =>
-      investmentsForCurrency
-        .filter((entry) => entry.date.startsWith(currentMonthKey))
-        .reduce((sum, entry) => sum + entry.amount, 0),
-    [currentMonthKey, investmentsForCurrency],
-  );
   const investmentMix = useMemo(() => {
     const filtered = investmentsForCurrency.filter((entry) => {
       if (!entry.date.startsWith(investmentMixMonthToken)) return false;
@@ -2391,14 +2657,6 @@ function DashboardSection({
       };
     });
   }, [ledgerEntries, netWorthByCurrency]);
-  const savingsRate = monthlyIncomeTotal > 0 ? (monthlyIncomeTotal - monthlyExpenseTotal) / monthlyIncomeTotal : 0;
-  const forecastSpend = useMemo(() => {
-    const now = new Date();
-    const day = Math.max(1, now.getDate());
-    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    return (monthlyExpenseTotal / day) * daysInMonth;
-  }, [monthlyExpenseTotal]);
-  const forecastVariance = budgetCap - forecastSpend;
   const transactionCategories: Array<"all" | LedgerTableRow["kind"]> = [
     "all",
     "INCOME",
@@ -2428,7 +2686,14 @@ function DashboardSection({
       chartTheme.amber,
       chartTheme.indigo,
     ],
-    [chartTheme],
+    [
+      chartTheme.primary,
+      chartTheme.secondary,
+      chartTheme.accent,
+      chartTheme.rose,
+      chartTheme.amber,
+      chartTheme.indigo,
+    ],
   );
   const displayedCategoryRows = useMemo(
     () =>
@@ -2542,7 +2807,16 @@ function DashboardSection({
         },
       ],
     };
-  }, [investmentMix, chartPalette, chartTheme, formatDisplay]);
+  }, [
+    investmentMix,
+    chartPalette,
+    chartTheme.text,
+    chartTheme.textMuted,
+    chartTheme.tooltipBg,
+    chartTheme.tooltipText,
+    chartTheme.grid,
+    formatDisplay,
+  ]);
   const budgetVsExpenseOption = useMemo<EChartsOption>(() => {
     const budgetColor = "rgba(125, 211, 252, 0.85)";
     const spentColor = "rgba(253, 164, 175, 0.85)";
@@ -2595,7 +2869,17 @@ function DashboardSection({
         },
       ],
     };
-  }, [budgetCap, budgetTrendCap, budgetTrendLabels, budgetTrendSpent, chartTheme, formatAxisValue, formatDisplay]);
+  }, [
+    budgetTrendCap,
+    budgetTrendLabels,
+    budgetTrendSpent,
+    chartTheme.text,
+    chartTheme.grid,
+    chartTheme.tooltipBg,
+    chartTheme.tooltipText,
+    formatAxisValue,
+    formatDisplay,
+  ]);
   const weeklySpendOption = useMemo<EChartsOption>(() => {
     const labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     return {
@@ -2636,7 +2920,15 @@ function DashboardSection({
         },
       ],
     };
-  }, [chartTheme, formatAxisValue, formatDisplay, weeklySpend]);
+  }, [
+    chartTheme.text,
+    chartTheme.grid,
+    chartTheme.tooltipBg,
+    chartTheme.tooltipText,
+    formatAxisValue,
+    formatDisplay,
+    weeklySpend,
+  ]);
   const categoryTreemapOption = useMemo<EChartsOption>(() => {
     const data = displayedCategoryRows
       .filter((entry) => {
@@ -2695,7 +2987,17 @@ function DashboardSection({
         },
       ],
     };
-  }, [chartTheme, displayedCategoryRows, expensesForCurrency, formatDisplay, treemapMonthToken]);
+  }, [
+    displayedCategoryRows,
+    expensesForCurrency,
+    chartTheme.text,
+    chartTheme.tooltipBg,
+    chartTheme.tooltipText,
+    chartTheme.grid,
+    chartTheme.surface,
+    formatDisplay,
+    treemapMonthToken,
+  ]);
   const expenseCalendarOption = useMemo<EChartsOption>(() => {
     if (!calendarRange) return {};
     const { startKey, endKey } = calendarRange;
@@ -2741,7 +3043,15 @@ function DashboardSection({
         },
       ],
     };
-  }, [calendarRange, chartTheme, expenseCalendarData, formatDisplay]);
+  }, [
+    calendarRange,
+    expenseCalendarData,
+    chartTheme.grid,
+    chartTheme.text,
+    chartTheme.tooltipBg,
+    chartTheme.tooltipText,
+    formatDisplay,
+  ]);
   const trendChartOption = useMemo<EChartsOption>(() => {
     const barGradient = {
       type: "linear",
@@ -2810,57 +3120,18 @@ function DashboardSection({
         },
       ],
     };
-  }, [chartTheme, filteredTrend, formatAxisValue, formatDisplay, selectedMonth]);
-  const categoryChartOption = useMemo<EChartsOption>(() => {
-    return {
-      color: chartPalette,
-      backgroundColor: "transparent",
-      textStyle: { color: chartTheme.text },
-      tooltip: {
-        trigger: "item",
-        backgroundColor: chartTheme.tooltipBg,
-        borderColor: chartTheme.grid,
-        textStyle: { color: chartTheme.tooltipText, fontSize: 12 },
-        extraCssText: "box-shadow: 0 20px 45px rgba(2, 6, 23, 0.45); border-radius: 12px;",
-        formatter: (params) => {
-          const value = typeof params?.value === "number" ? params.value : 0;
-          const percent = typeof params?.percent === "number" ? params.percent : 0;
-          return `${params?.name ?? ""}<br/>${formatDisplay(value)} (${percent.toFixed(1)}%)`;
-        },
-      },
-      series: [
-        {
-          type: "pie",
-          radius: ["44%", "74%"],
-          center: ["50%", "50%"],
-          label: { show: false },
-          labelLine: { show: false },
-          emphasis: {
-            label: {
-              show: true,
-              fontSize: 12,
-              color: chartTheme.text,
-              formatter: (params) => params?.name ?? "",
-            },
-          },
-          itemStyle: {
-            borderColor: chartTheme.surface,
-            borderWidth: 1,
-            shadowColor: "rgba(15, 23, 42, 0.3)",
-            shadowBlur: 12,
-          },
-          data: displayedCategoryRows.map((entry) => ({
-            name: entry.category,
-            value: entry.amount,
-            itemStyle: {
-              color: entry.color,
-              opacity: selectedCategory && selectedCategory !== entry.category ? 0.35 : 1,
-            },
-          })),
-        },
-      ],
-    };
-  }, [chartPalette, chartTheme, displayedCategoryRows, formatDisplay, selectedCategory]);
+  }, [
+    filteredTrend,
+    chartTheme.primary,
+    chartTheme.secondary,
+    chartTheme.text,
+    chartTheme.grid,
+    chartTheme.tooltipBg,
+    chartTheme.tooltipText,
+    formatAxisValue,
+    formatDisplay,
+    selectedMonth,
+  ]);
   const comparisonChartOption = useMemo<EChartsOption>(() => {
     return {
       color: [chartTheme.secondary, chartTheme.accent],
@@ -2923,10 +3194,16 @@ function DashboardSection({
       ],
     };
   }, [
-    chartTheme,
     comparisonExpenseSeries,
     comparisonIncomeSeries,
     comparisonLabels,
+    chartTheme.secondary,
+    chartTheme.accent,
+    chartTheme.text,
+    chartTheme.textMuted,
+    chartTheme.grid,
+    chartTheme.tooltipBg,
+    chartTheme.tooltipText,
     formatAxisValue,
   ]);
   const handleTrendClick = useCallback(
@@ -2947,11 +3224,6 @@ function DashboardSection({
     },
     [comparisonMonths],
   );
-  const handleCategoryClick = useCallback((params: { name?: string }) => {
-    const name = typeof params?.name === "string" ? params.name : null;
-    if (!name) return;
-    setSelectedCategory((prev) => (prev === name ? null : name));
-  }, []);
 
   return (
     <div className="space-y-4">
@@ -3008,6 +3280,13 @@ function DashboardSection({
           <Settings className="h-4 w-4" /> Customize
         </button>
       </div>
+      {shouldShowSetupChecklist && (
+        <SetupChecklist
+          steps={setupSteps}
+          completedCount={completedStepCount}
+          onDismiss={handleDismissSetupChecklist}
+        />
+      )}
 
       {showWidgetSettings && (
         <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 px-4 py-6 backdrop-blur">
@@ -3225,7 +3504,7 @@ function DashboardSection({
         <div className="grid gap-6 lg:grid-cols-2">
           {isWidgetVisible("income_vs_expenses") && (
             <GlassPanel
-              variant="graphite"
+              variant="cobalt"
               title="Income vs expenses"
               subtitle="Monthly comparison"
               actions={
@@ -3439,7 +3718,7 @@ function DashboardSection({
         <div className="grid gap-6 lg:grid-cols-2">
           {isWidgetVisible("budget_vs_spend") && (
             <GlassPanel
-              variant="graphite"
+              variant="rose"
               title="Budget vs spend"
               subtitle="Last 6 months"
             >
@@ -3508,7 +3787,7 @@ function DashboardSection({
           )}
 
           {isWidgetVisible("category_spike") && (
-            <GlassPanel variant="graphite" title="Category spike" subtitle="Largest MoM increase">
+            <GlassPanel variant="rose" title="Category spike" subtitle="Largest MoM increase">
               {categorySpike ? (
                 <div className="space-y-2 text-sm text-white">
                   <p className="text-lg font-semibold text-white">{categorySpike.category}</p>
@@ -3771,7 +4050,6 @@ function IncomeSection({
   currencyOptions,
   onCurrencyChange,
   onAddIncomeClick,
-  onRefresh,
   onToggleRecurring,
   openAddTransferForm,
   openAddRemittanceForm,
@@ -3784,7 +4062,6 @@ function IncomeSection({
   currencyOptions: string[];
   onCurrencyChange: (currency: string) => void;
   onAddIncomeClick: () => void;
-  onRefresh: () => Promise<void> | void;
   onToggleRecurring: (id: string, recurrence: Recurrence) => void;
   openAddTransferForm: () => void;
   openAddRemittanceForm: () => void;
@@ -3865,41 +4142,7 @@ function IncomeSection({
   const startIndex = (currentPage - 1) * rowsPerPage;
   const currentRows = sorted.slice(startIndex, startIndex + rowsPerPage);
 
-  const [chartTheme, setChartTheme] = useState({
-    text: "rgba(246, 251, 255, 0.95)",
-    textMuted: "rgba(181, 198, 255, 0.75)",
-    primary: "rgba(56, 189, 248, 0.95)",
-    secondary: "rgba(52, 211, 153, 0.95)",
-    accent: "rgba(248, 113, 113, 0.95)",
-    rose: "rgba(236, 72, 153, 0.9)",
-    amber: "rgba(251, 191, 36, 0.9)",
-    indigo: "rgba(129, 140, 248, 0.9)",
-    grid: "rgba(148, 163, 184, 0.2)",
-    surface: "rgba(255, 255, 255, 0.08)",
-    tooltipBg: "rgba(6, 12, 31, 0.92)",
-    tooltipText: "rgba(248, 250, 252, 0.95)",
-  });
-  useEffect(() => {
-    const styles = getComputedStyle(document.documentElement);
-    const readVar = (name: string, fallback: string) => {
-      const value = styles.getPropertyValue(name).trim();
-      return value || fallback;
-    };
-    setChartTheme({
-      text: readVar("--chart-text", chartTheme.text),
-      textMuted: readVar("--chart-text-muted", chartTheme.textMuted),
-      primary: readVar("--chart-primary", chartTheme.primary),
-      secondary: readVar("--chart-secondary", chartTheme.secondary),
-      accent: readVar("--chart-accent", chartTheme.accent),
-      rose: readVar("--chart-rose", chartTheme.rose),
-      amber: readVar("--chart-amber", chartTheme.amber),
-      indigo: readVar("--chart-indigo", chartTheme.indigo),
-      grid: readVar("--chart-grid", chartTheme.grid),
-      surface: readVar("--chart-surface", chartTheme.surface),
-      tooltipBg: readVar("--chart-tooltip-bg", chartTheme.tooltipBg),
-      tooltipText: readVar("--chart-tooltip-text", chartTheme.tooltipText),
-    });
-  }, [displayCurrency]);
+  const chartTheme = useChartTheme();
 
   const totalIncome = useMemo(() => incomes.reduce((sum, income) => sum + income.amount, 0), [incomes]);
   const currentMonthKey = new Date().toISOString().slice(0, 7);
@@ -3910,26 +4153,6 @@ function IncomeSection({
         .reduce((sum, income) => sum + income.amount, 0),
     [currentMonthKey, incomes],
   );
-  const salaryTotal = useMemo(
-    () =>
-      incomes
-        .filter(
-          (income) =>
-            income.categorySlug.includes("wages") ||
-            income.categoryName.toLowerCase().includes("salary") ||
-            income.categoryName.toLowerCase().includes("wage"),
-        )
-        .reduce((sum, income) => sum + income.amount, 0),
-    [incomes],
-  );
-  const bonusTotal = useMemo(
-    () =>
-      incomes
-        .filter((income) => income.categorySlug.includes("bonus") || income.categoryName.toLowerCase().includes("bonus"))
-        .reduce((sum, income) => sum + income.amount, 0),
-    [incomes],
-  );
-  const otherTotal = totalIncome - salaryTotal - bonusTotal;
   const recurringIncome = useMemo(
     () =>
       incomes
@@ -4001,7 +4224,14 @@ function IncomeSection({
       chartTheme.amber,
       chartTheme.indigo,
     ],
-    [chartTheme],
+    [
+      chartTheme.primary,
+      chartTheme.secondary,
+      chartTheme.accent,
+      chartTheme.rose,
+      chartTheme.amber,
+      chartTheme.indigo,
+    ],
   );
   const formatAxisValue = useCallback(
     (value: number) => formatCurrency(value, displayCurrency).replace(/\.00$/, ""),
@@ -4056,7 +4286,19 @@ function IncomeSection({
         },
       ],
     }),
-    [chartTheme, displayCurrency, formatAxisValue, incomeLabels, incomeSeries],
+    [
+      chartTheme.primary,
+      chartTheme.secondary,
+      chartTheme.text,
+      chartTheme.textMuted,
+      chartTheme.tooltipBg,
+      chartTheme.tooltipText,
+      chartTheme.grid,
+      displayCurrency,
+      formatAxisValue,
+      incomeLabels,
+      incomeSeries,
+    ],
   );
   const incomeMixOption = useMemo<EChartsOption>(
     () => ({
@@ -4091,18 +4333,20 @@ function IncomeSection({
         },
       ],
     }),
-    [chartPalette, chartTheme, displayCurrency, incomeByCategory],
+    [
+      chartPalette,
+      chartTheme.text,
+      chartTheme.textMuted,
+      chartTheme.tooltipBg,
+      chartTheme.tooltipText,
+      chartTheme.grid,
+      displayCurrency,
+      incomeByCategory,
+    ],
   );
   const savingsAccounts = useMemo(
     () => accounts.filter((account) => account.category === "SAVINGS" || account.category === "DEPOSIT"),
     [accounts],
-  );
-  const recentDeposits = useMemo(
-    () =>
-      [...incomes]
-        .sort((a, b) => new Date(b.receivedDate).getTime() - new Date(a.receivedDate).getTime())
-        .slice(0, 4),
-    [incomes],
   );
 
   const handleSort = (key: IncomeSortKey) => {
@@ -4190,7 +4434,7 @@ function IncomeSection({
       </GlassPanel>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <GlassPanel variant="graphite" title="Income cadence" subtitle="Monthly inflows">
+        <GlassPanel variant="cobalt" title="Income cadence" subtitle="Monthly inflows">
           <EChartsChart option={incomeTrendOption} height={240} />
         </GlassPanel>
         <GlassPanel variant="rose" title="Income mix" subtitle="Top categories by total">
@@ -4381,46 +4625,12 @@ function InvestmentSection({
   onAddInvestmentClick: () => void;
   investmentEntries: InvestmentEntry[];
   displayCurrency: string;
-  displayTheme: "dark" | "light";
+  displayTheme: ThemeMode;
   currencyOptions: string[];
   onCurrencyChange: (currency: string) => void;
   onToggleRecurring: (id: string, recurrence: Recurrence) => void;
 }) {
-  const [chartTheme, setChartTheme] = useState({
-    text: "rgba(246, 251, 255, 0.95)",
-    textMuted: "rgba(181, 198, 255, 0.75)",
-    primary: "rgba(56, 189, 248, 0.95)",
-    secondary: "rgba(52, 211, 153, 0.95)",
-    accent: "rgba(248, 113, 113, 0.95)",
-    rose: "rgba(236, 72, 153, 0.9)",
-    amber: "rgba(251, 191, 36, 0.9)",
-    indigo: "rgba(129, 140, 248, 0.9)",
-    grid: "rgba(148, 163, 184, 0.2)",
-    surface: "rgba(255, 255, 255, 0.08)",
-    tooltipBg: "rgba(6, 12, 31, 0.92)",
-    tooltipText: "rgba(248, 250, 252, 0.95)",
-  });
-  useEffect(() => {
-    const styles = getComputedStyle(document.documentElement);
-    const readVar = (name: string, fallback: string) => {
-      const value = styles.getPropertyValue(name).trim();
-      return value || fallback;
-    };
-    setChartTheme({
-      text: readVar("--chart-text", chartTheme.text),
-      textMuted: readVar("--chart-text-muted", chartTheme.textMuted),
-      primary: readVar("--chart-primary", chartTheme.primary),
-      secondary: readVar("--chart-secondary", chartTheme.secondary),
-      accent: readVar("--chart-accent", chartTheme.accent),
-      rose: readVar("--chart-rose", chartTheme.rose),
-      amber: readVar("--chart-amber", chartTheme.amber),
-      indigo: readVar("--chart-indigo", chartTheme.indigo),
-      grid: readVar("--chart-grid", chartTheme.grid),
-      surface: readVar("--chart-surface", chartTheme.surface),
-      tooltipBg: readVar("--chart-tooltip-bg", chartTheme.tooltipBg),
-      tooltipText: readVar("--chart-tooltip-text", chartTheme.tooltipText),
-    });
-  }, [displayTheme]);
+  const chartTheme = useChartTheme(displayTheme);
   const investmentGoals = useMemo(
     () => goals.filter((goal) => goal.type === "INVESTMENT"),
     [goals],
@@ -4431,7 +4641,6 @@ function InvestmentSection({
   const monthToDateInvested = investmentEntries
     .filter((entry) => entry.date.startsWith(currentMonthKey))
     .reduce((sum, entry) => sum + entry.amount, 0);
-  const investmentCount = investmentEntries.length;
   const topAccount = useMemo(() => {
     const tally = investmentEntries.reduce<Record<string, number>>((acc, entry) => {
       const key = entry.accountName || "Unassigned";
@@ -4477,13 +4686,15 @@ function InvestmentSection({
     const map = new Map(monthlyInvestmentTrend.map((row) => [row.id, row.total]));
     return investmentMonths.map((key) => map.get(key) ?? 0);
   }, [investmentMonths, monthlyInvestmentTrend]);
-  const cumulativeInvestedSeries = useMemo(() => {
-    let running = 0;
-    return monthlyInvestedSeries.map((value) => {
-      running += value;
-      return running;
-    });
-  }, [monthlyInvestedSeries]);
+  const cumulativeInvestedSeries = useMemo(
+    () =>
+      monthlyInvestedSeries.reduce<number[]>((acc, value) => {
+        const next = (acc.at(-1) ?? 0) + value;
+        acc.push(next);
+        return acc;
+      }, []),
+    [monthlyInvestedSeries],
+  );
   const allocationByAccount = useMemo(() => {
     const totals = new Map<string, number>();
     displayInvestmentEntries.forEach((entry) => {
@@ -4507,7 +4718,14 @@ function InvestmentSection({
       chartTheme.amber,
       chartTheme.indigo,
     ],
-    [chartTheme],
+    [
+      chartTheme.primary,
+      chartTheme.secondary,
+      chartTheme.accent,
+      chartTheme.rose,
+      chartTheme.amber,
+      chartTheme.indigo,
+    ],
   );
   const formatAxisValue = useCallback(
     (value: number) => formatCurrency(value, displayCurrency).replace(/\.00$/, ""),
@@ -4562,7 +4780,19 @@ function InvestmentSection({
         },
       ],
     }),
-    [chartTheme, displayCurrency, formatAxisValue, investmentLabels, monthlyInvestedSeries],
+    [
+      chartTheme.primary,
+      chartTheme.secondary,
+      chartTheme.text,
+      chartTheme.textMuted,
+      chartTheme.tooltipBg,
+      chartTheme.tooltipText,
+      chartTheme.grid,
+      displayCurrency,
+      formatAxisValue,
+      investmentLabels,
+      monthlyInvestedSeries,
+    ],
   );
   const cumulativeOption = useMemo<EChartsOption>(
     () => ({
@@ -4605,7 +4835,18 @@ function InvestmentSection({
         },
       ],
     }),
-    [chartTheme, displayCurrency, formatAxisValue, investmentLabels, cumulativeInvestedSeries],
+    [
+      chartTheme.secondary,
+      chartTheme.text,
+      chartTheme.textMuted,
+      chartTheme.tooltipBg,
+      chartTheme.tooltipText,
+      chartTheme.grid,
+      displayCurrency,
+      formatAxisValue,
+      investmentLabels,
+      cumulativeInvestedSeries,
+    ],
   );
   const allocationOption = useMemo<EChartsOption>(
     () => ({
@@ -4633,17 +4874,22 @@ function InvestmentSection({
         },
       ],
     }),
-    [allocationByAccount, chartPalette, chartTheme, displayCurrency],
+    [
+      allocationByAccount,
+      chartPalette,
+      chartTheme.text,
+      chartTheme.tooltipBg,
+      chartTheme.tooltipText,
+      chartTheme.grid,
+      displayCurrency,
+    ],
   );
-  const handleInvestmentMonthClick = useCallback(
-    (params: { dataIndex?: number }) => {
-      const index = typeof params?.dataIndex === "number" ? params.dataIndex : -1;
-      if (index < 0 || index >= investmentMonths.length) return;
-      const monthKey = investmentMonths[index];
-      setSelectedInvestmentMonthKey((prev) => (prev === monthKey ? null : monthKey));
-    },
-    [investmentMonths],
-  );
+  const handleInvestmentMonthClick = (params: { dataIndex?: number }) => {
+    const index = typeof params?.dataIndex === "number" ? params.dataIndex : -1;
+    if (index < 0 || index >= investmentMonths.length) return;
+    const monthKey = investmentMonths[index];
+    setSelectedInvestmentMonthKey((prev) => (prev === monthKey ? null : monthKey));
+  };
 
   return (
     <div className="space-y-6">
@@ -5088,7 +5334,6 @@ function ExpensesSection({
   onAddExpenseClick,
   onAttach,
   displayCurrency,
-  displayTheme,
   currencyOptions,
   onCurrencyChange,
   onToggleRecurring,
@@ -5098,7 +5343,6 @@ function ExpensesSection({
   onAddExpenseClick: () => void;
   onAttach: (expenseId: string, file: File) => void;
   displayCurrency: string;
-  displayTheme: "dark" | "light";
   currencyOptions: string[];
   onCurrencyChange: (currency: string) => void;
   onToggleRecurring: (id: string, recurrence: Recurrence) => void;
@@ -5151,41 +5395,6 @@ function ExpensesSection({
   });
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const rowsPerPage = 8;
-  const [chartTheme, setChartTheme] = useState({
-    text: "rgba(246, 251, 255, 0.95)",
-    textMuted: "rgba(181, 198, 255, 0.75)",
-    primary: "rgba(56, 189, 248, 0.95)",
-    secondary: "rgba(52, 211, 153, 0.95)",
-    accent: "rgba(248, 113, 113, 0.95)",
-    rose: "rgba(236, 72, 153, 0.9)",
-    amber: "rgba(251, 191, 36, 0.9)",
-    indigo: "rgba(129, 140, 248, 0.9)",
-    grid: "rgba(148, 163, 184, 0.2)",
-    surface: "rgba(255, 255, 255, 0.08)",
-    tooltipBg: "rgba(6, 12, 31, 0.92)",
-    tooltipText: "rgba(248, 250, 252, 0.95)",
-  });
-  useEffect(() => {
-    const styles = getComputedStyle(document.documentElement);
-    const readVar = (name: string, fallback: string) => {
-      const value = styles.getPropertyValue(name).trim();
-      return value || fallback;
-    };
-    setChartTheme({
-      text: readVar("--chart-text", chartTheme.text),
-      textMuted: readVar("--chart-text-muted", chartTheme.textMuted),
-      primary: readVar("--chart-primary", chartTheme.primary),
-      secondary: readVar("--chart-secondary", chartTheme.secondary),
-      accent: readVar("--chart-accent", chartTheme.accent),
-      rose: readVar("--chart-rose", chartTheme.rose),
-      amber: readVar("--chart-amber", chartTheme.amber),
-      indigo: readVar("--chart-indigo", chartTheme.indigo),
-      grid: readVar("--chart-grid", chartTheme.grid),
-      surface: readVar("--chart-surface", chartTheme.surface),
-      tooltipBg: readVar("--chart-tooltip-bg", chartTheme.tooltipBg),
-      tooltipText: readVar("--chart-tooltip-text", chartTheme.tooltipText),
-    });
-  }, [displayTheme]);
 
   const totalSpend = useMemo(() => expenses.reduce((sum, expense) => sum + expense.amount, 0), [expenses]);
   const avgTicket = useMemo(() => (expenses.length ? totalSpend / expenses.length : 0), [expenses, totalSpend]);
@@ -6830,18 +7039,16 @@ function MoneyflowSection({
   onCurrencyChange: (currency: string) => void;
   storageKey: (key: string) => string;
 }) {
-  const [includeTransfers, setIncludeTransfers] = useState(false);
-  const [includeInvestments, setIncludeInvestments] = useState(true);
-  useEffect(() => {
-    const storedTransfers = window.localStorage.getItem(storageKey("moneyflow-include-transfers"));
-    const storedInvestments = window.localStorage.getItem(storageKey("moneyflow-include-investments"));
-    if (storedTransfers === "true" || storedTransfers === "false") {
-      setIncludeTransfers(storedTransfers === "true");
-    }
-    if (storedInvestments === "true" || storedInvestments === "false") {
-      setIncludeInvestments(storedInvestments === "true");
-    }
-  }, [storageKey]);
+  const [includeTransfers, setIncludeTransfers] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const stored = window.localStorage.getItem(storageKey("moneyflow-include-transfers"));
+    return stored === "true" ? true : stored === "false" ? false : false;
+  });
+  const [includeInvestments, setIncludeInvestments] = useState(() => {
+    if (typeof window === "undefined") return true;
+    const stored = window.localStorage.getItem(storageKey("moneyflow-include-investments"));
+    return stored === "true" ? true : stored === "false" ? false : true;
+  });
 
   useEffect(() => {
     window.localStorage.setItem(storageKey("moneyflow-include-transfers"), String(includeTransfers));
@@ -6905,12 +7112,44 @@ function MoneyflowSection({
       }
     });
 
-    const nextLinks: { source: string; target: string; value: number }[] = [];
+    const centralNode = "Pool";
+    const incomeColor = "#22d3ee";
+    const expenseColor = "#f472b6";
+    const nextLinks: { source: string; target: string; value: number; lineStyle?: { color: string } }[] = [];
+    const incomeNodes = new Set<string>();
+    const expenseNodes = new Set<string>();
+
+    // Track categories used on each side to avoid cycles
+    const incomeCategories = new Set<string>();
+    const expenseCategories = new Set<string>();
+
     incomeMap.forEach((value, category) => {
-      if (value > 0) nextLinks.push({ source: category, target: "Cash", value });
+      if (value > 0 && category !== centralNode) {
+        incomeCategories.add(category);
+      }
     });
     outMap.forEach((value, category) => {
-      if (value > 0) nextLinks.push({ source: "Cash", target: category, value });
+      if (value > 0 && category !== centralNode) {
+        expenseCategories.add(category);
+      }
+    });
+
+    // Add income links (prefix duplicates to avoid cycles)
+    incomeMap.forEach((value, category) => {
+      if (value > 0 && category !== centralNode) {
+        const nodeName = expenseCategories.has(category) ? `${category} (in)` : category;
+        incomeNodes.add(nodeName);
+        nextLinks.push({ source: nodeName, target: centralNode, value, lineStyle: { color: incomeColor } });
+      }
+    });
+
+    // Add expense links (prefix duplicates to avoid cycles)
+    outMap.forEach((value, category) => {
+      if (value > 0 && category !== centralNode) {
+        const nodeName = incomeCategories.has(category) ? `${category} (out)` : category;
+        expenseNodes.add(nodeName);
+        nextLinks.push({ source: centralNode, target: nodeName, value, lineStyle: { color: expenseColor } });
+      }
     });
 
     const nodeNames = new Set<string>();
@@ -6921,7 +7160,17 @@ function MoneyflowSection({
 
     return {
       links: nextLinks,
-      nodes: Array.from(nodeNames).map((name) => ({ name })),
+      nodes: Array.from(nodeNames).map((name) => ({
+        name,
+        itemStyle:
+          name === centralNode
+            ? { color: "rgba(56, 189, 248, 0.35)" }
+            : incomeNodes.has(name)
+              ? { color: incomeColor }
+              : expenseNodes.has(name)
+                ? { color: expenseColor }
+                : undefined,
+      })),
       totalIn: inflow,
       totalOut: outflow,
     };
@@ -7043,7 +7292,13 @@ function MoneyflowSection({
         </div>
       </div>
       {links.length ? (
-        <EChartsChart option={sankeyOption} height={420} />
+        <div className="relative">
+          <EChartsChart option={sankeyOption} height={420} />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-cyan-300/40 bg-cyan-500/15 px-4 py-3 text-cyan-100 backdrop-blur">
+            <Briefcase className="h-5 w-5" />
+            <span className="text-xs uppercase tracking-[0.3em]">Pool</span>
+          </div>
+        </div>
       ) : (
         <p className="rounded-2xl border border-dashed border-white/15 bg-white/5 px-4 py-8 text-center text-xs uppercase tracking-[0.3em] text-slate-400">
           No cash flow data for this month.
@@ -7214,10 +7469,18 @@ type IngestionDialogProps = {
   form: IngestionFormState;
   setForm: (updater: (prev: IngestionFormState) => IngestionFormState) => void;
   currencyOptions: string[];
+  accounts: AccountItem[];
   canSubmit: boolean;
   submitting: boolean;
   warnings: string[];
   onSubmit: () => void;
+  onApprove: () => void;
+  onReset: () => void;
+  hasParsedTransactions: boolean;
+  editableTransactions: IngestionPreviewRow[];
+  onEditableChange: React.Dispatch<React.SetStateAction<IngestionPreviewRow[]>>;
+  activeIncomeCategories: MetadataCategory[];
+  activeExpenseCategories: MetadataCategory[];
   onClose: () => void;
 };
 
@@ -7225,12 +7488,156 @@ function IngestionDialog({
   form,
   setForm,
   currencyOptions,
+  accounts,
   canSubmit,
   submitting,
   warnings,
   onSubmit,
+  onApprove,
+  onReset,
+  hasParsedTransactions,
+  editableTransactions,
+  onEditableChange,
+  activeIncomeCategories,
+  activeExpenseCategories,
   onClose,
 }: IngestionDialogProps) {
+  const [showRawContent, setShowRawContent] = useState(false);
+  const [selectedAccountCategory, setSelectedAccountCategory] = useState("");
+  const [expenseGroupFilter, setExpenseGroupFilter] = useState("all");
+  const [categorySearch, setCategorySearch] = useState("");
+  const [selectedRows, setSelectedRows] = useState<Set<number>>(new Set());
+  const [bulkCategoryType, setBulkCategoryType] = useState<IngestionPreviewRow["category"]>("EXPENSE");
+  const [bulkCategoryName, setBulkCategoryName] = useState("");
+  const [recentIncomeCategories, setRecentIncomeCategories] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    const stored = window.localStorage.getItem("sparrow:ingestion-recent-income");
+    if (!stored) return [];
+    try {
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
+    } catch {
+      return [];
+    }
+  });
+  const [recentExpenseCategories, setRecentExpenseCategories] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    const stored = window.localStorage.getItem("sparrow:ingestion-recent-expense");
+    if (!stored) return [];
+    try {
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
+    } catch {
+      return [];
+    }
+  });
+  const accountTypeOptions = [
+    { value: "SAVINGS", label: "Savings / Checking" },
+    { value: "DEPOSIT", label: "Deposits" },
+    { value: "INVESTMENT", label: "Investments" },
+    { value: "CREDIT_CARD", label: "Credit Cards" },
+  ];
+  const incomeCategoryOptions = useMemo(() => {
+    const names = activeIncomeCategories.map((category) => category.name);
+    if (!names.includes("Other income")) {
+      names.push("Other income");
+    }
+    return names.sort((a, b) => a.localeCompare(b));
+  }, [activeIncomeCategories]);
+  const expenseCategoryOptions = useMemo(() => {
+    const names = activeExpenseCategories.map((category) => category.name);
+    if (!names.includes("Other")) {
+      names.push("Other");
+    }
+    return names.sort((a, b) => a.localeCompare(b));
+  }, [activeExpenseCategories]);
+  const expenseCategoriesWithGroup = useMemo(
+    () =>
+      activeExpenseCategories.map((category) => ({
+        ...category,
+        group: category.group ?? deriveCategoryGroup(category.slug),
+      })),
+    [activeExpenseCategories],
+  );
+  const expenseGroupOptions = useMemo(() => {
+    const groups = new Set<string>();
+    expenseCategoriesWithGroup.forEach((category) => {
+      groups.add(category.group ?? "Other");
+    });
+    return ["all", ...Array.from(groups).sort((a, b) => a.localeCompare(b))];
+  }, [expenseCategoriesWithGroup]);
+  const filteredExpenseCategoryOptions = useMemo(() => {
+    const names = expenseCategoriesWithGroup
+      .filter((category) => expenseGroupFilter === "all" || category.group === expenseGroupFilter)
+      .map((category) => category.name);
+    if (!names.includes("Other")) {
+      names.push("Other");
+    }
+    return names.sort((a, b) => a.localeCompare(b));
+  }, [expenseCategoriesWithGroup, expenseGroupFilter]);
+  const searchToken = categorySearch.trim().toLowerCase();
+  const filteredIncomeOptions = useMemo(() => {
+    if (!searchToken) return incomeCategoryOptions;
+    return incomeCategoryOptions.filter((name) => name.toLowerCase().includes(searchToken));
+  }, [incomeCategoryOptions, searchToken]);
+  const filteredExpenseOptions = useMemo(() => {
+    const source = filteredExpenseCategoryOptions.length ? filteredExpenseCategoryOptions : expenseCategoryOptions;
+    if (!searchToken) return source;
+    return source.filter((name) => name.toLowerCase().includes(searchToken));
+  }, [expenseCategoryOptions, filteredExpenseCategoryOptions, searchToken]);
+  const resolvedIncomeOptions = filteredIncomeOptions.length ? filteredIncomeOptions : incomeCategoryOptions;
+  const resolvedExpenseOptions = filteredExpenseOptions.length ? filteredExpenseOptions : filteredExpenseCategoryOptions;
+  const rememberCategory = (kind: IngestionPreviewRow["category"], name: string) => {
+    if (!name) return;
+    if (kind === "INCOME") {
+      setRecentIncomeCategories((prev) => {
+        const next = [name, ...prev.filter((item) => item !== name)].slice(0, 6);
+        window.localStorage.setItem("sparrow:ingestion-recent-income", JSON.stringify(next));
+        return next;
+      });
+    }
+    if (kind === "EXPENSE") {
+      setRecentExpenseCategories((prev) => {
+        const next = [name, ...prev.filter((item) => item !== name)].slice(0, 6);
+        window.localStorage.setItem("sparrow:ingestion-recent-expense", JSON.stringify(next));
+        return next;
+      });
+    }
+  };
+  const mergedIncomeOptions = [
+    ...recentIncomeCategories.filter((name) => resolvedIncomeOptions.includes(name)),
+    ...resolvedIncomeOptions.filter((name) => !recentIncomeCategories.includes(name)),
+  ];
+  const mergedExpenseOptions = [
+    ...recentExpenseCategories.filter((name) => resolvedExpenseOptions.includes(name)),
+    ...resolvedExpenseOptions.filter((name) => !recentExpenseCategories.includes(name)),
+  ];
+  const defaultBulkCategoryName =
+    bulkCategoryType === "INCOME"
+      ? resolvedIncomeOptions[0] ?? "Other income"
+      : bulkCategoryType === "EXPENSE"
+        ? resolvedExpenseOptions[0] ?? "Other"
+        : "Investment";
+  const resolvedBulkCategoryName =
+    bulkCategoryType === "INVESTMENT"
+      ? "Investment"
+      : bulkCategoryName ||
+        defaultBulkCategoryName;
+  const safeSelectedRows = useMemo(
+    () => new Set([...selectedRows].filter((index) => index < editableTransactions.length)),
+    [editableTransactions.length, selectedRows],
+  );
+  const resolvedAccountCategory = useMemo(() => {
+    if (form.accountId) {
+      const selected = accounts.find((account) => account.id === form.accountId);
+      return selected?.category ?? selectedAccountCategory;
+    }
+    return selectedAccountCategory || accounts[0]?.category || "";
+  }, [accounts, form.accountId, selectedAccountCategory]);
+  const filteredAccounts = useMemo(
+    () => (resolvedAccountCategory ? accounts.filter((account) => account.category === resolvedAccountCategory) : accounts),
+    [accounts, resolvedAccountCategory],
+  );
   const handleFileChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
@@ -7288,7 +7695,7 @@ function IngestionDialog({
           }
         >
           <div className="space-y-4">
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid gap-3 md:grid-cols-3">
               <label className="flex flex-col gap-2 text-sm text-white">
                 <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Source type</span>
                 <select
@@ -7305,34 +7712,66 @@ function IngestionDialog({
                 </select>
               </label>
               <label className="flex flex-col gap-2 text-sm text-white">
-                <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account hint</span>
-                <input
-                  className="rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-white placeholder:text-slate-400"
-                  placeholder="e.g., HDFC Savings"
-                  value={form.accountHint}
-                  onChange={(event) => setForm((prev) => ({ ...prev, accountHint: event.target.value }))}
-                />
+                <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account type *</span>
+                <select
+                  className="rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-white"
+                  value={resolvedAccountCategory}
+                  onChange={(event) => {
+                    setSelectedAccountCategory(event.target.value);
+                    setForm((prev) => ({ ...prev, accountId: "" }));
+                  }}
+                >
+                  {accountTypeOptions.map((option) => (
+                    <option key={option.value} value={option.value} className="bg-slate-900">
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               </label>
+              <label className="flex flex-col gap-2 text-sm text-white">
+                <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account *</span>
+                <select
+                  className="rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-white"
+                  value={form.accountId}
+                  onChange={(event) => setForm((prev) => ({ ...prev, accountId: event.target.value }))}
+                >
+                  <option value="">
+                    {filteredAccounts.length ? "Select account" : "No accounts in this type"}
+                  </option>
+                  {filteredAccounts.map((account) => (
+                    <option key={account.id} value={account.id} className="bg-slate-900">
+                      {account.name} · {account.currency}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!accounts.length && (
+                <div className="rounded-2xl border border-dashed border-white/15 bg-white/5 px-3 py-3 text-[10px] uppercase tracking-[0.3em] text-slate-400">
+                  Add an account in Settings before ingesting.
+                </div>
+              )}
             </div>
             <label className="flex flex-col gap-2 text-sm text-white">
               <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Statement content</span>
-              <textarea
-                className="min-h-[140px] rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-sm text-white placeholder:text-slate-400"
-                placeholder="Paste CSV or text rows: date,description,amount,reference"
-                value={form.content}
-                onChange={(event) => setForm((prev) => ({ ...prev, content: event.target.value }))}
-              />
+              {editableTransactions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowRawContent((prev) => !prev)}
+                  className="w-fit rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-slate-300 hover:border-white/40"
+                >
+                  {showRawContent ? "Hide raw statement" : "Show raw statement"}
+                </button>
+              )}
+              {(showRawContent || editableTransactions.length === 0) && (
+                <textarea
+                  className="min-h-[140px] rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-sm text-white placeholder:text-slate-400"
+                  placeholder="Paste CSV or text rows: date,description,amount,reference"
+                  value={form.content}
+                  onChange={(event) => setForm((prev) => ({ ...prev, content: event.target.value }))}
+                />
+              )}
             </label>
             <div className="flex flex-wrap items-center gap-3 text-sm text-white">
-              <label className="flex items-center gap-2 text-slate-200">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-cyan-400"
-                  checked={form.dryRun}
-                  onChange={(event) => setForm((prev) => ({ ...prev, dryRun: event.target.checked }))}
-                />
-                Dry run (no writes)
-              </label>
               <label className="flex items-center gap-2 text-slate-200">
                 <span>Currency</span>
                 <select
@@ -7348,15 +7787,23 @@ function IngestionDialog({
                   ))}
                 </select>
               </label>
-              <label className="flex items-center gap-2 text-slate-200">
+              <div className="flex items-center gap-2 text-slate-200">
                 <input
+                  id="ingestion-dialog-file-input"
                   type="file"
                   accept=".csv,.txt,.pdf,text/plain,application/pdf"
-                  className="text-xs"
+                  className="sr-only"
                   onChange={handleFileChange}
                 />
-                <span className="text-xs text-slate-300">Load file (CSV/text/PDF)</span>
-              </label>
+                <label
+                  htmlFor="ingestion-dialog-file-input"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white transition hover:border-white/60"
+                >
+                  <FileUp className="h-3.5 w-3.5" />
+                  Load file
+                </label>
+                <span className="text-xs text-slate-300">CSV/text/PDF</span>
+              </div>
               <button
                 type="button"
                 onClick={onSubmit}
@@ -7364,19 +7811,319 @@ function IngestionDialog({
                 className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                {form.dryRun ? "Test ingest" : "Ingest & save"}
+                Ingest
+              </button>
+              {hasParsedTransactions && (
+                <button
+                  type="button"
+                  onClick={onApprove}
+                  disabled={submitting}
+                  className="inline-flex items-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-100 transition hover:border-emerald-400 hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Check className="h-4 w-4" />
+                  Approve & Save
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onReset}
+                disabled={submitting}
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:border-red-400/60 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-60"
+                title="Clear form for new upload"
+              >
+                <Trash2 className="h-4 w-4" />
+                Clear
               </button>
             </div>
-            {warnings.length > 0 && (
-              <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-xs text-amber-100">
-                <p className="font-semibold uppercase tracking-[0.3em]">Warnings</p>
-                <ul className="mt-2 list-disc space-y-1 pl-5">
-                  {warnings.map((warning, index) => (
-                    <li key={`${warning}-${index}`}>{warning}</li>
-                  ))}
-                </ul>
+        {warnings.length > 0 && (
+          <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-xs text-amber-100">
+            <p className="font-semibold uppercase tracking-[0.3em]">Warnings</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {warnings.map((warning, index) => (
+                <li key={`${warning}-${index}`}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {editableTransactions.length > 0 && (
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Edit parsed rows</p>
+                <p className="text-[10px] uppercase tracking-[0.3em] text-slate-500">
+                  Selected {safeSelectedRows.size}/{editableTransactions.length}
+                </p>
               </div>
-            )}
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-200">
+                <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                  <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Group</span>
+                  <select
+                    value={expenseGroupFilter}
+                    onChange={(event) => setExpenseGroupFilter(event.target.value)}
+                    className="bg-transparent text-white focus:outline-none"
+                  >
+                    {expenseGroupOptions.map((group) => (
+                      <option key={group} value={group} className="bg-slate-900">
+                        {group === "all" ? "All" : group}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                  <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Search</span>
+                  <input
+                    value={categorySearch}
+                    onChange={(event) => setCategorySearch(event.target.value)}
+                    placeholder="Groceries"
+                    className="w-32 bg-transparent text-white placeholder:text-slate-500 focus:outline-none"
+                  />
+                </label>
+                <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                  <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Apply</span>
+                  <select
+                    value={bulkCategoryType}
+                    onChange={(event) => {
+                      const nextType = event.target.value as IngestionPreviewRow["category"];
+                      setBulkCategoryType(nextType);
+                      if (nextType === "INCOME") {
+                        setBulkCategoryName(resolvedIncomeOptions[0] ?? "Other income");
+                      } else if (nextType === "EXPENSE") {
+                        setBulkCategoryName(resolvedExpenseOptions[0] ?? "Other");
+                      } else {
+                        setBulkCategoryName("Investment");
+                      }
+                    }}
+                    className="bg-transparent text-white focus:outline-none"
+                  >
+                    <option value="INCOME">Income</option>
+                    <option value="EXPENSE">Expense</option>
+                    <option value="INVESTMENT">Investment</option>
+                  </select>
+                </label>
+                {bulkCategoryType !== "INVESTMENT" && (
+                  <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                    <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Category</span>
+                    <select
+                      value={resolvedBulkCategoryName}
+                      onChange={(event) => setBulkCategoryName(event.target.value)}
+                      className="bg-transparent text-white focus:outline-none"
+                    >
+                      {(bulkCategoryType === "INCOME" ? resolvedIncomeOptions : resolvedExpenseOptions).map((name) => (
+                        <option key={name} value={name} className="bg-slate-900">
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!safeSelectedRows.size) return;
+                    onEditableChange((prev) =>
+                      prev.map((row, index) =>
+                        safeSelectedRows.has(index)
+                          ? {
+                              ...row,
+                              category: bulkCategoryType,
+                              categoryName:
+                                bulkCategoryType === "INCOME"
+                                  ? resolvedBulkCategoryName
+                                  : bulkCategoryType === "EXPENSE"
+                                    ? resolvedBulkCategoryName
+                                    : "Investment",
+                            }
+                          : row,
+                      ),
+                    );
+                    setSelectedRows(new Set());
+                  }}
+                  className="rounded-full border border-emerald-300/40 bg-emerald-400/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-emerald-100 hover:border-emerald-200 disabled:opacity-60"
+                  disabled={!safeSelectedRows.size}
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
+            <div className="mt-3 max-h-72 overflow-auto">
+              <table className="min-w-full text-left text-xs text-slate-200">
+                <thead className="sticky top-0 bg-slate-900/80 text-[10px] uppercase tracking-[0.3em] text-slate-400">
+                  <tr>
+                    <th className="px-3 py-2">
+                      <input
+                        type="checkbox"
+                        checked={safeSelectedRows.size > 0 && safeSelectedRows.size === editableTransactions.length}
+                        onChange={(event) => {
+                          if (event.target.checked) {
+                            setSelectedRows(new Set(editableTransactions.map((_, index) => index)));
+                          } else {
+                            setSelectedRows(new Set());
+                          }
+                        }}
+                        className="h-3.5 w-3.5 rounded border-white/40 bg-white/10"
+                      />
+                    </th>
+                    <th className="px-3 py-2">Date</th>
+                    <th className="px-3 py-2">Description</th>
+                    <th className="px-3 py-2">Amount</th>
+                    <th className="px-3 py-2">Category</th>
+                    <th className="px-3 py-2">Confidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {editableTransactions.map((txn, index) => (
+                    <tr key={`${txn.date}-${txn.description}-${index}`} className="border-t border-white/5">
+                      <td className="px-3 py-2">
+                        <input
+                          type="checkbox"
+                          checked={safeSelectedRows.has(index)}
+                          onChange={(event) =>
+                            setSelectedRows((prev) => {
+                              const next = new Set(prev);
+                              if (event.target.checked) {
+                                next.add(index);
+                              } else {
+                                next.delete(index);
+                              }
+                              return next;
+                            })
+                          }
+                          className="h-3.5 w-3.5 rounded border-white/40 bg-white/10"
+                        />
+                      </td>
+                      <td className="px-3 py-2">
+                        <input
+                          type="date"
+                          value={txn.date}
+                          onChange={(event) =>
+                            onEditableChange((prev) =>
+                              prev.map((row, i) => (i === index ? { ...row, date: event.target.value } : row)),
+                            )
+                          }
+                          className="w-full rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-xs text-white"
+                        />
+                      </td>
+                      <td className="px-3 py-2">
+                        <input
+                          type="text"
+                          value={txn.description}
+                          onChange={(event) =>
+                            onEditableChange((prev) =>
+                              prev.map((row, i) =>
+                                i === index ? { ...row, description: event.target.value } : row,
+                              ),
+                            )
+                          }
+                          className="w-full rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-xs text-white"
+                        />
+                      </td>
+                      <td className="px-3 py-2">
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={Number.isFinite(txn.amount) ? txn.amount : ""}
+                          onChange={(event) =>
+                            onEditableChange((prev) =>
+                              prev.map((row, i) =>
+                                i === index
+                                  ? { ...row, amount: Number(event.target.value || 0) }
+                                  : row,
+                              ),
+                            )
+                          }
+                          className="w-28 rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-xs text-white"
+                        />
+                      </td>
+                      <td className="px-3 py-2">
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={txn.category}
+                            onChange={(event) =>
+                              onEditableChange((prev) =>
+                                prev.map((row, i) =>
+                                  i === index
+                                    ? {
+                                        ...row,
+                                        category: event.target.value as IngestionPreviewRow["category"],
+                                        categoryName:
+                                          event.target.value === "INCOME"
+                                            ? resolvedIncomeOptions[0] ?? "Other income"
+                                            : event.target.value === "EXPENSE"
+                                              ? resolvedExpenseOptions[0] ?? "Other"
+                                              : "Investment",
+                                      }
+                                    : row,
+                                ),
+                              )
+                            }
+                            className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[10px] text-white"
+                          >
+                            <option value="INCOME">Income</option>
+                            <option value="EXPENSE">Expense</option>
+                            <option value="INVESTMENT">Investment</option>
+                          </select>
+                          {txn.category === "INCOME" && (
+                            <select
+                              value={txn.categoryName}
+                              onChange={(event) => {
+                                const val = event.target.value;
+                                onEditableChange((prev) =>
+                                  prev.map((row, i) =>
+                                    i === index ? { ...row, categoryName: val } : row,
+                                  ),
+                                );
+                                rememberCategory("INCOME", val);
+                              }}
+                              className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[10px] text-white"
+                            >
+                              {mergedIncomeOptions.map((name) => (
+                                <option key={name} value={name} className="bg-slate-900">
+                                  {name}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          {txn.category === "EXPENSE" && (
+                            <select
+                              value={txn.categoryName}
+                              onChange={(event) => {
+                                const val = event.target.value;
+                                onEditableChange((prev) =>
+                                  prev.map((row, i) =>
+                                    i === index ? { ...row, categoryName: val } : row,
+                                  ),
+                                );
+                                rememberCategory("EXPENSE", val);
+                              }}
+                              className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[10px] text-white"
+                            >
+                              {mergedExpenseOptions.map((name) => (
+                                <option key={name} value={name} className="bg-slate-900">
+                                  {name}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          {txn.category === "INVESTMENT" && (
+                            <span className="text-[10px] uppercase tracking-[0.3em] text-slate-400">
+                              Investment
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 text-[11px] text-slate-400">
+                        {Math.round(txn.confidence * 100)}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-[11px] text-slate-400">
+              Edits apply to date, description, amount, and category assignment.
+            </p>
+          </div>
+        )}
           </div>
         </GlassPanel>
       </div>
@@ -7643,25 +8390,21 @@ function GoalPipelineRow({
 
 function GoalProgressChart({ progress, size = 80 }: { progress: number; size?: number }) {
   const normalized = Math.max(0, Math.min(progress, 100));
-  const [theme, setTheme] = useState({
-    primary: "rgba(52, 211, 153, 0.95)",
-    secondary: "rgba(34, 211, 238, 0.9)",
-    surface: "rgba(255, 255, 255, 0.12)",
-    text: "rgba(248, 250, 252, 0.95)",
-  });
-
-  useEffect(() => {
+  const theme = useMemo(() => {
+    if (typeof window === "undefined") {
+      return chartThemeDefaults;
+    }
     const styles = getComputedStyle(document.documentElement);
     const readVar = (name: string, fallback: string) => {
       const value = styles.getPropertyValue(name).trim();
       return value || fallback;
     };
-    setTheme({
-      primary: readVar("--chart-secondary", theme.primary),
-      secondary: readVar("--chart-primary", theme.secondary),
-      surface: readVar("--chart-surface", theme.surface),
-      text: readVar("--chart-text", theme.text),
-    });
+    return {
+      primary: readVar("--chart-secondary", chartThemeDefaults.primary),
+      secondary: readVar("--chart-primary", chartThemeDefaults.secondary),
+      surface: readVar("--chart-surface", chartThemeDefaults.surface),
+      text: readVar("--chart-text", chartThemeDefaults.text),
+    };
   }, []);
 
   const option = useMemo<EChartsOption>(
@@ -7843,20 +8586,17 @@ function AddTransferDialog({
     recurrenceEndDate: "",
   });
   const [showRecurrence, setShowRecurrence] = useState(false);
-  useEffect(() => {
-    if (!accounts.length) return;
-    const nextFrom = accounts.find((acct) => acct.id === form.fromAccountId)?.id ?? accounts[0]?.id ?? "";
-    const nextTo =
-      accounts.find((acct) => acct.id === form.toAccountId)?.id ??
-      accounts.find((acct) => acct.id !== nextFrom)?.id ??
-      accounts[0]?.id ??
-      "";
-    setForm((prev) => ({
-      ...prev,
-      fromAccountId: nextFrom,
-      toAccountId: nextTo,
-    }));
-  }, [accounts, form.fromAccountId, form.toAccountId]);
+  const resolvedFromAccountId = useMemo(() => {
+    if (!accounts.length) return "";
+    return accounts.find((acct) => acct.id === form.fromAccountId)?.id ?? accounts[0]?.id ?? "";
+  }, [accounts, form.fromAccountId]);
+  const resolvedToAccountId = useMemo(() => {
+    if (!accounts.length) return "";
+    const existing =
+      accounts.find((acct) => acct.id === form.toAccountId && acct.id !== resolvedFromAccountId)?.id ?? "";
+    if (existing) return existing;
+    return accounts.find((acct) => acct.id !== resolvedFromAccountId)?.id ?? accounts[0]?.id ?? "";
+  }, [accounts, form.toAccountId, resolvedFromAccountId]);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
@@ -7868,8 +8608,8 @@ function AddTransferDialog({
     const amount = Number(form.amount);
     if (!Number.isFinite(amount) || amount <= 0) return;
     await onSubmit({
-      fromAccountId: form.fromAccountId,
-      toAccountId: form.toAccountId,
+      fromAccountId: resolvedFromAccountId,
+      toAccountId: resolvedToAccountId,
       amount,
       date: form.date,
       reference: form.reference || undefined,
@@ -7880,7 +8620,7 @@ function AddTransferDialog({
     onClose();
   };
 
-  const filteredToAccounts = accounts.filter((acct) => acct.id !== form.fromAccountId);
+  const filteredToAccounts = accounts.filter((acct) => acct.id !== resolvedFromAccountId);
 
   return (
     <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur">
@@ -7920,7 +8660,7 @@ function AddTransferDialog({
               <span className="text-xs uppercase tracking-[0.3em] text-slate-300">From account</span>
               <select
                 name="fromAccountId"
-                value={form.fromAccountId}
+                value={resolvedFromAccountId}
                 onChange={handleChange}
                 className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
               >
@@ -7935,7 +8675,7 @@ function AddTransferDialog({
               <span className="text-xs uppercase tracking-[0.3em] text-slate-300">To account</span>
               <select
                 name="toAccountId"
-                value={form.toAccountId}
+                value={resolvedToAccountId}
                 onChange={handleChange}
                 className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
               >
@@ -8157,11 +8897,13 @@ function AddRemittanceDialog({ accounts, onClose, onSubmit }: AddRemittanceDialo
     if (!fromAccount) return [];
     return savingsAccounts.filter((acct) => acct.id !== fromAccount.id && acct.currency !== fromAccount.currency);
   }, [fromAccount, savingsAccounts]);
-  const rateUpdatedLabel = rateUpdatedAt
-    ? Date.now() - rateUpdatedAt.getTime() < 60000
-      ? "Updated just now"
-      : `Updated ${rateUpdatedAt.toLocaleTimeString()}`
-    : null;
+  const rateUpdatedLabel = useMemo(() => {
+    if (!rateUpdatedAt) return null;
+    void rateNowTick;
+    const elapsed = Date.now() - rateUpdatedAt.getTime();
+    if (elapsed < 60000) return "Updated just now";
+    return `Updated ${rateUpdatedAt.toLocaleTimeString()}`;
+  }, [rateUpdatedAt, rateNowTick]);
 
   const handleFieldChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
@@ -8251,8 +8993,8 @@ function AddRemittanceDialog({ accounts, onClose, onSubmit }: AddRemittanceDialo
     )
       return;
     await onSubmit({
-      fromAccountId: form.fromAccountId,
-      toAccountId: form.toAccountId,
+          fromAccountId: resolvedFromAccountId,
+          toAccountId: resolvedToAccountId,
       debitAmount,
       creditAmount,
       date: form.date,
@@ -8490,6 +9232,123 @@ function AddRemittanceDialog({ accounts, onClose, onSubmit }: AddRemittanceDialo
               className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition hover:border-white/50 hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Save remittance
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function AddAccountDialog({
+  currencyOptions,
+  defaultCurrency,
+  saving,
+  onClose,
+  onSubmit,
+}: {
+  currencyOptions: string[];
+  defaultCurrency: string;
+  saving: boolean;
+  onClose: () => void;
+  onSubmit: (payload: AccountFormData) => Promise<void> | void;
+}) {
+  const options = currencyOptions.length ? currencyOptions : [defaultCurrency || "USD"];
+  const [form, setForm] = useState({
+    name: "",
+    category: "SAVINGS",
+    currency: options[0],
+  });
+  const resolvedCurrency = options.includes(form.currency) ? form.currency : options[0];
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!form.name.trim()) return;
+    await onSubmit({
+      name: form.name.trim(),
+      category: form.category,
+      currency: resolvedCurrency,
+    });
+  };
+
+  return (
+    <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur">
+      <div className="modal-card w-full max-w-lg rounded-4xl border border-white/10 bg-slate-900/90 p-6 text-white shadow-2xl shadow-slate-900/50">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-[0.4em] text-slate-300">Accounts</p>
+            <p className="text-2xl font-semibold text-white">Add an account</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full border border-white/20 px-3 py-1 text-xs uppercase tracking-[0.3em] text-slate-200"
+          >
+            Close
+          </button>
+        </div>
+        <form className="space-y-4 text-sm text-white" onSubmit={handleSubmit}>
+          <label className="flex flex-col gap-2">
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account name *</span>
+            <input
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              placeholder="Chase Checking"
+              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white placeholder:text-slate-500"
+              required
+            />
+          </label>
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className="flex flex-col gap-2">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account type *</span>
+              <select
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+              >
+                <option value="SAVINGS">Savings / Checking</option>
+                <option value="CREDIT_CARD">Credit Card</option>
+                <option value="INVESTMENT">Investment</option>
+                <option value="DEPOSIT">Deposits</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-2">
+              <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Currency *</span>
+              <select
+                name="currency"
+                value={resolvedCurrency}
+                onChange={handleChange}
+                className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-white"
+              >
+                {options.map((currency) => (
+                  <option key={currency} value={currency} className="bg-slate-900">
+                    {currency}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:border-white/40"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving || !form.name.trim()}
+              className="rounded-full border border-emerald-400/60 bg-emerald-500/20 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-emerald-100 hover:border-emerald-300 disabled:opacity-60"
+            >
+              {saving ? "Saving..." : "Add account"}
             </button>
           </div>
         </form>
@@ -10084,4 +10943,432 @@ function formatMonthLabel(dateString: string) {
   const month = monthNames[date.getUTCMonth()] ?? "Jan";
   const year = String(date.getUTCFullYear()).slice(-2);
   return `${month}-${year}`;
+}
+
+type OnboardingDialogProps = {
+  onComplete: () => void;
+};
+
+type OnboardingStep = "currency" | "accounts" | "categories" | "ingestion" | "complete";
+type AccountDraft = { id?: string; name: string; category: string; currency: string };
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function OnboardingDialog({ onComplete }: OnboardingDialogProps) {
+  const [step, setStep] = useState<OnboardingStep>("currency");
+  const [primaryCurrency, setPrimaryCurrency] = useState("");
+  const [secondaryCurrency, setSecondaryCurrency] = useState<string | null>(null);
+  const [accounts, setAccounts] = useState<AccountDraft[]>([]);
+  const [newAccount, setNewAccount] = useState({ name: "", category: "SAVINGS" });
+  const [submitting, setSubmitting] = useState(false);
+  const [ingestionContent, setIngestionContent] = useState("");
+  const [ingestionSourceType, setIngestionSourceType] = useState<"csv" | "text" | "pdf">("csv");
+  const [ingestionAccountId, setIngestionAccountId] = useState("");
+  const [ingestionAccountCategory, setIngestionAccountCategory] = useState("SAVINGS");
+
+  const currencyOptions = ["USD", "INR", "EUR", "GBP", "SGD"];
+  const accountCategories = [
+    { value: "SAVINGS", label: "Savings / Checking" },
+    { value: "CREDIT_CARD", label: "Credit Card" },
+    { value: "INVESTMENT", label: "Investment" },
+    { value: "DEPOSIT", label: "Fixed Deposit" },
+  ];
+
+  const steps: OnboardingStep[] = ["currency", "accounts", "categories", "ingestion"];
+  const currentStepIndex = steps.indexOf(step);
+  const ingestionAccounts = useMemo(
+    () => accounts.filter((account) => account.category === ingestionAccountCategory),
+    [accounts, ingestionAccountCategory],
+  );
+
+  useEffect(() => {
+    if (!ingestionAccountId) return;
+    const selected = accounts.find((account) => account.id === ingestionAccountId);
+    if (selected && ingestionAccountCategory !== selected.category) {
+      setIngestionAccountCategory(selected.category);
+    }
+  }, [accounts, ingestionAccountCategory, ingestionAccountId]);
+
+  useEffect(() => {
+    if (!ingestionAccountId) return;
+    if (!ingestionAccounts.some((account) => account.id === ingestionAccountId)) {
+      setIngestionAccountId("");
+    }
+  }, [ingestionAccountId, ingestionAccounts]);
+
+  const handleCurrencySave = async () => {
+    if (!primaryCurrency) return;
+    setSubmitting(true);
+    try {
+      await fetch("/api/metadata", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ primaryCurrency, secondaryCurrency }),
+      });
+      setStep("accounts");
+    } catch (error) {
+      console.error("Failed to save currency", error);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleAddAccount = () => {
+    if (!newAccount.name.trim()) return;
+    setAccounts((prev) => [...prev, { ...newAccount, currency: primaryCurrency }]);
+    setNewAccount({ name: "", category: "SAVINGS" });
+  };
+
+  const handleRemoveAccount = (index: number) => {
+    setAccounts((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleAccountsSave = async () => {
+    setSubmitting(true);
+    try {
+      const createdAccounts: AccountDraft[] = [];
+      for (const account of accounts) {
+        const response = await fetch("/api/accounts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(account),
+        });
+        if (response.ok) {
+          const payload = await response.json();
+          if (payload?.account?.id) {
+            createdAccounts.push({ ...account, id: payload.account.id });
+          }
+        }
+      }
+      if (createdAccounts.length) {
+        setAccounts(createdAccounts);
+      }
+      setStep("categories");
+    } catch (error) {
+      console.error("Failed to save accounts", error);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleIngestionSubmit = async () => {
+    if (!ingestionContent.trim()) {
+      onComplete();
+      return;
+    }
+    if (!ingestionAccountId) {
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await fetch("/api/imports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accountId: ingestionAccountId,
+          content: ingestionContent,
+          sourceType: ingestionSourceType,
+          dryRun: false,
+        }),
+      });
+      onComplete();
+    } catch (error) {
+      console.error("Failed to import statement", error);
+      onComplete();
+    } finally {
+      setSubmitting(false);
+      setIngestionContent("");
+      setIngestionAccountId("");
+    }
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    if (ext === "pdf") {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result as string;
+        setIngestionContent(base64);
+        setIngestionSourceType("pdf");
+      };
+      reader.readAsDataURL(file);
+    } else {
+      const text = await file.text();
+      setIngestionContent(text);
+      setIngestionSourceType(ext === "csv" ? "csv" : "text");
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div className="w-full max-w-lg rounded-3xl border border-white/20 bg-slate-900/95 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+        {/* Progress indicator */}
+        <div className="mb-6 flex items-center justify-center gap-2">
+          {steps.map((s, i) => (
+            <div key={s} className="flex items-center gap-2">
+              <div
+                className={`h-2 w-8 rounded-full transition ${
+                  i <= currentStepIndex ? "bg-cyan-400" : "bg-white/20"
+                }`}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="mb-6 text-center">
+          <h2 className="text-xl font-semibold text-white">
+            {step === "currency" && "Welcome to Sparrow"}
+            {step === "accounts" && "Add Your Accounts"}
+            {step === "categories" && "Review Categories"}
+            {step === "ingestion" && "Import Statements"}
+          </h2>
+          <p className="mt-2 text-sm text-slate-400">
+            {step === "currency" && "Select your currencies to get started"}
+            {step === "accounts" && "Optional: Add bank accounts, cards, etc."}
+            {step === "categories" && "Optional: Categories are pre-configured"}
+            {step === "ingestion" && "Optional: Import a bank statement"}
+          </p>
+        </div>
+
+        {/* Currency Step */}
+        {step === "currency" && (
+          <div className="space-y-5">
+            <div>
+              <p className="mb-2 text-xs uppercase tracking-[0.3em] text-slate-400">Primary Currency *</p>
+              <div className="grid grid-cols-5 gap-2">
+                {currencyOptions.map((currency) => (
+                  <button
+                    key={currency}
+                    type="button"
+                    onClick={() => setPrimaryCurrency(currency)}
+                    className={`rounded-xl border px-3 py-3 text-sm font-medium transition ${
+                      primaryCurrency === currency
+                        ? "border-cyan-400 bg-cyan-500/20 text-cyan-300"
+                        : "border-white/20 bg-white/5 text-slate-300 hover:border-white/40"
+                    }`}
+                  >
+                    {currency}
+                  </button>
+                ))}
+              </div>
+              {!primaryCurrency && (
+                <p className="mt-2 text-xs text-amber-200">Select a primary currency to continue.</p>
+              )}
+            </div>
+            <div>
+              <p className="mb-2 text-xs uppercase tracking-[0.3em] text-slate-400">Secondary Currency (optional)</p>
+              <div className="grid grid-cols-5 gap-2">
+                {currencyOptions.filter((c) => c !== primaryCurrency).map((currency) => (
+                  <button
+                    key={currency}
+                    type="button"
+                    onClick={() => setSecondaryCurrency(secondaryCurrency === currency ? null : currency)}
+                    className={`rounded-xl border px-3 py-3 text-sm font-medium transition ${
+                      secondaryCurrency === currency
+                        ? "border-violet-400 bg-violet-500/20 text-violet-300"
+                        : "border-white/20 bg-white/5 text-slate-300 hover:border-white/40"
+                    }`}
+                  >
+                    {currency}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleCurrencySave}
+              disabled={submitting || !primaryCurrency}
+              className="mt-4 w-full rounded-full border border-cyan-400/50 bg-cyan-500/20 px-4 py-3 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-500/30 disabled:opacity-60"
+            >
+              {submitting ? "Saving..." : "Continue"}
+            </button>
+          </div>
+        )}
+
+        {/* Accounts Step */}
+        {step === "accounts" && (
+          <div className="space-y-4">
+            {accounts.length > 0 && (
+              <div className="space-y-2">
+                {accounts.map((account, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-white">{account.name}</p>
+                      <p className="text-xs text-slate-400">
+                        {accountCategories.find((c) => c.value === account.category)?.label} · {account.currency}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveAccount(index)}
+                      className="text-xs text-red-400 hover:text-red-300"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="rounded-xl border border-white/20 bg-white/5 p-4 space-y-3">
+              <input
+                type="text"
+                value={newAccount.name}
+                onChange={(e) => setNewAccount((prev) => ({ ...prev, name: e.target.value }))}
+                placeholder="Account name (e.g., Chase Checking)"
+                className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder-slate-500"
+              />
+              <div className="flex gap-2">
+                <select
+                  value={newAccount.category}
+                  onChange={(e) => setNewAccount((prev) => ({ ...prev, category: e.target.value }))}
+                  className="flex-1 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white"
+                >
+                  {accountCategories.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={handleAddAccount}
+                  disabled={!newAccount.name.trim()}
+                  className="rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-sm text-white hover:bg-white/20 disabled:opacity-40"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setStep("categories")}
+                className="flex-1 rounded-full border border-white/20 bg-white/5 px-4 py-3 text-sm text-slate-300 hover:bg-white/10"
+              >
+                Skip
+              </button>
+              <button
+                type="button"
+                onClick={handleAccountsSave}
+                disabled={accounts.length === 0 || submitting}
+                className="flex-1 rounded-full border border-cyan-400/50 bg-cyan-500/20 px-4 py-3 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-500/30 disabled:opacity-60"
+              >
+                {submitting ? "Saving..." : `Save ${accounts.length} Account${accounts.length !== 1 ? "s" : ""}`}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Categories Step */}
+        {step === "categories" && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+              <p className="text-sm text-slate-300">
+                Default income and expense categories have been set up for you. You can customize them later in Settings.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {["Salary", "Groceries", "Utilities", "Transport", "Dining", "Shopping", "Healthcare"].map((cat) => (
+                  <span
+                    key={cat}
+                    className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-slate-300"
+                  >
+                    {cat}
+                  </span>
+                ))}
+                <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-slate-400">
+                  +50 more
+                </span>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setStep("ingestion")}
+                className="flex-1 rounded-full border border-cyan-400/50 bg-cyan-500/20 px-4 py-3 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-500/30"
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Ingestion Step */}
+        {step === "ingestion" && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-dashed border-white/30 bg-white/5 p-4">
+              <input
+                type="file"
+                accept=".csv,.txt,.pdf"
+                onChange={handleFileChange}
+                className="w-full text-sm text-slate-300 file:mr-4 file:rounded-full file:border file:border-white/30 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:text-white hover:file:bg-white/20"
+              />
+              <p className="mt-2 text-xs text-slate-500">Supports CSV, TXT, or PDF bank statements</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                <label className="flex flex-col gap-2 text-sm text-white">
+                  <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Account type *</span>
+                  <select
+                    value={ingestionAccountCategory}
+                    onChange={(event) => setIngestionAccountCategory(event.target.value)}
+                    className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white"
+                  >
+                    {accountCategories.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-2 text-sm text-white">
+                  <span className="text-xs uppercase tracking-[0.3em] text-slate-400">Account *</span>
+                  <select
+                    value={ingestionAccountId}
+                    onChange={(event) => setIngestionAccountId(event.target.value)}
+                    className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white"
+                  >
+                    <option value="">
+                      {ingestionAccounts.length ? "Select account" : "No accounts in this type"}
+                    </option>
+                    {ingestionAccounts.map((account) => (
+                      <option key={account.id ?? account.name} value={account.id ?? ""}>
+                        {account.name} · {account.currency}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              {!accounts.length && (
+                <p className="mt-2 text-xs text-amber-200">Add an account before importing a statement.</p>
+              )}
+            </div>
+            {ingestionContent && (
+              <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+                ✓ File loaded ({ingestionSourceType.toUpperCase()})
+              </div>
+            )}
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={onComplete}
+                className="flex-1 rounded-full border border-white/20 bg-white/5 px-4 py-3 text-sm text-slate-300 hover:bg-white/10"
+              >
+                Skip & Finish
+              </button>
+              <button
+                type="button"
+                onClick={handleIngestionSubmit}
+                disabled={!ingestionContent || !ingestionAccountId || submitting}
+                className="flex-1 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-4 py-3 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/30 disabled:opacity-60"
+              >
+                {submitting ? "Importing..." : "Import & Finish"}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }

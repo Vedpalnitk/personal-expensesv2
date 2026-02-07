@@ -12,7 +12,7 @@ test.describe("Auth session sanity", () => {
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
     await page.getByRole("button", { name: "Create user" }).click();
     await expect(page.getByRole("heading", { name: "Create user" })).toBeVisible();
-    await expect(page.getByPlaceholder("Owner name")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Create user & enter" })).toBeVisible();
+    await expect(page.getByPlaceholder("User name")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send verification code" })).toBeVisible();
   });
 });

@@ -124,7 +124,7 @@ struct GoalsView: View {
                     } label: {
                         Text("+ Goal")
                             .font(DesignTokensV6.Typography.label)
-                            .foregroundStyle(isDarkMode ? .white : DesignTokensV6.Colors.foregroundLight)
+                            .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                             .background(
@@ -874,7 +874,7 @@ private struct GoalProgressRing: View {
                 .rotationEffect(.degrees(-90))
             Text("\(Int(clamped))%")
                 .font(DesignTokensV6.Typography.custom(size: max(12, size * 0.24), weight: .light))
-                .foregroundStyle(isDarkMode ? .white : DesignTokensV6.Colors.foregroundLight)
+                .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
         }
         .frame(width: size, height: size)
     }

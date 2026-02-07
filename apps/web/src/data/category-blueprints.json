@@ -1,7 +1,7 @@
 [
   {
-    "key": "income-wages",
-    "name": "Wages",
+    "key": "income-salary",
+    "name": "Salary",
     "kind": "INCOME",
     "group": "Income"
   },
@@ -12,393 +12,231 @@
     "group": "Income"
   },
   {
-    "key": "income-interest-dividends-tax-refund",
-    "name": "Interest/dividends/Tax Refund",
+    "key": "income-interest-dividends",
+    "name": "Interest & dividends",
     "kind": "INCOME",
     "group": "Income"
   },
   {
-    "key": "expense-rent",
-    "name": "Rent",
+    "key": "income-refunds",
+    "name": "Refunds",
+    "kind": "INCOME",
+    "group": "Income"
+  },
+  {
+    "key": "income-transfers",
+    "name": "Transfers",
+    "kind": "INCOME",
+    "group": "Income"
+  },
+  {
+    "key": "income-remittance",
+    "name": "Remittance",
+    "kind": "INCOME",
+    "group": "Income"
+  },
+  {
+    "key": "income-other",
+    "name": "Other income",
+    "kind": "INCOME",
+    "group": "Income"
+  },
+  {
+    "key": "expense-rent-mortgage",
+    "name": "Rent / Mortgage",
     "kind": "EXPENSE",
-    "group": "HOME"
+    "group": "Home"
+  },
+  {
+    "key": "expense-utilities",
+    "name": "Utilities",
+    "kind": "EXPENSE",
+    "group": "Home"
+  },
+  {
+    "key": "expense-home-maintenance",
+    "name": "Home maintenance",
+    "kind": "EXPENSE",
+    "group": "Home"
   },
   {
     "key": "expense-home-insurance",
-    "name": "Insurance",
+    "name": "Home insurance",
     "kind": "EXPENSE",
-    "group": "HOME"
-  },
-  {
-    "key": "expense-home-repairs",
-    "name": "Repairs",
-    "kind": "EXPENSE",
-    "group": "HOME"
-  },
-  {
-    "key": "expense-services",
-    "name": "Services",
-    "kind": "EXPENSE",
-    "group": "HOME"
-  },
-  {
-    "key": "expense-utilities-electricity",
-    "name": "Utilities - Electricity",
-    "kind": "EXPENSE",
-    "group": "HOME"
+    "group": "Home"
   },
   {
     "key": "expense-groceries",
     "name": "Groceries",
     "kind": "EXPENSE",
-    "group": "DAILY LIVING"
-  },
-  {
-    "key": "expense-furniture",
-    "name": "Furniture",
-    "kind": "EXPENSE",
-    "group": "DAILY LIVING"
-  },
-  {
-    "key": "expense-decor",
-    "name": "Décor",
-    "kind": "EXPENSE",
-    "group": "DAILY LIVING"
+    "group": "Everyday"
   },
   {
     "key": "expense-dining-out",
     "name": "Dining out",
     "kind": "EXPENSE",
-    "group": "DAILY LIVING"
+    "group": "Everyday"
   },
   {
-    "key": "expense-housecleaning-service",
-    "name": "Housecleaning service",
+    "key": "expense-household",
+    "name": "Household supplies",
     "kind": "EXPENSE",
-    "group": "DAILY LIVING"
+    "group": "Everyday"
   },
   {
-    "key": "expense-dog-walker",
-    "name": "Dog walker",
+    "key": "expense-childcare",
+    "name": "Childcare",
     "kind": "EXPENSE",
-    "group": "DAILY LIVING"
+    "group": "Everyday"
   },
   {
-    "key": "expense-tesla-instalment",
-    "name": "Instalment",
+    "key": "expense-pets",
+    "name": "Pets",
     "kind": "EXPENSE",
-    "group": "TRANSPORT"
+    "group": "Everyday"
   },
   {
-    "key": "expense-tesla-subscription",
-    "name": "Tesla Subscrition",
+    "key": "expense-transport-fuel",
+    "name": "Fuel",
     "kind": "EXPENSE",
-    "group": "TRANSPORT"
+    "group": "Transport"
   },
   {
-    "key": "expense-tesla-insurance",
-    "name": "Insurance",
+    "key": "expense-transport-ev-charging",
+    "name": "EV charging",
     "kind": "EXPENSE",
-    "group": "TRANSPORT"
+    "group": "Transport"
   },
   {
-    "key": "expense-tesla-charging",
-    "name": "Charging",
+    "key": "expense-transport-public",
+    "name": "Public transport",
     "kind": "EXPENSE",
-    "group": "TRANSPORT"
+    "group": "Transport"
   },
   {
-    "key": "expense-tesla-repairs",
-    "name": "Repairs",
+    "key": "expense-transport-rideshare",
+    "name": "Ride share / taxi",
     "kind": "EXPENSE",
-    "group": "TRANSPORT"
+    "group": "Transport"
   },
   {
-    "key": "expense-car-wash-detailing-services",
-    "name": "Car wash/detailing services",
+    "key": "expense-transport-parking",
+    "name": "Parking & tolls",
     "kind": "EXPENSE",
-    "group": "TRANSPORT"
+    "group": "Transport"
   },
   {
-    "key": "expense-uber-cabs",
-    "name": "Uber cabs",
+    "key": "expense-car-maintenance",
+    "name": "Car maintenance",
     "kind": "EXPENSE",
-    "group": "TRANSPORT"
+    "group": "Transport"
   },
   {
-    "key": "expense-parking",
-    "name": "Parking",
+    "key": "expense-car-insurance",
+    "name": "Car insurance",
     "kind": "EXPENSE",
-    "group": "TRANSPORT"
+    "group": "Transport"
   },
   {
-    "key": "expense-ott-subscriptions",
-    "name": "OTT Subscriptions",
+    "key": "expense-healthcare",
+    "name": "Healthcare",
     "kind": "EXPENSE",
-    "group": "ENTERTAINMENT"
+    "group": "Health"
   },
   {
-    "key": "expense-apps-subscriptions",
-    "name": "Apps Subscriptions",
+    "key": "expense-medications",
+    "name": "Medications",
     "kind": "EXPENSE",
-    "group": "ENTERTAINMENT"
-  },
-  {
-    "key": "expense-movies-plays",
-    "name": "Movies/plays",
-    "kind": "EXPENSE",
-    "group": "ENTERTAINMENT"
-  },
-  {
-    "key": "expense-concerts-clubs",
-    "name": "Concerts/clubs",
-    "kind": "EXPENSE",
-    "group": "ENTERTAINMENT"
-  },
-  {
-    "key": "expense-hospital-visits",
-    "name": "Hospital visits",
-    "kind": "EXPENSE",
-    "group": "HEALTH"
+    "group": "Health"
   },
   {
     "key": "expense-health-insurance",
-    "name": "Insurance",
+    "name": "Health insurance",
     "kind": "EXPENSE",
-    "group": "HEALTH"
+    "group": "Health"
   },
   {
-    "key": "expense-prescriptions",
-    "name": "Prescriptions",
+    "key": "expense-fitness",
+    "name": "Fitness",
     "kind": "EXPENSE",
-    "group": "HEALTH"
+    "group": "Health"
   },
   {
-    "key": "expense-over-the-counter-drugs",
-    "name": "Over-the-counter drugs",
+    "key": "expense-entertainment",
+    "name": "Entertainment",
     "kind": "EXPENSE",
-    "group": "HEALTH"
+    "group": "Lifestyle"
   },
   {
-    "key": "expense-co-payments-out-of-pocket",
-    "name": "Co-payments/out-of-pocket",
+    "key": "expense-subscriptions",
+    "name": "Subscriptions",
     "kind": "EXPENSE",
-    "group": "HEALTH"
+    "group": "Lifestyle"
   },
   {
-    "key": "expense-veterinarians-pet-medicines",
-    "name": "Veterinarians/pet medicines",
+    "key": "expense-travel",
+    "name": "Travel",
     "kind": "EXPENSE",
-    "group": "HEALTH"
+    "group": "Lifestyle"
   },
   {
-    "key": "expense-life-insurance",
-    "name": "Life insurance",
+    "key": "expense-shopping",
+    "name": "Shopping",
     "kind": "EXPENSE",
-    "group": "HEALTH"
-  },
-  {
-    "key": "expense-plane-fare",
-    "name": "Plane fare",
-    "kind": "EXPENSE",
-    "group": "VACATIONS"
-  },
-  {
-    "key": "expense-accommodations",
-    "name": "Accommodations",
-    "kind": "EXPENSE",
-    "group": "VACATIONS"
-  },
-  {
-    "key": "expense-vacation-food",
-    "name": "Food",
-    "kind": "EXPENSE",
-    "group": "VACATIONS"
-  },
-  {
-    "key": "expense-sightseeing-entry-tickets",
-    "name": "Sightseeing / Entry tickets",
-    "kind": "EXPENSE",
-    "group": "VACATIONS"
-  },
-  {
-    "key": "expense-souvenirs-merchandise",
-    "name": "Souvenirs / Merchandise",
-    "kind": "EXPENSE",
-    "group": "VACATIONS"
-  },
-  {
-    "key": "expense-rental-car-cabs",
-    "name": "Rental car / cabs",
-    "kind": "EXPENSE",
-    "group": "VACATIONS"
-  },
-  {
-    "key": "expense-gym-fees",
-    "name": "Gym fees",
-    "kind": "EXPENSE",
-    "group": "RECREATION"
-  },
-  {
-    "key": "expense-advait-coaching",
-    "name": "Advait Coaching",
-    "kind": "EXPENSE",
-    "group": "RECREATION"
-  },
-  {
-    "key": "expense-salon",
-    "name": "Salon",
-    "kind": "EXPENSE",
-    "group": "RECREATION"
-  },
-  {
-    "key": "expense-miscellaneous",
-    "name": "Miscellaneous",
-    "kind": "EXPENSE",
-    "group": "RECREATION"
-  },
-  {
-    "key": "expense-mobile-bill",
-    "name": "Mobile Bill",
-    "kind": "EXPENSE",
-    "group": "SUBSCRIPTIONS"
-  },
-  {
-    "key": "expense-newspapers",
-    "name": "Newspapers",
-    "kind": "EXPENSE",
-    "group": "SUBSCRIPTIONS"
-  },
-  {
-    "key": "expense-internet-connection",
-    "name": "Internet connection",
-    "kind": "EXPENSE",
-    "group": "SUBSCRIPTIONS"
-  },
-  {
-    "key": "expense-public-radio",
-    "name": "Public radio",
-    "kind": "EXPENSE",
-    "group": "SUBSCRIPTIONS"
-  },
-  {
-    "key": "expense-public-television",
-    "name": "Public television",
-    "kind": "EXPENSE",
-    "group": "SUBSCRIPTIONS"
-  },
-  {
-    "key": "expense-religious-organizations",
-    "name": "Religious organizations",
-    "kind": "EXPENSE",
-    "group": "SUBSCRIPTIONS"
-  },
-  {
-    "key": "expense-charity",
-    "name": "Charity",
-    "kind": "EXPENSE",
-    "group": "SUBSCRIPTIONS"
-  },
-  {
-    "key": "expense-electronic-amazon",
-    "name": "Electronic / Amazon",
-    "kind": "EXPENSE",
-    "group": "SHOPPING"
-  },
-  {
-    "key": "expense-clothing",
-    "name": "Clothing",
-    "kind": "EXPENSE",
-    "group": "SHOPPING"
-  },
-  {
-    "key": "expense-advait-toys",
-    "name": "Advait Toys",
-    "kind": "EXPENSE",
-    "group": "SHOPPING"
+    "group": "Lifestyle"
   },
   {
     "key": "expense-gifts",
     "name": "Gifts",
     "kind": "EXPENSE",
-    "group": "SHOPPING"
+    "group": "Lifestyle"
   },
   {
-    "key": "expense-home-hardware",
-    "name": "Home Hardware",
+    "key": "expense-education",
+    "name": "Education",
     "kind": "EXPENSE",
-    "group": "SHOPPING"
+    "group": "Lifestyle"
   },
   {
-    "key": "expense-equity-investment",
-    "name": "Equity Investment",
+    "key": "expense-personal-care",
+    "name": "Personal care",
     "kind": "EXPENSE",
-    "group": "FINANCIAL OBLIGATIONS"
+    "group": "Lifestyle"
   },
   {
-    "key": "expense-remittance-to-india",
-    "name": "Remittance to India",
+    "key": "expense-loans",
+    "name": "Loans",
     "kind": "EXPENSE",
-    "group": "FINANCIAL OBLIGATIONS"
+    "group": "Financial"
   },
   {
-    "key": "expense-retirement-401k-roth-ira",
-    "name": "Retirement (401k, Roth IRA)",
+    "key": "expense-credit-card-payments",
+    "name": "Credit card payments",
     "kind": "EXPENSE",
-    "group": "FINANCIAL OBLIGATIONS"
+    "group": "Financial"
   },
   {
-    "key": "expense-other-obligations",
-    "name": "Other obligations",
+    "key": "expense-investments",
+    "name": "Investments",
     "kind": "EXPENSE",
-    "group": "FINANCIAL OBLIGATIONS"
+    "group": "Financial"
   },
   {
-    "key": "expense-credit-card-payment",
-    "name": "Credit card payment",
+    "key": "expense-taxes",
+    "name": "Taxes",
     "kind": "EXPENSE",
-    "group": "MISCELLANEOUS"
+    "group": "Financial"
+  },
+  {
+    "key": "expense-fees",
+    "name": "Fees",
+    "kind": "EXPENSE",
+    "group": "Financial"
   },
   {
     "key": "expense-other",
     "name": "Other",
     "kind": "EXPENSE",
-    "group": "MISCELLANEOUS"
-  },
-  {
-    "key": "expense-bank-fees",
-    "name": "Bank fees",
-    "kind": "EXPENSE",
-    "group": "MISCELLANEOUS"
-  },
-  {
-    "key": "expense-late-fees",
-    "name": "Late fee penalties",
-    "kind": "EXPENSE",
-    "group": "MISCELLANEOUS"
-  },
-  {
-    "key": "expense-refunds-adjustments",
-    "name": "Refunds & adjustments",
-    "kind": "EXPENSE",
-    "group": "MISCELLANEOUS"
-  },
-  {
-    "key": "expense-gift-cards",
-    "name": "Gift cards & greetings",
-    "kind": "EXPENSE",
-    "group": "MISCELLANEOUS"
-  },
-  {
-    "key": "expense-one-off-purchases",
-    "name": "One-off purchases",
-    "kind": "EXPENSE",
-    "group": "MISCELLANEOUS"
-  },
-  {
-    "key": "expense-misc-services",
-    "name": "Miscellaneous services",
-    "kind": "EXPENSE",
-    "group": "MISCELLANEOUS"
+    "group": "Other"
   }
 ]

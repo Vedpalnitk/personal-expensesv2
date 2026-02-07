@@ -1,0 +1,23 @@
+{
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/App/AppState.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AppState.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AppState.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AppState.dia",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AppState.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AppState.swiftdeps"
+  },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Models/AuthModels.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AuthModels.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AuthModels.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AuthModels.dia",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AuthModels.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AuthModels.swiftdeps"
+  },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/AuthService.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AuthService.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AuthService.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AuthService.dia",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AuthService.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/AuthService.swiftdeps"
+  }
+}

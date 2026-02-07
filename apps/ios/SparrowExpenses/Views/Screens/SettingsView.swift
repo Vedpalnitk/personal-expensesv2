@@ -11,7 +11,7 @@ struct SettingsView: View {
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("currency") private var currency = "USD"
     @AppStorage("enableNotifications") private var enableNotifications = true
-    @AppStorage("appearance") private var appearance = "system"
+    @AppStorage("appearance") private var appearance = ThemeMode.dark.rawValue
     @State private var showingLogoutAlert = false
 
     private var isDarkMode: Bool { colorScheme == .dark }
@@ -52,9 +52,8 @@ struct SettingsView: View {
                     }
 
                     Picker("Appearance", selection: $appearance) {
-                        Text("System").tag("system")
-                        Text("Light").tag("light")
-                        Text("Dark").tag("dark")
+                        Text("Dark").tag(ThemeMode.dark.rawValue)
+                        Text("Night").tag(ThemeMode.night.rawValue)
                     }
                 }
 

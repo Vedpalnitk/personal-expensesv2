@@ -1,0 +1,56 @@
+name: SparrowNative
+options:
+  bundleIdPrefix: com.sparrow
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 1.0
+    DEVELOPMENT_TEAM: ""
+targets:
+  SparrowNative:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: SparrowNative
+        excludes:
+          - "**/*.md"
+    resources:
+      - path: SparrowNative/Resources
+    info:
+      path: SparrowNative/Info.plist
+      properties:
+        CFBundleDisplayName: Sparrow Native
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Automatic
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sparrow.native
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: SparrowNative/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+  SparrowNativeTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    hostApplication: SparrowNative
+    sources:
+      - path: SparrowNativeTests
+    dependencies:
+      - target: SparrowNative
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sparrow.native.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  SparrowNative:
+    build:
+      targets:
+        SparrowNative: all
+    test:
+      gatherCoverageData: true
+      targets:
+        - SparrowNativeTests

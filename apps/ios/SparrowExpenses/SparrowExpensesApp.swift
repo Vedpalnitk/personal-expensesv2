@@ -8,7 +8,7 @@ import SwiftData
 
 @main
 struct SparrowExpensesApp: App {
-    @AppStorage("appearance") private var appearance = "system"
+    @AppStorage("appearance") private var appearance = ThemeMode.dark.rawValue
     @StateObject private var authManager = AuthManager.shared
 
     var sharedModelContainer: ModelContainer = {
@@ -30,10 +30,9 @@ struct SparrowExpensesApp: App {
     }()
 
     private var colorScheme: ColorScheme? {
-        switch appearance {
-        case "light": return .light
-        case "dark": return .dark
-        default: return nil
+        switch ThemeModeStore.sanitized(appearance) {
+        case .dark, .night:
+            return .dark
         }
     }
 
@@ -50,7 +49,7 @@ struct SparrowExpensesApp: App {
 // MARK: - Root View
 struct RootView: View {
     @EnvironmentObject var authManager: AuthManager
-    @AppStorage("appearance") private var appearance = "light"
+    @AppStorage("appearance") private var appearance = ThemeMode.dark.rawValue
 
     var body: some View {
         Group {
@@ -62,8 +61,8 @@ struct RootView: View {
         }
         .environment(\.font, DesignTokensV6.Typography.body)
         .onAppear {
-            if appearance == "system" {
-                appearance = "light"
+            if appearance == "system" || appearance == "light" {
+                appearance = ThemeMode.dark.rawValue
             }
         }
     }

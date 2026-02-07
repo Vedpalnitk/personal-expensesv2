@@ -27,6 +27,26 @@ type AdminSection = {
   subtitle: string;
   items: { title: string; description: string }[];
 };
+type IngestionRun = {
+  id: string;
+  createdAt: string;
+  sourceType: string;
+  currency: string | null;
+  dryRun: boolean;
+  createdCount: number;
+  modelUsed: string | null;
+  usedLlm: boolean;
+  warnings: unknown;
+  accountName: string | null;
+};
+type AuditLogItem = {
+  id: string;
+  createdAt: string;
+  action: string;
+  entityType: string | null;
+  entityId: string | null;
+  metadata: unknown;
+};
 
 const adminSections: AdminSection[] = [
   {
@@ -68,7 +88,6 @@ type AdminTab = "overview" | "users" | "access" | "data" | "ingestion" | "audit"
 
 export default function AdminPage() {
   const [authLoading, setAuthLoading] = useState(true);
-  const [role, setRole] = useState<UserRole | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [users, setUsers] = useState<UserItem[]>([]);
   const [userLoading, setUserLoading] = useState(false);
@@ -81,7 +100,7 @@ export default function AdminPage() {
     password: "",
   });
   const [createSubmitting, setCreateSubmitting] = useState(false);
-  const [adminStats, setAdminStats] = useState({ accounts: 0, categories: 0 });
+  const adminStats = useMemo(() => ({ accounts: 0, categories: 0 }), []);
   const [passwordResetTarget, setPasswordResetTarget] = useState<UserItem | null>(null);
   const [resetPassword, setResetPassword] = useState("");
   const [resetSubmitting, setResetSubmitting] = useState(false);
@@ -96,6 +115,12 @@ export default function AdminPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<string>("all");
   const [revoking, setRevoking] = useState(false);
+  const [ingestionRuns, setIngestionRuns] = useState<IngestionRun[]>([]);
+  const [ingestionLoading, setIngestionLoading] = useState(false);
+  const [ingestionError, setIngestionError] = useState<string | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
+  const [auditLoading, setAuditLoading] = useState(false);
+  const [auditError, setAuditError] = useState<string | null>(null);
 
   const handleLogout = async () => {
     try {
@@ -143,7 +168,6 @@ export default function AdminPage() {
           return;
         }
         if (!ignore) {
-          setRole("ADMIN");
           setError(null);
           setUserLoading(true);
           const usersResponse = await fetch("/api/users", { cache: "no-store" });
@@ -168,6 +192,68 @@ export default function AdminPage() {
       ignore = true;
     };
   }, []);
+
+  useEffect(() => {
+    let ignore = false;
+    const loadIngestion = async () => {
+      if (activeTab !== "ingestion") return;
+      setIngestionLoading(true);
+      setIngestionError(null);
+      try {
+        const response = await fetch("/api/ingestion-runs?limit=20", { cache: "no-store" });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(payload?.error || "Unable to load ingestion runs.");
+        }
+        if (!ignore) {
+          setIngestionRuns(Array.isArray(payload?.runs) ? payload.runs : []);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setIngestionError(err instanceof Error ? err.message : "Unable to load ingestion runs.");
+        }
+      } finally {
+        if (!ignore) {
+          setIngestionLoading(false);
+        }
+      }
+    };
+    void loadIngestion();
+    return () => {
+      ignore = true;
+    };
+  }, [activeTab]);
+
+  useEffect(() => {
+    let ignore = false;
+    const loadAudit = async () => {
+      if (activeTab !== "audit") return;
+      setAuditLoading(true);
+      setAuditError(null);
+      try {
+        const response = await fetch("/api/audit-logs?limit=20", { cache: "no-store" });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(payload?.error || "Unable to load audit logs.");
+        }
+        if (!ignore) {
+          setAuditLogs(Array.isArray(payload?.logs) ? payload.logs : []);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setAuditError(err instanceof Error ? err.message : "Unable to load audit logs.");
+        }
+      } finally {
+        if (!ignore) {
+          setAuditLoading(false);
+        }
+      }
+    };
+    void loadAudit();
+    return () => {
+      ignore = true;
+    };
+  }, [activeTab]);
 
   const statusCards = useMemo(
     () => [
@@ -732,30 +818,64 @@ export default function AdminPage() {
             title="Ingestion oversight"
             subtitle="Track statements and classification."
           >
-            <div className="mb-4 flex flex-wrap gap-2 text-xs uppercase tracking-[0.3em]">
-              <button
-                type="button"
-                onClick={() => setNotice("Upload queue and retries will appear here.")}
-                className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-slate-200 hover:border-white/40"
-              >
-                View queue
-              </button>
-              <button
-                type="button"
-                onClick={() => setNotice("Rollback tooling will be wired to ingestion history.")}
-                className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-slate-200 hover:border-white/40"
-              >
-                Roll back
-              </button>
-            </div>
-            <div className="space-y-4">
-              {adminSections[3].items.map((item) => (
-                <div key={item.title} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-                  <p className="text-sm font-semibold text-white">{item.title}</p>
-                  <p className="text-xs text-slate-300">{item.description}</p>
-                </div>
-              ))}
-            </div>
+            {ingestionLoading && <p className="text-sm text-slate-300">Loading ingestion runs…</p>}
+            {ingestionError && (
+              <div className="rounded-2xl border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-xs text-rose-100">
+                {ingestionError}
+              </div>
+            )}
+            {!ingestionLoading && !ingestionError && (
+              <div className="space-y-3">
+                {ingestionRuns.length ? (
+                  <div className="overflow-auto rounded-2xl border border-white/10">
+                    <table className="min-w-full text-left text-xs text-slate-200">
+                      <thead className="sticky top-0 bg-slate-900/80 text-[10px] uppercase tracking-[0.3em] text-slate-400">
+                        <tr>
+                          <th className="px-3 py-2">Date</th>
+                          <th className="px-3 py-2">Account</th>
+                          <th className="px-3 py-2">Source</th>
+                          <th className="px-3 py-2">Model</th>
+                          <th className="px-3 py-2">Records</th>
+                          <th className="px-3 py-2">LLM</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ingestionRuns.map((run) => (
+                          <tr key={run.id} className="border-t border-white/5">
+                            <td className="px-3 py-2 text-slate-300">
+                              {new Date(run.createdAt).toLocaleString()}
+                            </td>
+                            <td className="px-3 py-2 text-white">
+                              {run.accountName ?? "—"}
+                            </td>
+                            <td className="px-3 py-2 text-slate-200">
+                              {run.sourceType.toUpperCase()}
+                            </td>
+                            <td className="px-3 py-2 text-slate-200">
+                              {run.modelUsed ?? "unknown"}
+                            </td>
+                            <td className="px-3 py-2 text-slate-200">{run.createdCount}</td>
+                            <td className="px-3 py-2">
+                              <span
+                                className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-[0.3em] ${
+                                  run.usedLlm
+                                    ? "border-cyan-300/40 bg-cyan-400/10 text-cyan-100"
+                                    : "border-white/20 bg-white/5 text-slate-300"
+                                }`}
+                              >
+                                {run.usedLlm ? "LLM" : "Heuristic"}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400">No ingestion runs yet.</p>
+                )}
+              </div>
+            )}
           </GlassPanel>
         )}
 
@@ -763,29 +883,33 @@ export default function AdminPage() {
           <GlassPanel
             variant="midnight"
             title="Audit trail"
-            subtitle="Recent admin actions (coming soon)."
+            subtitle="Recent configuration and ingestion events."
           >
-            <div className="mb-4 flex flex-wrap gap-2 text-xs uppercase tracking-[0.3em]">
-              <button
-                type="button"
-                onClick={() => setNotice("Audit logging will capture user changes, exports, and revokes.")}
-                className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-slate-200 hover:border-white/40"
-              >
-                Configure logging
-              </button>
-            </div>
-            <div className="space-y-3 text-sm text-slate-300">
-              {[
-                { label: "User created", detail: "Placeholder · Track invites, disables, and resets here." },
-                { label: "Role updated", detail: "Placeholder · Shows promotion/demotion activity." },
-                { label: "Data export", detail: "Placeholder · Records exports and purge actions." },
-              ].map((item) => (
-                <div key={item.label} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-                  <p className="text-sm font-semibold text-white">{item.label}</p>
-                  <p className="text-xs text-slate-400">{item.detail}</p>
-                </div>
-              ))}
-            </div>
+            {auditLoading && <p className="text-sm text-slate-300">Loading audit logs…</p>}
+            {auditError && (
+              <div className="rounded-2xl border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-xs text-rose-100">
+                {auditError}
+              </div>
+            )}
+            {!auditLoading && !auditError && (
+              <div className="space-y-3 text-sm text-slate-300">
+                {auditLogs.length ? (
+                  auditLogs.map((log) => (
+                    <div key={log.id} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                      <p className="text-xs uppercase tracking-[0.3em] text-slate-400">
+                        {new Date(log.createdAt).toLocaleString()}
+                      </p>
+                      <p className="text-sm font-semibold text-white">{log.action}</p>
+                      <p className="text-xs text-slate-300">
+                        {log.entityType ?? "—"} {log.entityId ? `· ${log.entityId.slice(0, 6)}` : ""}
+                      </p>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-slate-400">No audit activity recorded yet.</p>
+                )}
+              </div>
+            )}
           </GlassPanel>
         )}
 

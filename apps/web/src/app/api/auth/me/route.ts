@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { getActiveFolioForUser } from "@/lib/folio";
 import { handleApiError } from "@/lib/api";
+import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
@@ -19,6 +20,15 @@ export async function GET() {
         activeFolio = null;
       }
     }
+    // Check if user needs onboarding (no accounts set up)
+    let needsSetup = false;
+    if (activeFolio) {
+      const accountCount = await prisma.userAccount.count({
+        where: { folioId: activeFolio.folioId },
+      });
+      needsSetup = accountCount === 0;
+    }
+
     return NextResponse.json({
       user: {
         id: user.id,
@@ -27,6 +37,7 @@ export async function GET() {
         isAdmin: user.role === "ADMIN",
       },
       activeFolio,
+      needsSetup,
     });
   } catch (error) {
     console.error("Failed to load session user", error);

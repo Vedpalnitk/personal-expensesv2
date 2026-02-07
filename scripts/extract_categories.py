@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Utility script to sync category templates from docs/Home Expenses.xlsx into src/data/category-blueprints.json.
+Utility script to sync category templates from apps/web/docs/Home Expenses.xlsx into apps/web/src/data/category-blueprints.json.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ def slugify(value: str) -> str:
 
 
 def main() -> None:
-  workbook = openpyxl.load_workbook("docs/Home Expenses.xlsx", data_only=True)
+  workbook = openpyxl.load_workbook("apps/web/docs/Home Expenses.xlsx", data_only=True)
   sheet = workbook.active
   rows: Iterable[tuple[Any, ...]] = sheet.iter_rows(values_only=True)  # type: ignore[assignment]
   months = {"JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"}
@@ -65,7 +65,7 @@ def main() -> None:
       {"key": slugify(f"{mode}-{label}"), "name": label, "kind": mode, "group": group}
     )
 
-  output = pathlib.Path("src/data/category-blueprints.json")
+  output = pathlib.Path("apps/web/src/data/category-blueprints.json")
   output.write_text(json.dumps(categories, indent=2))
   print(f"Wrote {len(categories)} categories to {output}")
 

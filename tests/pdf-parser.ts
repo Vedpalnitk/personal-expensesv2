@@ -177,13 +177,13 @@ function printSummary(result: ParsedStatement, fileName: string) {
 
 async function main() {
   const args = process.argv.slice(2);
-  const stmntDir = path.resolve(__dirname, '../docs/stmnt_pdf');
+  const stmntDir = path.resolve(__dirname, '../apps/web/docs/stmnt_pdf');
 
   let filesToProcess: string[] = [];
   const files = fs.readdirSync(stmntDir).filter(f => f.endsWith('.pdf'));
 
   if (files.length === 0) {
-    console.log('No PDF files found in docs/stmnt_pdf/');
+    console.log('No PDF files found in apps/web/docs/stmnt_pdf/');
     process.exit(1);
   }
 

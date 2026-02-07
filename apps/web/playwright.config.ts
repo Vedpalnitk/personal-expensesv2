@@ -4,7 +4,7 @@ const PORT = process.env.PORT ?? "5001";
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
-  testDir: "./tests/e2e",
+  testDir: "../../tests/e2e",
   fullyParallel: true,
   timeout: 120 * 1000,
   expect: {

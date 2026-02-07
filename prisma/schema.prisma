@@ -88,6 +88,11 @@ enum Recurrence {
   YEARLY
 }
 
+enum OtpPurpose {
+  SIGNUP
+  PASSWORD_RESET
+}
+
 model User {
   id        String    @id @default(cuid())
   email     String    @unique
@@ -113,9 +118,26 @@ model User {
   incomes               Income[]
   accountTransactions   AccountTransaction[]
   monthlyGroupBudgets   MonthlyGroupBudget[]
+  ingestionRuns         IngestionRun[]
+  auditLogs             AuditLog[]
   sessions              Session[]
 
   @@map("user")
+}
+
+model EmailOtp {
+  id         String     @id @default(cuid())
+  email      String
+  purpose    OtpPurpose
+  codeHash   String
+  payload    Json?
+  attempts   Int        @default(0)
+  consumedAt DateTime?
+  expiresAt  DateTime
+  createdAt  DateTime   @default(now())
+
+  @@index([email, purpose])
+  @@map("email_otp")
 }
 
 model Folio {
@@ -137,8 +159,51 @@ model Folio {
   incomes               Income[]
   accountTransactions   AccountTransaction[]
   monthlyGroupBudgets   MonthlyGroupBudget[]
+  ingestionRuns         IngestionRun[]
+  auditLogs             AuditLog[]
 
   @@map("folio")
+}
+
+model IngestionRun {
+  id           String   @id @default(cuid())
+  userId       String
+  folioId      String
+  accountId    String?
+  sourceType   String
+  currency     Currency?
+  dryRun       Boolean  @default(true)
+  createdCount Int      @default(0)
+  modelUsed    String?
+  usedLlm      Boolean  @default(false)
+  warnings     Json?
+  createdAt    DateTime @default(now())
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio   Folio       @relation(fields: [folioId], references: [id], onDelete: Cascade)
+  account UserAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([folioId, createdAt])
+  @@map("ingestion_run")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  folioId    String?
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folio Folio? @relation(fields: [folioId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([folioId, createdAt])
+  @@map("audit_log")
 }
 
 model FolioMembership {
@@ -299,6 +364,8 @@ model UserSettings {
   activeFolioId     String?
   primaryCurrency   Currency @default(INR)
   secondaryCurrency Currency?
+  setupChecklistDismissed Boolean @default(false)
+  setupCurrencyConfirmed Boolean @default(false)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -391,6 +458,7 @@ model UserAccount {
   expenses             Expense[]
   vendorPayments       VendorPayment[]
   investments          Investment[]
+  ingestionRuns        IngestionRun[]
 
   @@index([folioId])
   @@map("user_account")

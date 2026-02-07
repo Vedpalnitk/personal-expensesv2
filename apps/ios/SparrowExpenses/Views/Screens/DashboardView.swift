@@ -524,26 +524,26 @@ struct DashboardView: View {
     // MARK: - Dual Currency Net Worth Tile
     private var netWorthTile: some View {
         GlassPanelV6(isDarkMode: isDarkMode, variant: .graphite) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("OVERALL NET WORTH")
-                        .font(DesignTokensV6.Typography.micro)
-                        .tracking(2)
-                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("OVERALL NET WORTH")
+                            .font(DesignTokensV6.Typography.micro)
+                            .tracking(2)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
 
-                    Text("Multi-currency snapshot")
-                        .font(DesignTokensV6.Typography.bodySmall)
-                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                        Text("Multi-currency snapshot")
+                            .font(DesignTokensV6.Typography.bodySmall)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+
+                    Spacer()
+
+                    if displayNetWorthCurrencies.count > 1 {
+                        currencySwitcher(options: displayNetWorthCurrencies)
+                    }
                 }
 
-                Spacer()
-
-                if displayNetWorthCurrencies.count > 1 {
-                    currencySwitcher(options: displayNetWorthCurrencies)
-                }
-            }
-
-            VStack(spacing: 12) {
                 if let entry = selectedNetWorthEntry {
                     let trend = selectedNetWorthTrend
                     let delta = trend?.change ?? 0
@@ -603,12 +603,6 @@ struct DashboardView: View {
                             .chartYAxis(.hidden)
                         }
                     }
-                    .padding(12)
-                    .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
-                    )
                 }
             }
         }

@@ -1,5 +1,5 @@
 import { cookies, headers } from "next/headers";
-import type { NextResponse, NextRequest } from "next/server";
+import type { NextResponse } from "next/server";
 import { randomBytes, pbkdf2Sync, timingSafeEqual } from "crypto";
 import { prisma } from "./prisma";
 import type { UserRole } from "@/generated/prisma/client";

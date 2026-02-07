@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireActiveFolio } from "@/lib/folio";
 import { buildRecurrenceSchedule } from "@/lib/recurrence";
 import { handleApiError } from "@/lib/api";
+import { recordAuditEvent } from "@/lib/audit";
 
 const recurrenceOptions: Recurrence[] = ["NONE", "WEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"];
 const parseRecurrence = (value: unknown): Recurrence =>
@@ -125,6 +126,20 @@ export async function POST(request: Request) {
       return results;
     });
 
+    await recordAuditEvent({
+      userId: user.id,
+      folioId: active.folioId,
+      action: "transfer.create",
+      entityType: "accountTransaction",
+      entityId: occurrences[0]?.transferGroup ?? null,
+      metadata: {
+        fromAccountId,
+        toAccountId,
+        amount: Number(amount.toFixed(2)),
+        recurrence,
+        count: schedule.length,
+      },
+    });
     return NextResponse.json({
       transferGroup: occurrences[0]?.transferGroup ?? null,
       from: occurrences[0]?.from ?? null,

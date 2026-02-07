@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { loginAsSeedUser } from "./utils/auth";
 
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const uniqueVendorName = () => `Playwright Vendor ${Date.now()}`;
@@ -14,6 +15,7 @@ const formatMonthLabel = (value: string) => {
 
 test.describe("Payments flows", () => {
   test.beforeEach(async ({ page }) => {
+    await loginAsSeedUser(page);
     await page.goto("/");
     await page.getByRole("button", { name: "Payments" }).click();
   });

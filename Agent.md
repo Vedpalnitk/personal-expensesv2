@@ -2,18 +2,18 @@
 
   The Home Expenses Console already runs as a glassmorphic control center. This document tells every contributing agent
   **what to protect, what they own, and how to collaborate without ever changing the established UI theme** that is
-  described in `docs/UI_GUIDELINES.md` and enforced through the tokens in `src/app/globals.css`.
+  described in `apps/web/docs/UI_GUIDELINES.md` and enforced through the tokens in `apps/web/src/app/globals.css`.
 
   ## Architecture Snapshot
 
-  - **UI stack:** Next.js App Router (`src/app`), Tailwind v4 tokens, shared `GlassPanel`, `StatusBadge`, and
+  - **UI stack:** Next.js App Router (`apps/web/src/app`), Tailwind v4 tokens, shared `GlassPanel`, `StatusBadge`, and
   `ToastProvider` primitives.
-  - **Domain data:** Prisma schema (`prisma/schema.prisma`) feeding API routes under `src/app/api/**`. Prisma client is
-  generated into `src/generated/prisma`.
-  - **Seed + fixtures:** Spreadsheet-derived mocks in `src/data/mock.ts` plus Prisma seeds (`prisma/seed.ts`). Category
-  blueprints mirror `docs/Home Expenses.xlsx`.
+  - **Domain data:** Prisma schema (`prisma/schema.prisma`) feeding API routes under `apps/web/src/app/api/**`. Prisma client is
+  generated into `apps/web/src/generated/prisma`.
+  - **Seed + fixtures:** Spreadsheet-derived mocks in `apps/web/src/data/mock.ts` plus Prisma seeds (`prisma/seed.ts`). Category
+  blueprints mirror `apps/web/docs/Home Expenses.xlsx`.
   - **Ops:** PostgreSQL for storage, Cloudflare Tunnel for secure remote sharing (see README).
-  - **Testing:** Playwright (`tests/e2e`, `playwright.config.ts`) with `npm test`.
+  - **Testing:** Playwright (`tests/e2e`, `apps/web/playwright.config.ts`) with `npm test`.
 
   **AI/LLM selection:** Default to a high-context model with strong tool-use for financial data. Prefer `claude-3.5-sonnet`
   for statement parsing + classification (best price-to-quality, strong structured output), with `gpt-4o` as a validated
@@ -25,20 +25,20 @@
   ### 1. Glass Console UI Agent (Theme Guardian)
 
   **Mission:** Ship features inside the existing aurora/glass visual identity. Never edit or override gradients, glass
-  tokens, or typography outside of the variables that already exist in `src/app/globals.css`. When in doubt, reference
-  `docs/UI_GUIDELINES.md` and `DESIGN_GUIDELINES.md`.
+  tokens, or typography outside of the variables that already exist in `apps/web/src/app/globals.css`. When in doubt, reference
+  `apps/web/docs/UI_GUIDELINES.md` and `DESIGN_GUIDELINES.md`.
 
-  - **Entry points:** `src/app/page.tsx` orchestrates the single-page dashboard and fetches `/api/expenses`, `/api/vendor-
-  payments`, `/api/goals`, and `/api/ledger` during bootstrap. Nested routes such as `src/app/metadata/page.tsx` provide
+  - **Entry points:** `apps/web/src/app/page.tsx` orchestrates the single-page dashboard and fetches `/api/expenses`, `/api/vendor-
+  payments`, `/api/goals`, and `/api/ledger` during bootstrap. Nested routes such as `apps/web/src/app/metadata/page.tsx` provide
   auxiliary editors.
-  - **Panels & components:** Always wrap new sections in `GlassPanel` variants (`src/components/glass-panel.tsx`).
+  - **Panels & components:** Always wrap new sections in `GlassPanel` variants (`apps/web/src/components/glass-panel.tsx`).
   Colors and shadows must come from variant tokens—do not introduce ad-hoc Tailwind colors. Status chips should reuse
   `StatusBadge` to keep credit/debit semantics consistent.
-  - **Charts:** Use the `EChartsChart` wrapper (`src/components/charts/echarts-chart.tsx`) and the `--chart-*` CSS tokens
-  in `src/app/globals.css` so light/dark themes stay aligned.
+  - **Charts:** Use the `EChartsChart` wrapper (`apps/web/src/components/charts/echarts-chart.tsx`) and the `--chart-*` CSS tokens
+  in `apps/web/src/app/globals.css` so light/dark themes stay aligned.
   - **Smart Insights panel:** The dashboard must include a `Smart Insights` panel powered by AI summaries of spending
   history. Use existing card primitives, keep theme tokens, and source insights via the AI service described below.
-  - **Theme handling:** Respect the `theme` state + `window.localStorage` logic already present in `src/app/page.tsx`. If
+  - **Theme handling:** Respect the `theme` state + `window.localStorage` logic already present in `apps/web/src/app/page.tsx`. If
   you add controls, they must call the existing setter so the `html[data-theme]` switch defined in `globals.css` can do
   the work.
   - **Data plumbing:** Keep hook-driven state updates colocated (e.g., `useMemo` groupings for monthly trends, breakdowns,
@@ -54,24 +54,24 @@
   - **Schema ownership:** `prisma/schema.prisma` defines currencies, goals, vendor payments, ledger entries, metadata
   categories, and user settings. Schema updates require matching migration + regenerated client (`npx prisma generate`)
   and, if needed, seeding logic in `prisma/seed.ts`.
-  - **Helpers:** Always call `getPrimaryUserId` (`src/lib/user.ts`) so a default record exists, and
-  `ensureMetadataBootstrap` (`src/lib/metadata.ts`) so taxonomy rows mirror `src/data/category-blueprints.json`. Currency
+  - **Helpers:** Always call `getPrimaryUserId` (`apps/web/src/lib/user.ts`) so a default record exists, and
+  `ensureMetadataBootstrap` (`apps/web/src/lib/metadata.ts`) so taxonomy rows mirror `apps/web/src/data/category-blueprints.json`. Currency
   defaults and metadata slugs are derived there—do not duplicate that logic.
-  - **Routes:** API handlers live under `src/app/api/**`. Follow the patterns in `src/app/api/expenses/route.ts`, `src/app/
-  api/goals/route.ts`, and `src/app/api/vendor-payments/route.ts`:
+  - **Routes:** API handlers live under `apps/web/src/app/api/**`. Follow the patterns in `apps/web/src/app/api/expenses/route.ts`, `apps/web/src/app/
+  api/goals/route.ts`, and `apps/web/src/app/api/vendor-payments/route.ts`:
     - Validate payloads early and respond with `NextResponse.json({ error }, { status: 400/500 })` on failure.
     - Use `Prisma.Decimal(amount.toFixed(2))` when persisting currency values.
     - Keep serialization helpers (e.g., `mapExpense`, `mapGoal`, `mapVendorPayment`) colocated in the route file.
-  - **Attachments:** The upload endpoint (`src/app/api/attachments/route.ts`) writes to `public/uploads` via `src/lib/
+  - **Attachments:** The upload endpoint (`apps/web/src/app/api/attachments/route.ts`) writes to `public/uploads` via `apps/web/src/lib/
   storage.ts`. If you add new storage surfaces, surface them through that helper so file paths stay predictable.
   - **Ledger symmetry:** Whenever a mutation creates an expense, ensure a ledger entry is added (see the POST handler in `/
   api/expenses`). If you introduce new transaction types, detail how ledger synchronization works inside this doc.
   - **Recurrence bounds:** Income/expense/investment now store `recurrenceEndDate` + `recurrenceCount`; APIs expand recurring
-  entries at creation time using `src/lib/recurrence.ts` and persist bounds on each generated row.
+  entries at creation time using `apps/web/src/lib/recurrence.ts` and persist bounds on each generated row.
   - **IAM:** Users now carry roles (`OWNER`, `ADMIN`, `MEMBER`) with session-backed auth, enforced by middleware + `requireUserId`
   in APIs. Login/setup routes live under `/api/auth/*`.
 
-  - **AI ingestion architecture:** Bank statement ingestion flows through `src/app/api/imports` (new) to `src/lib/ai-
+  - **AI ingestion architecture:** Bank statement ingestion flows through `apps/web/src/app/api/imports` (new) to `apps/web/src/lib/ai-
   ingestion.ts`:
     - Parse: extract text from PDF/CSV/OFX to normalized rows (account holder, account number, currency, date, amount,
       description, reference).
@@ -89,14 +89,14 @@
   **Mission:** Keep currencies and category vocabularies in sync with the spreadsheet source without disturbing runtime
   data or UI theming.
 
-  - **Sources of truth:** `docs/Home Expenses.xlsx` feeds `src/data/category-blueprints.json` through `scripts/
+  - **Sources of truth:** `apps/web/docs/Home Expenses.xlsx` feeds `apps/web/src/data/category-blueprints.json` through `scripts/
   extract_categories.py`. Any change to the spreadsheet requires running `npm run sync:categories` and committing the
   regenerated JSON.
-  - **UI tooling:** `src/app/metadata/page.tsx` is the admin surface. It loads `/api/metadata` to show grouped categories,
+  - **UI tooling:** `apps/web/src/app/metadata/page.tsx` is the admin surface. It loads `/api/metadata` to show grouped categories,
   allows inline renames, and POSTs currency updates. Do not bypass this page—extend it if you need extra management
   features.
   - **API contract:** `/api/metadata` and `/api/metadata/categories` rely on enums from Prisma (`CategoryKind`,
-  `Currency`). Maintain slug uniqueness via `slugify` helpers in `src/lib/metadata.ts`.
+  `Currency`). Maintain slug uniqueness via `slugify` helpers in `apps/web/src/lib/metadata.ts`.
   - **Guardrails:** If you add new metadata kinds or category groups, document how they map back to blueprint groups so the
   `groupCategoriesByGroup` helper keeps working.
   - **Dynamic metadata updates:** When AI classification introduces new category usage, ensure metadata counts and
@@ -145,7 +145,7 @@
 
   ## Collaboration & Guardrails
 
-  - **Theme immutability:** No agent may change gradients, blur levels, or typography outside of `globals.css` and the
+  - **Theme immutability:** No agent may change gradients, blur levels, or typography outside of `apps/web/src/app/globals.css` and the
   design docs. If a variant is missing, create a new token first—never hardcode values in JSX or Tailwind classes.
   - **Single source of truth:** If data lives in Prisma, API handlers must fetch it rather than duplicating mock constants
   in the UI (aside from initial empty states). Likewise, spreadsheets must funnel through `scripts/` before entering the

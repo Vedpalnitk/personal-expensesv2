@@ -3,8 +3,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireActiveFolio } from "@/lib/folio";
 import { createMetadataCategory, ensureMetadataBootstrap } from "@/lib/metadata";
-import { ensureStatementData } from "@/lib/statement-seed";
 import { handleApiError } from "@/lib/api";
+import { recordAuditEvent } from "@/lib/audit";
 
 type LedgerEntryWithRelations = Prisma.LedgerEntryGetPayload<{
   include: { expense: { include: { account: true } } };
@@ -222,8 +222,7 @@ function parseLedgerRowId(raw: string): { kind: "ledger" | "income" | "investmen
 
 export async function GET() {
   try {
-    const { user, active } = await requireActiveFolio();
-    await ensureStatementData(user.id, active.folioId);
+    const { active } = await requireActiveFolio();
     const [investmentCurrencyResult, statementAccountTxLookup] = await Promise.all([
       makeInvestmentCurrencyLookup(active.folioId),
       makeStatementAccountTxLookup(active.folioId),
@@ -385,6 +384,14 @@ export async function PATCH(request: Request) {
         });
       }
 
+      await recordAuditEvent({
+        userId: user.id,
+        folioId: active.folioId,
+        action: "ledger.update.income",
+        entityType: "income",
+        entityId: updatedIncome.id,
+        metadata: { amount: Number(updatedIncome.amount), category: updatedIncome.category?.name },
+      });
       return NextResponse.json({
         entry: mapIncomeLedgerRow(updatedIncome),
         income: mapIncomeEntry(updatedIncome),
@@ -446,6 +453,14 @@ export async function PATCH(request: Request) {
         },
       });
 
+      await recordAuditEvent({
+        userId: user.id,
+        folioId: active.folioId,
+        action: "ledger.update.investment",
+        entityType: "investment",
+        entityId: updatedInvestment.id,
+        metadata: { amount: Number(updatedInvestment.amount), description: updatedInvestment.description },
+      });
       return NextResponse.json({
         entry: mapInvestmentLedgerRow(updatedInvestment),
         investment: mapInvestment(updatedInvestment),
@@ -559,6 +574,14 @@ export async function PATCH(request: Request) {
           investmentCurrencyLookup,
           statementAccountTxLookup,
         );
+        await recordAuditEvent({
+          userId: user.id,
+          folioId: active.folioId,
+          action: "ledger.convert.to_income",
+          entityType: "ledgerEntry",
+          entityId: existing.id,
+          metadata: { amount: effectiveAmount, category: incomeCategory.name },
+        });
         return NextResponse.json({
           entry: mapped,
           deletedExpenseId: existing.expenseId,
@@ -639,6 +662,14 @@ export async function PATCH(request: Request) {
         investmentCurrencyLookup,
         statementAccountTxLookup,
       );
+      await recordAuditEvent({
+        userId: user.id,
+        folioId: active.folioId,
+        action: "ledger.convert.to_investment",
+        entityType: "ledgerEntry",
+        entityId: existing.id,
+        metadata: { amount: effectiveAmount, description: effectiveDescription },
+      });
       return NextResponse.json({
         entry: mapped,
         deletedExpenseId: existing.expenseId,
@@ -719,6 +750,14 @@ export async function PATCH(request: Request) {
       investmentCurrencyLookup,
       statementAccountTxLookup,
     );
+    await recordAuditEvent({
+      userId: user.id,
+      folioId: active.folioId,
+      action: "ledger.update.expense",
+      entityType: "ledgerEntry",
+      entityId: existing.id,
+      metadata: { amount: nextAmount ?? Number(existing.amount), category: ledgerUpdate.category },
+    });
     return NextResponse.json({
       entry: mapped,
       expense: updatedExpense
@@ -778,6 +817,14 @@ export async function DELETE(request: Request) {
         });
       }
       await prisma.income.delete({ where: { id: existingIncome.id } });
+      await recordAuditEvent({
+        userId: user.id,
+        folioId: active.folioId,
+        action: "ledger.delete.income",
+        entityType: "income",
+        entityId: existingIncome.id,
+        metadata: { amount: Number(existingIncome.amount), description: existingIncome.description },
+      });
       return NextResponse.json({
         success: true,
         deletedEntryId: rawId,
@@ -817,6 +864,14 @@ export async function DELETE(request: Request) {
         },
       });
       await prisma.investment.delete({ where: { id: existingInvestment.id } });
+      await recordAuditEvent({
+        userId: user.id,
+        folioId: active.folioId,
+        action: "ledger.delete.investment",
+        entityType: "investment",
+        entityId: existingInvestment.id,
+        metadata: { amount: Number(existingInvestment.amount), description: existingInvestment.description },
+      });
       return NextResponse.json({
         success: true,
         deletedEntryId: rawId,
@@ -856,6 +911,14 @@ export async function DELETE(request: Request) {
       await tx.ledgerEntry.delete({ where: { id: existing.id } });
     });
 
+    await recordAuditEvent({
+      userId: user.id,
+      folioId: active.folioId,
+      action: "ledger.delete.expense",
+      entityType: "ledgerEntry",
+      entityId: existing.id,
+      metadata: { amount: Number(existing.amount), description: existing.description },
+    });
     return NextResponse.json({
       success: true,
       deletedEntryId: rawId,

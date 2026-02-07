@@ -130,14 +130,53 @@ export async function createMetadataCategory(userId: string, folioId: string, ki
   }
 }
 
-export async function renameMetadataCategory(userId: string, folioId: string, categoryId: string, name: string) {
+export async function createMetadataCategoryWithGroup(
+  userId: string,
+  folioId: string,
+  kind: CategoryKind,
+  name: string,
+  group: string,
+) {
+  const slug = slugify(`${kind}-${group}-${name}`);
+  try {
+    return await prisma.transactionCategory.create({
+      data: {
+        userId,
+        folioId,
+        kind,
+        name,
+        slug,
+        isSystem: false,
+        isActive: true,
+      },
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      const existing = await prisma.transactionCategory.findFirst({ where: { folioId, kind, slug } });
+      if (existing) return existing;
+    }
+    throw error;
+  }
+}
+
+export async function renameMetadataCategory(
+  userId: string,
+  folioId: string,
+  categoryId: string,
+  name: string,
+  groupHint?: string | null,
+) {
   const metadata = await prisma.transactionCategory.findUnique({
     where: { id: categoryId },
   });
   if (!metadata || metadata.userId !== userId || metadata.folioId !== folioId) {
     throw new Error("Category not found");
   }
-  const baseSlug = slugify(`${metadata.kind}-${name}`);
+  const normalizedGroup = groupHint?.trim();
+  const baseSlug =
+    metadata.kind === "EXPENSE" && normalizedGroup
+      ? slugify(`${metadata.kind}-${normalizedGroup}-${name}`)
+      : slugify(`${metadata.kind}-${name}`);
   const slug = await generateUniqueSlug(folioId, metadata.kind, baseSlug, metadata.id);
   const updated = await prisma.transactionCategory.update({
     where: { id: categoryId },

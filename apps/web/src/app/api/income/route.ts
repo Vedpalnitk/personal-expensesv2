@@ -3,7 +3,6 @@ import { Prisma, Recurrence } from "@/generated/prisma/client";
 import { ensureMetadataBootstrap } from "@/lib/metadata";
 import { prisma } from "@/lib/prisma";
 import { requireActiveFolio } from "@/lib/folio";
-import { ensureStatementData } from "@/lib/statement-seed";
 import { buildRecurrenceSchedule } from "@/lib/recurrence";
 import { handleApiError } from "@/lib/api";
 
@@ -40,7 +39,6 @@ export async function GET() {
   try {
     const { user, active } = await requireActiveFolio();
     await ensureMetadataBootstrap(user.id, active.folioId);
-    await ensureStatementData(user.id, active.folioId);
     const incomes = await prisma.income.findMany({
       where: { folioId: active.folioId },
       include: { category: true, account: true },

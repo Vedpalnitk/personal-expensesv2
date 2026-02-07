@@ -4,8 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { requireActiveFolio, requireFolioRole } from "@/lib/folio";
 import { getOrCreateUserSettings } from "@/lib/settings";
 import { ensureMetadataBootstrap } from "@/lib/metadata";
-import { ensureStatementData } from "@/lib/statement-seed";
 import { handleApiError } from "@/lib/api";
+import { recordAuditEvent } from "@/lib/audit";
 
 const currencyOptions: Currency[] = ["INR", "USD", "EUR", "GBP", "SGD"];
 
@@ -13,7 +13,6 @@ export async function GET() {
   try {
     const { user, active } = await requireActiveFolio();
     await ensureMetadataBootstrap(user.id, active.folioId);
-    await ensureStatementData(user.id, active.folioId);
     const settings = await getOrCreateUserSettings(user.id);
     const categories = await prisma.transactionCategory.findMany({
       where: { folioId: active.folioId },
@@ -48,6 +47,10 @@ export async function GET() {
           primary: selectedPrimary,
           secondary: selectedSecondary,
         },
+      },
+      setup: {
+        checklistDismissed: settings.setupChecklistDismissed,
+        currencyConfirmed: settings.setupCurrencyConfirmed,
       },
       categories: {
         income: categories
@@ -90,38 +93,77 @@ export async function POST(request: Request) {
     await requireFolioRole(user.id, active.folioId, ["OWNER"]);
     const userId = user.id;
     const payload = await request.json();
-    const currencies = {
-      primary: payload.primaryCurrency as Currency,
-      secondary:
-        typeof payload.secondaryCurrency === "string" && payload.secondaryCurrency.length > 0
-          ? (payload.secondaryCurrency as Currency)
-          : null,
-    };
+    const settings = await getOrCreateUserSettings(userId);
+    const nextPrimary = typeof payload.primaryCurrency === "string" ? (payload.primaryCurrency as Currency) : null;
+    const nextSecondary =
+      typeof payload.secondaryCurrency === "string" && payload.secondaryCurrency.length > 0
+        ? (payload.secondaryCurrency as Currency)
+        : payload.secondaryCurrency === null
+          ? null
+          : null;
     const selectedIds = Array.isArray(payload.selectedCategoryIds)
       ? payload.selectedCategoryIds.filter((value: unknown): value is string => typeof value === "string")
       : null;
-    if (!currencyOptions.includes(currencies.primary)) {
+    if (nextPrimary && !currencyOptions.includes(nextPrimary)) {
       return NextResponse.json({ error: "Invalid currency selection" }, { status: 400 });
     }
-    if (currencies.secondary && !currencyOptions.includes(currencies.secondary)) {
+    if (nextSecondary && !currencyOptions.includes(nextSecondary)) {
       return NextResponse.json({ error: "Invalid currency selection" }, { status: 400 });
     }
-    if (currencies.secondary && currencies.primary === currencies.secondary) {
+    if (nextPrimary && nextSecondary && nextPrimary === nextSecondary) {
       return NextResponse.json({ error: "Currencies must be distinct" }, { status: 400 });
     }
 
-    const settings = await prisma.userSettings.upsert({
+    const updated = await prisma.userSettings.upsert({
       where: { userId: userId },
       update: {
-        primaryCurrency: currencies.primary,
-        secondaryCurrency: currencies.secondary,
+        ...(nextPrimary ? { primaryCurrency: nextPrimary } : {}),
+        ...(payload.secondaryCurrency !== undefined ? { secondaryCurrency: nextSecondary } : {}),
+        ...(typeof payload.setupChecklistDismissed === "boolean"
+          ? { setupChecklistDismissed: payload.setupChecklistDismissed }
+          : {}),
+        ...(typeof payload.setupCurrencyConfirmed === "boolean"
+          ? { setupCurrencyConfirmed: payload.setupCurrencyConfirmed }
+          : {}),
       },
       create: {
         userId,
-        primaryCurrency: currencies.primary,
-        secondaryCurrency: currencies.secondary,
+        primaryCurrency: nextPrimary ?? settings.primaryCurrency,
+        secondaryCurrency: payload.secondaryCurrency !== undefined ? nextSecondary : settings.secondaryCurrency,
+        setupChecklistDismissed: Boolean(payload.setupChecklistDismissed),
+        setupCurrencyConfirmed: Boolean(payload.setupCurrencyConfirmed),
       },
     });
+    if (nextPrimary || payload.secondaryCurrency !== undefined) {
+      await recordAuditEvent({
+        userId,
+        folioId: active.folioId,
+        action: "settings.currency.update",
+        entityType: "userSettings",
+        entityId: updated.id,
+        metadata: { primary: updated.primaryCurrency, secondary: updated.secondaryCurrency },
+      });
+    }
+    if (typeof payload.setupChecklistDismissed === "boolean") {
+      await recordAuditEvent({
+        userId,
+        folioId: active.folioId,
+        action: "settings.checklist.dismiss",
+        entityType: "userSettings",
+        entityId: updated.id,
+        metadata: { dismissed: payload.setupChecklistDismissed },
+      });
+    }
+    if (typeof payload.setupCurrencyConfirmed === "boolean") {
+      await recordAuditEvent({
+        userId,
+        folioId: active.folioId,
+        action: "settings.currency.confirm",
+        entityType: "userSettings",
+        entityId: updated.id,
+        metadata: { confirmed: payload.setupCurrencyConfirmed },
+      });
+    }
     if (selectedIds) {
       await prisma.transactionCategory.updateMany({
         where: { folioId: active.folioId },
@@ -133,11 +175,18 @@ export async function POST(request: Request) {
           data: { isActive: true },
         });
       }
+      await recordAuditEvent({
+        userId,
+        folioId: active.folioId,
+        action: "category.selection.update",
+        entityType: "transactionCategory",
+        metadata: { selectedIds },
+      });
     }
 
     return NextResponse.json({
       success: true,
-      settings,
+      settings: updated,
     });
   } catch (error) {
     console.error("Failed to update metadata", error);

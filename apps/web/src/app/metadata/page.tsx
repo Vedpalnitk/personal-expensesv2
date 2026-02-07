@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Check, ChevronDown, FileUp, Loader2, LogOut, PencilLine, Plus, RefreshCw, Settings, Sparkles, Trash2 } from "lucide-react";
 import { GlassPanel } from "@/components/glass-panel";
 import blueprint from "@/data/category-blueprints.json";
+import { deriveCategoryGroup } from "@/lib/category-groups";
+import { slugify } from "@/lib/slug";
 
 type MetadataCategory = {
   id: string;
@@ -25,14 +27,6 @@ type MetadataAccount = {
   balance?: {
     available: number;
   };
-  recent?: {
-    id: string;
-    amount: number;
-    type: string;
-    description: string;
-    reference?: string | null;
-    postedAt: string;
-  }[];
 };
 
 type MetadataResponse = {
@@ -53,9 +47,18 @@ type MetadataResponse = {
 type IngestionFormState = {
   sourceType: "csv" | "text" | "pdf" | "ofx";
   content: string;
-  accountHint: string;
+  accountId: string;
   currency: string;
   dryRun: boolean;
+};
+
+type IngestionPreviewRow = {
+  date: string;
+  description: string;
+  amount: number;
+  category: "INCOME" | "EXPENSE" | "INVESTMENT";
+  categoryName: string;
+  confidence: number;
 };
 
 type UserRole = "OWNER" | "MEMBER";
@@ -106,9 +109,11 @@ const currencyDescriptions: Record<string, string> = {
   GBP: "British Pound",
   SGD: "Singapore Dollar",
 };
-const PRIMARY_EXPENSE_GROUP = "HOME";
+const resolveAllowedCurrencies = (primary: string, secondary?: string | null) =>
+  secondary && secondary !== primary ? [primary, secondary] : [primary];
+const PRIMARY_EXPENSE_GROUP = "Home";
 const accountCategoryMeta: { key: AccountCategory; label: string; description: string }[] = [
-  { key: "SAVINGS", label: "Savings", description: "Daily-use and emergency accounts" },
+  { key: "SAVINGS", label: "Savings / Checking", description: "Daily-use and emergency accounts" },
   { key: "DEPOSIT", label: "Deposits", description: "Recurring deposits and term deposits" },
   { key: "INVESTMENT", label: "Investments", description: "Brokerage, mutual fund, retirement accounts" },
   { key: "CREDIT_CARD", label: "Credit Cards", description: "Cards to track repayments and statements" },
@@ -129,6 +134,11 @@ function groupCategoriesByGroup(categories: MetadataCategory[]): Map<string, Met
   (blueprint as BlueprintCategory[]).forEach((cat) => {
     blueprintMap.set(cat.key, cat);
   });
+  const blueprintGroups = Array.from(
+    new Set((blueprint as BlueprintCategory[]).filter((cat) => cat.kind === "EXPENSE").map((cat) => cat.group)),
+  );
+  const groupSlugMap = new Map(blueprintGroups.map((group) => [slugify(group), group]));
+  const groupSlugs = Array.from(groupSlugMap.keys()).sort((a, b) => b.length - a.length);
 
   const grouped = new Map<string, MetadataCategory[]>();
 
@@ -149,7 +159,16 @@ function groupCategoriesByGroup(categories: MetadataCategory[]): Map<string, Met
       }
     }
 
-    const group = blueprintCat?.group || "Other";
+    let group = blueprintCat?.group;
+    if (!group && cat.kind === "EXPENSE") {
+      const groupMatch = groupSlugs.find((slug) => cat.slug.startsWith(`expense-${slug}-`));
+      if (groupMatch) {
+        group = groupSlugMap.get(groupMatch);
+      }
+    }
+    if (!group) {
+      group = "Other";
+    }
 
     if (!grouped.has(group)) {
       grouped.set(group, []);
@@ -168,12 +187,14 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [activeFolio, setActiveFolio] = useState<ActiveFolio | null>(null);
   const [metadataData, setMetadataData] = useState<MetadataResponse | null>(null);
-  const [primaryCurrency, setPrimaryCurrency] = useState("INR");
+  const [primaryCurrency, setPrimaryCurrency] = useState("USD");
   const [secondaryCurrency, setSecondaryCurrency] = useState<string | null>(null);
   const [categories, setCategories] = useState<MetadataCategory[]>([]);
   const [draftNames, setDraftNames] = useState<Record<string, string>>({});
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
   const [categoryBusyId, setCategoryBusyId] = useState<string | null>(null);
+  const [newIncomeCategoryName, setNewIncomeCategoryName] = useState("");
+  const [newExpenseCategoryNames, setNewExpenseCategoryNames] = useState<Record<string, string>>({});
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<Set<string>>(new Set());
   const [incomeExpanded, setIncomeExpanded] = useState(true);
   const [expandedExpenseGroups, setExpandedExpenseGroups] = useState<Set<string>>(new Set());
@@ -184,7 +205,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
   const [newAccountForms, setNewAccountForms] = useState<Record<AccountCategory, { name: string; currency: string }>>(() =>
     accountCategoryMeta.reduce(
       (acc, meta) => {
-        acc[meta.key] = { name: "", currency: "INR" };
+        acc[meta.key] = { name: "", currency: "USD" };
         return acc;
       },
       {} as Record<AccountCategory, { name: string; currency: string }>,
@@ -193,12 +214,14 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
   const [ingestionFormState, setIngestionFormState] = useState<IngestionFormState>({
     sourceType: "csv",
     content: "",
-    accountHint: "",
+    accountId: "",
     currency: "",
     dryRun: true,
   });
   const [ingestionSubmitting, setIngestionSubmitting] = useState(false);
   const [ingestionWarnings, setIngestionWarnings] = useState<string[]>([]);
+  const [parsedTransactions, setParsedTransactions] = useState<unknown[]>([]);
+  const [editableTransactions, setEditableTransactions] = useState<IngestionPreviewRow[]>([]);
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
   const [currentRole, setCurrentRole] = useState<UserRole | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -273,7 +296,10 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
             return acc;
           }, {}),
         );
-        const loadedAccounts = payload.accounts ?? [];
+        const allowedCurrencySet = new Set(
+          resolveAllowedCurrencies(payload.currencies.selected.primary, payload.currencies.selected.secondary ?? null),
+        );
+        const loadedAccounts = (payload.accounts ?? []).filter((account) => allowedCurrencySet.has(account.currency));
         setAccounts(loadedAccounts);
         setAccountDrafts(
           loadedAccounts.reduce<Record<string, { name: string; currency: string }>>((acc, account) => {
@@ -288,7 +314,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
           }, {} as Record<AccountCategory, { name: string; currency: string }>),
         );
 
-      } catch (err) {
+      } catch {
         if (!ignore) {
           setError(err instanceof Error ? err.message : "Unable to load metadata");
         }
@@ -313,7 +339,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
       if (Array.isArray(payload?.folios)) {
         setFolios(payload.folios as FolioOption[]);
       }
-    } catch (err) {
+    } catch {
       setError("Unable to load folios.");
     }
   }, []);
@@ -328,7 +354,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
       if (Array.isArray(payload?.members)) {
         setMembers(payload.members as FolioMember[]);
       }
-    } catch (err) {
+    } catch {
       setError("Unable to load members.");
     } finally {
       setMembersLoading(false);
@@ -366,7 +392,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
         throw new Error(payload?.error || "Unable to switch folio.");
       }
       window.location.href = "/";
-    } catch (err) {
+    } catch {
       setError("Unable to switch folio.");
     } finally {
       setFolioSwitching(false);
@@ -393,7 +419,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
       setFolioCreateOpen(false);
       await loadFolios();
       window.location.href = "/";
-    } catch (err) {
+    } catch {
       setError("Unable to create folio.");
     } finally {
       setFolioCreateSubmitting(false);
@@ -422,7 +448,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
       }
       setMemberForm({ name: "", email: "", password: "" });
       await loadMembers();
-    } catch (err) {
+    } catch {
       setError("Unable to invite member.");
     } finally {
       setMemberSubmitting(false);
@@ -443,7 +469,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
         throw new Error(payload?.error || "Unable to update member.");
       }
       window.location.href = "/";
-    } catch (err) {
+    } catch {
       setError("Unable to update member.");
     }
   };
@@ -465,7 +491,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
         throw new Error(payload?.error || "Unable to remove member.");
       }
       await loadMembers();
-    } catch (err) {
+    } catch {
       setError("Unable to remove member.");
     }
   };
@@ -478,6 +504,37 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
     () => categories.filter((category) => category.kind === "EXPENSE"),
     [categories],
   );
+  const expenseGroupOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const ordered: string[] = [];
+    (blueprint as BlueprintCategory[])
+      .filter((category) => category.kind === "EXPENSE")
+      .forEach((category) => {
+        if (seen.has(category.group)) return;
+        seen.add(category.group);
+        ordered.push(category.group);
+      });
+    return ordered;
+  }, []);
+  const expenseGroupSlugMap = useMemo(
+    () => new Map(expenseGroupOptions.map((group) => [slugify(group), group])),
+    [expenseGroupOptions],
+  );
+  const expenseGroupSlugs = useMemo(
+    () => Array.from(expenseGroupSlugMap.keys()).sort((a, b) => b.length - a.length),
+    [expenseGroupSlugMap],
+  );
+  useEffect(() => {
+    setNewExpenseCategoryNames((prev) => {
+      const next = { ...prev };
+      expenseGroupOptions.forEach((group) => {
+        if (typeof next[group] !== "string") {
+          next[group] = "";
+        }
+      });
+      return next;
+    });
+  }, [expenseGroupOptions]);
 
 
   const splitBySelection = useCallback(
@@ -522,11 +579,19 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
       })),
     [accounts],
   );
+  const selectedCurrencyOptions = useMemo(() => {
+    const primary = metadataData?.currencies.selected.primary ?? primaryCurrency ?? "USD";
+    const secondary = metadataData?.currencies.selected.secondary ?? null;
+    return secondary && secondary !== primary ? [primary, secondary] : [primary];
+  }, [metadataData?.currencies.selected.primary, metadataData?.currencies.selected.secondary, primaryCurrency]);
   const ingestionCurrencyOptions = useMemo(
-    () => metadataData?.currencies.available ?? ["INR"],
-    [metadataData?.currencies.available],
+    () => (selectedCurrencyOptions.length ? selectedCurrencyOptions : ["USD"]),
+    [selectedCurrencyOptions],
   );
-  const canSubmitIngestion = ingestionFormState.content.trim().length > 0 && !!ingestionFormState.sourceType;
+  const canSubmitIngestion =
+    ingestionFormState.content.trim().length > 0 &&
+    !!ingestionFormState.sourceType &&
+    !!ingestionFormState.accountId;
 
   useEffect(() => {
     const refreshAccountBalances = async () => {
@@ -535,14 +600,15 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
         if (!response.ok) return;
         const payload = await response.json();
         if (Array.isArray(payload?.accounts)) {
-          setAccounts(payload.accounts);
+          const allowedSet = new Set(selectedCurrencyOptions);
+          setAccounts(payload.accounts.filter((account: MetadataAccount) => allowedSet.has(account.currency)));
         }
       } catch {
         // best-effort; ignore
       }
     };
     void refreshAccountBalances();
-  }, []);
+  }, [selectedCurrencyOptions]);
 
   useEffect(() => {
     setExpandedExpenseGroups((current) => {
@@ -695,7 +761,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
         [category]: { name: "", currency: primaryCurrency },
       }));
       setSuccessMessage("Account added");
-    } catch (err) {
+    } catch {
       setError(err instanceof Error ? err.message : "Failed to create account");
     } finally {
       setAccountBusyId(null);
@@ -742,7 +808,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
       setAccounts((prev) => prev.map((account) => (account.id === accountId ? payload.account : account)));
       setEditingAccountId(null);
       setSuccessMessage("Account updated");
-    } catch (err) {
+    } catch {
       setError(err instanceof Error ? err.message : "Failed to update account");
     } finally {
       setAccountBusyId(null);
@@ -765,7 +831,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
       }
       setAccounts((prev) => prev.filter((account) => account.id !== accountId));
       setSuccessMessage("Account removed");
-    } catch (err) {
+    } catch {
       setError(err instanceof Error ? err.message : "Failed to delete account");
     } finally {
       setAccountBusyId(null);
@@ -798,9 +864,24 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
       if (payload?.warnings?.length) {
         setIngestionWarnings(payload.warnings as string[]);
       }
+      // Show parsed transactions in the content area for dry runs (pipe-delimited format)
+      if (ingestionFormState.dryRun && payload?.transactions?.length) {
+        const transactions = payload.transactions as IngestionPreviewRow[];
+        setParsedTransactions(transactions);
+        setEditableTransactions(
+          transactions.map((txn) => ({
+            ...txn,
+            date: txn.date.split("T")[0] ?? txn.date,
+          })),
+        );
+      } else if (!ingestionFormState.dryRun) {
+        // Clear parsed transactions after successful save
+        setParsedTransactions([]);
+        setEditableTransactions([]);
+      }
       setSuccessMessage(
         ingestionFormState.dryRun
-          ? "Dry run complete. Review warnings and rerun to persist."
+          ? `Dry run complete. ${payload?.createdCount ?? 0} transactions parsed. Review and rerun to persist.`
           : `Statement ingested: ${payload?.createdCount ?? 0} records processed`,
       );
       const refresh = await fetch("/api/metadata", { cache: "no-store" });
@@ -814,9 +895,12 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
         setSelectedCategoryIds(
           new Set(loadedCategories.filter((category) => category.isActive).map((category) => category.id)),
         );
-        setAccounts(refreshed.accounts ?? []);
+        const allowedSet = new Set(
+          resolveAllowedCurrencies(refreshed.currencies.selected.primary, refreshed.currencies.selected.secondary ?? null),
+        );
+        setAccounts((refreshed.accounts ?? []).filter((account) => allowedSet.has(account.currency)));
       }
-    } catch (err) {
+    } catch {
       setError(err instanceof Error ? err.message : "Failed to ingest statement");
     } finally {
       setIngestionSubmitting(false);
@@ -852,7 +936,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
               value={draft.currency}
               onChange={(event) => handleAccountDraftChange(account.id, "currency", event.target.value)}
             >
-              {metadataData?.currencies.available.map((currency) => (
+              {selectedCurrencyOptions.map((currency) => (
                 <option key={currency} value={currency} className="bg-slate-900">
                   {currency} · {currencyDescriptions[currency] ?? ""}
                 </option>
@@ -907,24 +991,6 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
                 </button>
               </div>
             </div>
-            {account.recent && account.recent.length > 0 && (
-              <div className="space-y-1 rounded-xl border border-white/5 bg-white/5 p-2 text-xs text-slate-200">
-                <div className="flex items-center justify-between">
-                  <span className="uppercase tracking-[0.3em] text-slate-300">Recent</span>
-                </div>
-                {account.recent.map((tx) => (
-                  <div key={tx.id} className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="font-semibold text-white">
-                        {tx.amount >= 0 ? "+" : ""}
-                        {tx.amount.toLocaleString()} · {new Date(tx.postedAt).toISOString().slice(0, 10)}
-                      </p>
-                      <p className="text-[11px] text-slate-300">{tx.description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         )}
       </div>
@@ -976,10 +1042,60 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
         })),
       );
       setSuccessMessage("Metadata updated successfully");
-    } catch (err) {
+    } catch {
       setError(err instanceof Error ? err.message : "Failed to save settings");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const normalizeCategoryName = useCallback((value: string) => value.trim().toLowerCase(), []);
+  const handleCreateCategory = async (kind: "INCOME" | "EXPENSE", name: string, group?: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      setError("Category name is required");
+      return;
+    }
+    const normalized = normalizeCategoryName(trimmed);
+    const duplicate = categories.some((category) => {
+      if (category.kind !== kind) return false;
+      if (normalizeCategoryName(category.name) !== normalized) return false;
+      if (kind !== "EXPENSE") return true;
+      const slugGroup = expenseGroupSlugs.find((slug) => category.slug.startsWith(`expense-${slug}-`));
+      const resolvedGroup = slugGroup ? expenseGroupSlugMap.get(slugGroup) : "Other";
+      return resolvedGroup === (group ?? "Other");
+    });
+    if (duplicate) {
+      setError("That category already exists.");
+      return;
+    }
+    const busyKey = `create-${kind}-${group ?? "income"}`;
+    setCategoryBusyId(busyKey);
+    setError(null);
+    setSuccessMessage("");
+    try {
+      const response = await fetch("/api/metadata/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: trimmed, kind, group }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(payload?.error ?? "Failed to create category");
+      }
+      setCategories((prev) => [...prev, payload.category]);
+      setDraftNames((prev) => ({ ...prev, [payload.category.id]: payload.category.name }));
+      setSelectedCategoryIds((prev) => new Set(prev).add(payload.category.id));
+      setSuccessMessage(`${payload.category.name} added`);
+      if (kind === "INCOME") {
+        setNewIncomeCategoryName("");
+      } else if (group) {
+        setNewExpenseCategoryNames((prev) => ({ ...prev, [group]: "" }));
+      }
+    } catch {
+      setError(err instanceof Error ? err.message : "Failed to create category");
+    } finally {
+      setCategoryBusyId(null);
     }
   };
 
@@ -1004,7 +1120,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
       setDraftNames((prev) => ({ ...prev, [id]: payload.category.name }));
       setSuccessMessage("Category renamed");
       setEditingCategoryId(null);
-    } catch (err) {
+    } catch {
       setError(err instanceof Error ? err.message : "Failed to update category");
     } finally {
       setCategoryBusyId(null);
@@ -1453,6 +1569,82 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
             submitting={ingestionSubmitting}
             warnings={ingestionWarnings}
             onSubmit={submitIngestion}
+            onApprove={async () => {
+              if (!ingestionFormState.accountId) {
+                setError("Select an account to save this statement.");
+                return;
+              }
+              if (!ingestionFormState.content.trim()) {
+                setError("Statement content is empty. Please ingest a statement first.");
+                return;
+              }
+              setIngestionSubmitting(true);
+              setError(null);
+              try {
+                const editedPayload = editableTransactions.map((txn) => ({
+                  date: txn.date,
+                  description: txn.description,
+                  amount: txn.amount,
+                  category: txn.category,
+                  categoryName: txn.categoryName,
+                  currency: ingestionFormState.currency || undefined,
+                }));
+                const response = await fetch("/api/imports", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    ...ingestionFormState,
+                    transactions: editedPayload.length ? editedPayload : undefined,
+                    dryRun: false,
+                    currency: ingestionFormState.currency || undefined,
+                  }),
+                });
+                const payload = await response.json().catch(() => null);
+                if (!response.ok) {
+                  throw new Error(payload?.error || "Failed to save transactions");
+                }
+                setParsedTransactions([]);
+                setEditableTransactions([]);
+                setIngestionFormState((prev) => ({ ...prev, content: "" }));
+                setSuccessMessage(`Statement saved: ${payload?.createdCount ?? 0} transactions created`);
+                const refresh = await fetch("/api/metadata", { cache: "no-store" });
+                if (refresh.ok) {
+                  const refreshed = await refresh.json();
+                  setMetadataData(refreshed);
+                  const allowedSet = new Set(
+                    resolveAllowedCurrencies(
+                      refreshed.currencies.selected.primary,
+                      refreshed.currencies.selected.secondary ?? null,
+                    ),
+                  );
+                  setAccounts((refreshed.accounts ?? []).filter((account: MetadataAccount) => allowedSet.has(account.currency)));
+                }
+              } catch {
+                setError(err instanceof Error ? err.message : "Failed to save transactions");
+              } finally {
+                setIngestionSubmitting(false);
+              }
+            }}
+            onReset={() => {
+              setIngestionFormState({
+                sourceType: "csv",
+                content: "",
+                accountId: "",
+                currency: "",
+                dryRun: true,
+              });
+              setIngestionWarnings([]);
+              setParsedTransactions([]);
+              setEditableTransactions([]);
+              setSuccessMessage("");
+              setError(null);
+            }}
+            hasParsedTransactions={parsedTransactions.length > 0}
+            editableTransactions={editableTransactions}
+            onEditableChange={setEditableTransactions}
+            accounts={accounts}
+            activeIncomeCategories={incomeSplit.active}
+            activeExpenseCategories={expenseCategories.filter((category) => selectedCategoryIds.has(category.id))}
           />
         )}
 
@@ -1496,7 +1688,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
                       value={newAccountForms[key].currency}
                       onChange={(event) => handleNewAccountFormChange(key, "currency", event.target.value)}
                     >
-                      {metadataData?.currencies.available.map((currency) => (
+                      {selectedCurrencyOptions.map((currency) => (
                         <option key={currency} value={currency} className="bg-slate-900">
                           {currency} · {currencyDescriptions[currency] ?? ""}
                         </option>
@@ -1538,6 +1730,31 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
             </div>
             {incomeExpanded && (
               <>
+                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="flex-1">
+                    <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Add income category</p>
+                    <input
+                      type="text"
+                      value={newIncomeCategoryName}
+                      onChange={(event) => setNewIncomeCategoryName(event.target.value)}
+                      placeholder="e.g., Freelance, Transfers"
+                      className="mt-2 w-full rounded-2xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCreateCategory("INCOME", newIncomeCategoryName)}
+                    disabled={categoryBusyId === "create-INCOME-income"}
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-slate-900 disabled:opacity-60"
+                  >
+                    {categoryBusyId === "create-INCOME-income" ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Plus className="h-3.5 w-3.5" />
+                    )}
+                    Add category
+                  </button>
+                </div>
                 <div className="flex flex-wrap gap-3 text-xs text-slate-300">
                   <span className="rounded-full border border-emerald-400/40 px-3 py-1 text-emerald-200">
                     Active: {incomeSplit.active.length}
@@ -1635,7 +1852,35 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
                       />
                     </button>
                     {isExpanded && (
-                      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                      <div className="mt-4 space-y-4">
+                        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                          <div className="flex-1">
+                            <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Add category</p>
+                            <input
+                              type="text"
+                              value={newExpenseCategoryNames[group] ?? ""}
+                              onChange={(event) =>
+                                setNewExpenseCategoryNames((prev) => ({ ...prev, [group]: event.target.value }))
+                              }
+                              placeholder={`e.g., ${group === "Transport" ? "EV charging" : "New category"}`}
+                              className="mt-2 w-full rounded-2xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleCreateCategory("EXPENSE", newExpenseCategoryNames[group] ?? "", group)}
+                            disabled={categoryBusyId === `create-EXPENSE-${group}` || !newExpenseCategoryNames[group]?.trim()}
+                            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-slate-900 disabled:opacity-60"
+                          >
+                            {categoryBusyId === `create-EXPENSE-${group}` ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Plus className="h-3.5 w-3.5" />
+                            )}
+                            Add to {group}
+                          </button>
+                        </div>
+                        <div className="grid gap-4 lg:grid-cols-2">
                         <div className="space-y-2">
                           <div className="flex items-center justify-between text-xs uppercase tracking-[0.3em] text-slate-400">
                             <span>Active</span>
@@ -1665,6 +1910,7 @@ export function MetadataView({ embedded = false }: { embedded?: boolean }) {
                           </div>
                         </div>
                       </div>
+                      </div>
                     )}
                   </div>
                 );
@@ -1690,6 +1936,14 @@ type IngestionPanelSectionProps = {
   submitting: boolean;
   warnings: string[];
   onSubmit: () => void;
+  onApprove: () => void;
+  onReset: () => void;
+  hasParsedTransactions: boolean;
+  editableTransactions: IngestionPreviewRow[];
+  onEditableChange: React.Dispatch<React.SetStateAction<IngestionPreviewRow[]>>;
+  accounts: MetadataAccount[];
+  activeIncomeCategories: MetadataCategory[];
+  activeExpenseCategories: MetadataCategory[];
 };
 
 function IngestionPanelSection({
@@ -1700,7 +1954,137 @@ function IngestionPanelSection({
   submitting,
   warnings,
   onSubmit,
+  onApprove,
+  onReset,
+  hasParsedTransactions,
+  editableTransactions,
+  onEditableChange,
+  accounts,
+  activeIncomeCategories,
+  activeExpenseCategories,
 }: IngestionPanelSectionProps) {
+  const [showRawContent, setShowRawContent] = useState(false);
+  const [selectedAccountCategory, setSelectedAccountCategory] = useState<AccountCategory | "">("");
+  const [expenseGroupFilter, setExpenseGroupFilter] = useState("all");
+  const [categorySearch, setCategorySearch] = useState("");
+  const [selectedRows, setSelectedRows] = useState<Set<number>>(new Set());
+  const [bulkCategoryType, setBulkCategoryType] = useState<IngestionPreviewRow["category"]>("EXPENSE");
+  const [bulkCategoryName, setBulkCategoryName] = useState("");
+  const [recentIncomeCategories, setRecentIncomeCategories] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    const stored = window.localStorage.getItem("sparrow:ingestion-recent-income");
+    if (!stored) return [];
+    try {
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
+    } catch {
+      return [];
+    }
+  });
+  const [recentExpenseCategories, setRecentExpenseCategories] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    const stored = window.localStorage.getItem("sparrow:ingestion-recent-expense");
+    if (!stored) return [];
+    try {
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
+    } catch {
+      return [];
+    }
+  });
+  const incomeCategoryOptions = useMemo(() => {
+    const names = activeIncomeCategories.map((category) => category.name);
+    if (!names.includes("Other income")) {
+      names.push("Other income");
+    }
+    return names.sort((a, b) => a.localeCompare(b));
+  }, [activeIncomeCategories]);
+  const expenseCategoriesWithGroup = useMemo(
+    () =>
+      activeExpenseCategories.map((category) => ({
+        ...category,
+        group: category.group ?? deriveCategoryGroup(category.slug),
+      })),
+    [activeExpenseCategories],
+  );
+  const expenseGroupOptions = useMemo(() => {
+    const groups = new Set<string>();
+    expenseCategoriesWithGroup.forEach((category) => {
+      groups.add(category.group ?? "Other");
+    });
+    return ["all", ...Array.from(groups).sort((a, b) => a.localeCompare(b))];
+  }, [expenseCategoriesWithGroup]);
+  const expenseCategoryOptions = useMemo(() => {
+    const names = expenseCategoriesWithGroup
+      .filter((category) => expenseGroupFilter === "all" || category.group === expenseGroupFilter)
+      .map((category) => category.name);
+    if (!names.includes("Other")) {
+      names.push("Other");
+    }
+    return names.sort((a, b) => a.localeCompare(b));
+  }, [expenseCategoriesWithGroup, expenseGroupFilter]);
+  const searchToken = categorySearch.trim().toLowerCase();
+  const filteredIncomeOptions = useMemo(() => {
+    if (!searchToken) return incomeCategoryOptions;
+    return incomeCategoryOptions.filter((name) => name.toLowerCase().includes(searchToken));
+  }, [incomeCategoryOptions, searchToken]);
+  const filteredExpenseOptions = useMemo(() => {
+    if (!searchToken) return expenseCategoryOptions;
+    return expenseCategoryOptions.filter((name) => name.toLowerCase().includes(searchToken));
+  }, [expenseCategoryOptions, searchToken]);
+  const resolvedIncomeOptions = filteredIncomeOptions.length ? filteredIncomeOptions : incomeCategoryOptions;
+  const resolvedExpenseOptions = filteredExpenseOptions.length ? filteredExpenseOptions : expenseCategoryOptions;
+  const rememberCategory = (kind: IngestionPreviewRow["category"], name: string) => {
+    if (!name) return;
+    if (kind === "INCOME") {
+      setRecentIncomeCategories((prev) => {
+        const next = [name, ...prev.filter((item) => item !== name)].slice(0, 6);
+        window.localStorage.setItem("sparrow:ingestion-recent-income", JSON.stringify(next));
+        return next;
+      });
+    }
+    if (kind === "EXPENSE") {
+      setRecentExpenseCategories((prev) => {
+        const next = [name, ...prev.filter((item) => item !== name)].slice(0, 6);
+        window.localStorage.setItem("sparrow:ingestion-recent-expense", JSON.stringify(next));
+        return next;
+      });
+    }
+  };
+  const mergedIncomeOptions = [
+    ...recentIncomeCategories.filter((name) => resolvedIncomeOptions.includes(name)),
+    ...resolvedIncomeOptions.filter((name) => !recentIncomeCategories.includes(name)),
+  ];
+  const mergedExpenseOptions = [
+    ...recentExpenseCategories.filter((name) => resolvedExpenseOptions.includes(name)),
+    ...resolvedExpenseOptions.filter((name) => !recentExpenseCategories.includes(name)),
+  ];
+  const defaultBulkCategoryName =
+    bulkCategoryType === "INCOME"
+      ? resolvedIncomeOptions[0] ?? "Other income"
+      : bulkCategoryType === "EXPENSE"
+        ? resolvedExpenseOptions[0] ?? "Other"
+        : "Investment";
+  const resolvedBulkCategoryName =
+    bulkCategoryType === "INVESTMENT"
+      ? "Investment"
+      : bulkCategoryName ||
+        defaultBulkCategoryName;
+  const safeSelectedRows = useMemo(
+    () => new Set([...selectedRows].filter((index) => index < editableTransactions.length)),
+    [editableTransactions.length, selectedRows],
+  );
+  const resolvedAccountCategory = useMemo(() => {
+    if (form.accountId) {
+      const selected = accounts.find((account) => account.id === form.accountId);
+      return selected?.category ?? selectedAccountCategory;
+    }
+    return selectedAccountCategory || accounts[0]?.category || "";
+  }, [accounts, form.accountId, selectedAccountCategory]);
+  const filteredAccounts = useMemo(
+    () => (resolvedAccountCategory ? accounts.filter((account) => account.category === resolvedAccountCategory) : accounts),
+    [accounts, resolvedAccountCategory],
+  );
   const handleFileChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
@@ -1747,7 +2131,7 @@ function IngestionPanelSection({
       subtitle="Paste CSV/text/PDF statements to classify with the LLM and create accounts"
     >
       <div className="space-y-4">
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-3">
           <label className="flex flex-col gap-2 text-sm text-white">
             <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Source type</span>
             <select
@@ -1764,34 +2148,61 @@ function IngestionPanelSection({
             </select>
           </label>
           <label className="flex flex-col gap-2 text-sm text-white">
-            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account hint</span>
-            <input
-              className="rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-white placeholder:text-slate-400"
-              placeholder="e.g., HDFC Savings"
-              value={form.accountHint}
-              onChange={(event) => setForm((prev) => ({ ...prev, accountHint: event.target.value }))}
-            />
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account type *</span>
+            <select
+              className="rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-white"
+              value={resolvedAccountCategory}
+              onChange={(event) => {
+                setSelectedAccountCategory(event.target.value as AccountCategory);
+                setForm((prev) => ({ ...prev, accountId: "" }));
+              }}
+            >
+              {accountCategoryMeta.map((meta) => (
+                <option key={meta.key} value={meta.key} className="bg-slate-900">
+                  {meta.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-2 text-sm text-white">
+            <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Account *</span>
+            <select
+              className="rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-white"
+              value={form.accountId}
+              onChange={(event) => setForm((prev) => ({ ...prev, accountId: event.target.value }))}
+            >
+              <option value="">
+                {filteredAccounts.length ? "Select account" : "No accounts in this type"}
+              </option>
+              {filteredAccounts.map((account) => (
+                <option key={account.id} value={account.id} className="bg-slate-900">
+                  {account.name} · {account.currency}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
         <label className="flex flex-col gap-2 text-sm text-white">
           <span className="text-xs uppercase tracking-[0.3em] text-slate-300">Statement content</span>
-          <textarea
-            className="min-h-[140px] rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-sm text-white placeholder:text-slate-400"
-            placeholder="Paste CSV or text rows: date,description,amount,reference"
-            value={form.content}
-            onChange={(event) => setForm((prev) => ({ ...prev, content: event.target.value }))}
-          />
+          {editableTransactions.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowRawContent((prev) => !prev)}
+              className="w-fit rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-slate-300 hover:border-white/40"
+            >
+              {showRawContent ? "Hide raw statement" : "Show raw statement"}
+            </button>
+          )}
+          {(showRawContent || editableTransactions.length === 0) && (
+            <textarea
+              className="min-h-[140px] rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-sm text-white placeholder:text-slate-400"
+              placeholder="Paste CSV or text rows: date,description,amount,reference"
+              value={form.content}
+              onChange={(event) => setForm((prev) => ({ ...prev, content: event.target.value }))}
+            />
+          )}
         </label>
         <div className="flex flex-wrap items-center gap-3 text-sm text-white">
-          <label className="flex items-center gap-2 text-slate-200">
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-cyan-400"
-              checked={form.dryRun}
-              onChange={(event) => setForm((prev) => ({ ...prev, dryRun: event.target.checked }))}
-            />
-            Dry run (no writes)
-          </label>
           <label className="flex items-center gap-2 text-slate-200">
             <span>Currency</span>
             <select
@@ -1807,15 +2218,23 @@ function IngestionPanelSection({
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-2 text-slate-200">
+          <div className="flex items-center gap-2 text-slate-200">
             <input
+              id="ingestion-file-input"
               type="file"
               accept=".csv,.txt,.pdf,text/plain,application/pdf"
-              className="text-xs"
+              className="sr-only"
               onChange={handleFileChange}
             />
-            <span className="text-xs text-slate-300">Load file (CSV/text/PDF)</span>
-          </label>
+            <label
+              htmlFor="ingestion-file-input"
+              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white transition hover:border-white/60"
+            >
+              <FileUp className="h-3.5 w-3.5" />
+              Load file
+            </label>
+            <span className="text-xs text-slate-300">CSV/text/PDF</span>
+          </div>
           <button
             type="button"
             onClick={onSubmit}
@@ -1823,7 +2242,28 @@ function IngestionPanelSection({
             className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-            {form.dryRun ? "Test ingest" : "Ingest & save"}
+            Ingest
+          </button>
+          {hasParsedTransactions && (
+            <button
+              type="button"
+              onClick={onApprove}
+              disabled={submitting}
+              className="inline-flex items-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-100 transition hover:border-emerald-400 hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Check className="h-4 w-4" />
+              Approve & Save
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onReset}
+            disabled={submitting}
+            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:border-red-400/60 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-60"
+            title="Clear form for new upload"
+          >
+            <Trash2 className="h-4 w-4" />
+            Clear
           </button>
         </div>
         {warnings.length > 0 && (
@@ -1834,6 +2274,285 @@ function IngestionPanelSection({
                 <li key={`${warning}-${index}`}>{warning}</li>
               ))}
             </ul>
+          </div>
+        )}
+        {editableTransactions.length > 0 && (
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Edit parsed rows</p>
+                <p className="text-[10px] uppercase tracking-[0.3em] text-slate-500">
+                  Selected {safeSelectedRows.size}/{editableTransactions.length}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-200">
+                <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                  <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Group</span>
+                  <select
+                    value={expenseGroupFilter}
+                    onChange={(event) => setExpenseGroupFilter(event.target.value)}
+                    className="bg-transparent text-white focus:outline-none"
+                  >
+                    {expenseGroupOptions.map((group) => (
+                      <option key={group} value={group} className="bg-slate-900">
+                        {group === "all" ? "All" : group}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                  <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Search</span>
+                  <input
+                    value={categorySearch}
+                    onChange={(event) => setCategorySearch(event.target.value)}
+                    placeholder="Groceries"
+                    className="w-32 bg-transparent text-white placeholder:text-slate-500 focus:outline-none"
+                  />
+                </label>
+                <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                  <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Apply</span>
+                  <select
+                    value={bulkCategoryType}
+                    onChange={(event) => {
+                      const nextType = event.target.value as IngestionPreviewRow["category"];
+                      setBulkCategoryType(nextType);
+                      if (nextType === "INCOME") {
+                        setBulkCategoryName(resolvedIncomeOptions[0] ?? "Other income");
+                      } else if (nextType === "EXPENSE") {
+                        setBulkCategoryName(resolvedExpenseOptions[0] ?? "Other");
+                      } else {
+                        setBulkCategoryName("Investment");
+                      }
+                    }}
+                    className="bg-transparent text-white focus:outline-none"
+                  >
+                    <option value="INCOME">Income</option>
+                    <option value="EXPENSE">Expense</option>
+                    <option value="INVESTMENT">Investment</option>
+                  </select>
+                </label>
+                {bulkCategoryType !== "INVESTMENT" && (
+                  <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                    <span className="uppercase tracking-[0.3em] text-[10px] text-slate-400">Category</span>
+                    <select
+                      value={resolvedBulkCategoryName}
+                      onChange={(event) => setBulkCategoryName(event.target.value)}
+                      className="bg-transparent text-white focus:outline-none"
+                    >
+                      {(bulkCategoryType === "INCOME" ? resolvedIncomeOptions : resolvedExpenseOptions).map((name) => (
+                        <option key={name} value={name} className="bg-slate-900">
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                  <button
+                  type="button"
+                  onClick={() => {
+                    if (!safeSelectedRows.size) return;
+                    onEditableChange((prev) =>
+                      prev.map((row, index) =>
+                        safeSelectedRows.has(index)
+                          ? {
+                              ...row,
+                              category: bulkCategoryType,
+                              categoryName:
+                                bulkCategoryType === "INCOME"
+                                  ? resolvedBulkCategoryName
+                                  : bulkCategoryType === "EXPENSE"
+                                    ? resolvedBulkCategoryName
+                                    : "Investment",
+                            }
+                          : row,
+                      ),
+                    );
+                    setSelectedRows(new Set());
+                  }}
+                  className="rounded-full border border-emerald-300/40 bg-emerald-400/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-emerald-100 hover:border-emerald-200 disabled:opacity-60"
+                  disabled={!safeSelectedRows.size}
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
+            <div className="mt-3 max-h-72 overflow-auto">
+              <table className="min-w-full text-left text-xs text-slate-200">
+                <thead className="sticky top-0 bg-slate-900/80 text-[10px] uppercase tracking-[0.3em] text-slate-400">
+                  <tr>
+                    <th className="px-3 py-2">
+                      <input
+                        type="checkbox"
+                        checked={safeSelectedRows.size > 0 && safeSelectedRows.size === editableTransactions.length}
+                        onChange={(event) => {
+                          if (event.target.checked) {
+                            setSelectedRows(new Set(editableTransactions.map((_, index) => index)));
+                          } else {
+                            setSelectedRows(new Set());
+                          }
+                        }}
+                        className="h-3.5 w-3.5 rounded border-white/40 bg-white/10"
+                      />
+                    </th>
+                    <th className="px-3 py-2">Date</th>
+                    <th className="px-3 py-2">Description</th>
+                    <th className="px-3 py-2">Amount</th>
+                    <th className="px-3 py-2">Category</th>
+                    <th className="px-3 py-2">Confidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {editableTransactions.map((txn, index) => (
+                    <tr key={`${txn.date}-${txn.description}-${index}`} className="border-t border-white/5">
+                      <td className="px-3 py-2">
+                        <input
+                          type="checkbox"
+                          checked={safeSelectedRows.has(index)}
+                          onChange={(event) =>
+                            setSelectedRows((prev) => {
+                              const next = new Set(prev);
+                              if (event.target.checked) {
+                                next.add(index);
+                              } else {
+                                next.delete(index);
+                              }
+                              return next;
+                            })
+                          }
+                          className="h-3.5 w-3.5 rounded border-white/40 bg-white/10"
+                        />
+                      </td>
+                      <td className="px-3 py-2">
+                        <input
+                          type="date"
+                          value={txn.date}
+                          onChange={(event) =>
+                            onEditableChange((prev) =>
+                              prev.map((row, i) => (i === index ? { ...row, date: event.target.value } : row)),
+                            )
+                          }
+                          className="w-full rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-xs text-white"
+                        />
+                      </td>
+                      <td className="px-3 py-2">
+                        <input
+                          type="text"
+                          value={txn.description}
+                          onChange={(event) =>
+                            onEditableChange((prev) =>
+                              prev.map((row, i) =>
+                                i === index ? { ...row, description: event.target.value } : row,
+                              ),
+                            )
+                          }
+                          className="w-full rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-xs text-white"
+                        />
+                      </td>
+                      <td className="px-3 py-2">
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={Number.isFinite(txn.amount) ? txn.amount : ""}
+                          onChange={(event) =>
+                            onEditableChange((prev) =>
+                              prev.map((row, i) =>
+                                i === index
+                                  ? { ...row, amount: Number(event.target.value || 0) }
+                                  : row,
+                              ),
+                            )
+                          }
+                          className="w-28 rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-xs text-white"
+                        />
+                      </td>
+                      <td className="px-3 py-2">
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={txn.category}
+                            onChange={(event) =>
+                              onEditableChange((prev) =>
+                                prev.map((row, i) =>
+                                  i === index
+                                    ? {
+                                        ...row,
+                                        category: event.target.value as IngestionPreviewRow["category"],
+                                        categoryName:
+                                          event.target.value === "INCOME"
+                                            ? resolvedIncomeOptions[0] ?? "Other income"
+                                            : event.target.value === "EXPENSE"
+                                              ? resolvedExpenseOptions[0] ?? "Other"
+                                              : "Investment",
+                                      }
+                                    : row,
+                                ),
+                              )
+                            }
+                            className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[10px] text-white"
+                          >
+                            <option value="INCOME">Income</option>
+                            <option value="EXPENSE">Expense</option>
+                            <option value="INVESTMENT">Investment</option>
+                          </select>
+                          {txn.category === "INCOME" && (
+                            <select
+                              value={txn.categoryName}
+                              onChange={(event) =>
+                                onEditableChange((prev) => {
+                                  const next = prev.map((row, i) =>
+                                    i === index ? { ...row, categoryName: event.target.value } : row,
+                                  );
+                                  rememberCategory("INCOME", event.target.value);
+                                  return next;
+                                })
+                              }
+                              className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[10px] text-white"
+                            >
+                              {mergedIncomeOptions.map((name) => (
+                                <option key={name} value={name} className="bg-slate-900">
+                                  {name}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          {txn.category === "EXPENSE" && (
+                            <select
+                              value={txn.categoryName}
+                              onChange={(event) =>
+                                onEditableChange((prev) => {
+                                  const next = prev.map((row, i) =>
+                                    i === index ? { ...row, categoryName: event.target.value } : row,
+                                  );
+                                  rememberCategory("EXPENSE", event.target.value);
+                                  return next;
+                                })
+                              }
+                              className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[10px] text-white"
+                            >
+                              {mergedExpenseOptions.map((name) => (
+                                <option key={name} value={name} className="bg-slate-900">
+                                  {name}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          {txn.category === "INVESTMENT" && (
+                            <span className="text-[10px] uppercase tracking-[0.3em] text-slate-400">
+                              Investment
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 text-[11px] text-slate-400">
+                        {Math.round(txn.confidence * 100)}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-[11px] text-slate-400">
+              Edits apply to date, description, amount, and category assignment.
+            </p>
           </div>
         )}
       </div>

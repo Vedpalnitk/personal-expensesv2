@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { loginAsSeedUser } from "./utils/auth";
 
 const formatUniqueLabel = (prefix: string) => `${prefix} ${Date.now()}`;
 
 test.describe("Dashboard smoke tests", () => {
   test("renders primary widgets", async ({ page }) => {
+    await loginAsSeedUser(page);
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Live Snapshot" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Total expense summary" })).toBeVisible();
@@ -15,6 +17,7 @@ test.describe("Dashboard smoke tests", () => {
   test("allows adding a new expense and listing it", async ({ page }) => {
     const expenseLabel = formatUniqueLabel("Playwright expense");
 
+    await loginAsSeedUser(page);
     await page.goto("/");
     await page.getByRole("button", { name: "+ Expense" }).click();
     await page.getByPlaceholder("Short summary").fill(expenseLabel);

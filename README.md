@@ -2,6 +2,11 @@
 
 Glassmorphic private console for tracking household expenses, income, transfers, goals, and vendor payables. Built with the Next.js App Router, Tailwind v4, Prisma, and PostgreSQL so it can stay on your machine and still be shared securely through Cloudflare Tunnel.
 
+## Mobile Status
+- `apps/android`: archived legacy codebase (see `apps/android/ARCHIVED.md`)
+- `apps/ios`: archived legacy codebase (see `apps/ios/ARCHIVED.md`)
+- New iOS-native rebuild plan: `docs/ios-native-liquid-glass-plan.md`
+
 ## Stack
 - Next.js 16 (App Router) + React 19 UI with Tailwind CSS v4
 - Prisma ORM targeting PostgreSQL 16 with dedicated DB `personal_expense_v2`
@@ -12,7 +17,7 @@ Glassmorphic private console for tracking household expenses, income, transfers,
 ## AI ingestion & insights (experimental)
 - LLM defaults: `AI_MODEL_PRIMARY=claude-3.5-sonnet`, `AI_MODEL_FALLBACK=gpt-4o`, `AI_PROVIDER_BASE_URL=https://api.anthropic.com`
 - Auth: set `AI_API_KEY` for Anthropic/OpenAI-compatible providers; without it the classifier falls back to heuristics.
-- Endpoint: `POST /api/imports` with `{ sourceType: "pdf"|"csv"|"ofx"|"text", content, accountHint?, currency?, dryRun? }` (defaults to dry-run).
+- Endpoint: `POST /api/imports` with `{ sourceType: "pdf"|"csv"|"ofx"|"text", content, accountId?, currency?, dryRun?, transactions? }` (defaults to dry-run).
 - Pipeline: parse statement (CSV/text supported; PDF tailored for Chase checking/credit and ICICI exports; OFX still pending) → map to an account → classify transactions (income/expense/investment) via LLM (with schema validation and fallback to heuristics) → persist to expenses/income + ledger/account transactions and refresh metadata. Investments record as ledger + account transactions today.
 - Smart Insights panel on the dashboard reads from derived insights; will switch to LLM outputs after ingestion completes.
 
@@ -45,7 +50,7 @@ Point `DATABASE_URL` at your local or managed Postgres instance.
 
 ## Metadata & Categories
 - Visit `/metadata` to manage currencies and income/expense taxonomy.
-- Source taxonomy lives in `docs/Home Expenses.xlsx`; regenerate with `npm run sync:categories` (runs `scripts/extract_categories.py`) to refresh `src/data/category-blueprints.json`.
+- Source taxonomy lives in `apps/web/docs/Home Expenses.xlsx`; regenerate with `npm run sync:categories` (runs `scripts/extract_categories.py`) to refresh `apps/web/src/data/category-blueprints.json`.
 
 ## Database Model (Prisma)
 - `User` + `UserSettings` (currency preferences)

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { Prisma, VendorPaymentStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireActiveFolio } from "@/lib/folio";
-import { ensureStatementData } from "@/lib/statement-seed";
 import { handleApiError } from "@/lib/api";
 
 type VendorPaymentWithAccount = Prisma.VendorPaymentGetPayload<{ include: { account: true } }>;
@@ -27,8 +26,7 @@ const mapVendorPayment = (payment: VendorPaymentWithAccount | null) => {
 
 export async function GET() {
   try {
-    const { user, active } = await requireActiveFolio();
-    await ensureStatementData(user.id, active.folioId);
+    const { active } = await requireActiveFolio();
     const vendorPayments = await prisma.vendorPayment.findMany({
       where: { folioId: active.folioId },
       orderBy: { invoiceDate: "desc" },
@@ -56,7 +54,7 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
-    const { user, active } = await requireActiveFolio();
+    const { active } = await requireActiveFolio();
     let accountIdToUse: string | undefined;
     if (accountId) {
       const account = await prisma.userAccount.findFirst({ where: { id: accountId, folioId: active.folioId } });

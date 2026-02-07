@@ -1,16 +1,23 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireActiveFolio, requireFolioRole } from "@/lib/folio";
+import { getOrCreateUserSettings } from "@/lib/settings";
 import { AccountCategory, Currency, type AccountTransactionType } from "@/generated/prisma/client";
-import { ensureStatementData } from "@/lib/statement-seed";
 import { handleApiError } from "@/lib/api";
+import { recordAuditEvent } from "@/lib/audit";
 
 const debitTypes: AccountTransactionType[] = ["DEBIT", "TRANSFER_OUT"];
 
+const resolveAllowedCurrencies = async (userId: string) => {
+  const settings = await getOrCreateUserSettings(userId);
+  const primary = settings.primaryCurrency;
+  const secondary = settings.secondaryCurrency;
+  return secondary && secondary !== primary ? [primary, secondary] : [primary];
+};
+
 export async function GET() {
   try {
-    const { user, active } = await requireActiveFolio();
-    await ensureStatementData(user.id, active.folioId);
+    const { active } = await requireActiveFolio();
 
     const [accounts, transactions] = await Promise.all([
       prisma.userAccount.findMany({
@@ -19,15 +26,10 @@ export async function GET() {
       }),
       prisma.accountTransaction.findMany({
         where: { folioId: active.folioId },
-        orderBy: [{ postedAt: "desc" }, { createdAt: "desc" }],
         select: {
           accountId: true,
           amount: true,
           type: true,
-          description: true,
-          reference: true,
-          postedAt: true,
-          id: true,
         },
       }),
     ]);
@@ -56,17 +58,6 @@ export async function GET() {
           balance: {
             available: agg.total,
           },
-          recent: transactions
-            .filter((tx) => tx.accountId === account.id)
-            .slice(0, 5)
-            .map((tx) => ({
-              id: tx.id,
-              amount: Number(tx.amount) * (debitTypes.includes(tx.type) ? -1 : 1),
-              type: tx.type,
-              description: tx.description,
-              reference: tx.reference,
-              postedAt: tx.postedAt.toISOString(),
-            })),
         };
       }),
     });
@@ -95,6 +86,10 @@ export async function POST(request: Request) {
     if (!Object.values(Currency).includes(currency as Currency)) {
       return NextResponse.json({ error: "Invalid currency selection" }, { status: 400 });
     }
+    const allowedCurrencies = await resolveAllowedCurrencies(userId);
+    if (!allowedCurrencies.includes(currency as Currency)) {
+      return NextResponse.json({ error: "Currency not enabled for this workspace" }, { status: 400 });
+    }
 
     const account = await prisma.userAccount.create({
       data: {
@@ -104,6 +99,14 @@ export async function POST(request: Request) {
         category: category as AccountCategory,
         currency: currency as Currency,
       },
+    });
+    await recordAuditEvent({
+      userId,
+      folioId,
+      action: "account.create",
+      entityType: "userAccount",
+      entityId: account.id,
+      metadata: { name: account.name, category: account.category, currency: account.currency },
     });
     return NextResponse.json({
       account: {
@@ -137,6 +140,10 @@ export async function PUT(request: Request) {
     if (!Object.values(Currency).includes(currency as Currency)) {
       return NextResponse.json({ error: "Invalid currency selection" }, { status: 400 });
     }
+    const allowedCurrencies = await resolveAllowedCurrencies(user.id);
+    if (!allowedCurrencies.includes(currency as Currency)) {
+      return NextResponse.json({ error: "Currency not enabled for this workspace" }, { status: 400 });
+    }
 
     const existing = await prisma.userAccount.findFirst({ where: { id, folioId } });
     if (!existing) {
@@ -145,6 +152,14 @@ export async function PUT(request: Request) {
     const account = await prisma.userAccount.update({
       where: { id },
       data: { name, currency: currency as Currency },
+    });
+    await recordAuditEvent({
+      userId: user.id,
+      folioId,
+      action: "account.update",
+      entityType: "userAccount",
+      entityId: account.id,
+      metadata: { name: account.name, currency: account.currency },
     });
     return NextResponse.json({
       account: {
@@ -175,6 +190,14 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Account not found" }, { status: 404 });
     }
     await prisma.userAccount.delete({ where: { id } });
+    await recordAuditEvent({
+      userId: user.id,
+      folioId,
+      action: "account.delete",
+      entityType: "userAccount",
+      entityId: id,
+      metadata: { name: existing.name, currency: existing.currency, category: existing.category },
+    });
     return NextResponse.json({ status: "deleted" });
   } catch (error) {
     console.error("Failed to delete account", error);
