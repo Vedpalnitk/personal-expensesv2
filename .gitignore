@@ -43,6 +43,9 @@ next-env.d.ts
 # Prisma generated client
 apps/web/src/generated/prisma
 
+# Database backups
+/backups/
+
 # Uploads
 apps/web/public/uploads/*
 !apps/web/public/uploads/.gitkeep
