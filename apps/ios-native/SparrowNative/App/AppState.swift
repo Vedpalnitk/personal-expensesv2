@@ -4,6 +4,7 @@ import Observation
 enum AppStateError: LocalizedError {
     case notAuthenticated
     case ledgerEntryNotFound
+    case goalNotFound
     case invalidAmount
     case invalidField(String)
     case transferReadOnly
@@ -14,6 +15,8 @@ enum AppStateError: LocalizedError {
             return "Session expired. Sign in again to edit this transaction."
         case .ledgerEntryNotFound:
             return "Transaction no longer exists."
+        case .goalNotFound:
+            return "Goal no longer exists."
         case .invalidAmount:
             return "Enter a valid amount greater than zero."
         case .invalidField(let label):
@@ -58,7 +61,8 @@ final class AppState {
     var dashboardSnapshot = DashboardSnapshot.empty
     var ledgerEntries: [LedgerEntry] = []
     var accounts: [AccountSummary] = []
-    var vendorPayments: [VendorPaymentRecord] = []
+    var goals: [GoalRecord] = []
+    var budgets: [BudgetRecord] = []
     var incomeCategories: [MetadataCategory] = []
     var expenseCategories: [MetadataCategory] = []
     var dataError: String?
@@ -68,7 +72,8 @@ final class AppState {
     @ObservationIgnored private let authService: AuthService
     @ObservationIgnored private let ledgerService: LedgerService
     @ObservationIgnored private let accountService: AccountService
-    @ObservationIgnored private let vendorPaymentService: VendorPaymentService
+    @ObservationIgnored private let goalService: GoalService
+    @ObservationIgnored private let budgetService: BudgetService
     @ObservationIgnored private var bootstrapped = false
     @ObservationIgnored private var authToken: String?
 
@@ -77,7 +82,8 @@ final class AppState {
         self.authService = AuthService(client: client)
         self.ledgerService = LedgerService(client: client)
         self.accountService = AccountService(client: client)
-        self.vendorPaymentService = VendorPaymentService(client: client)
+        self.goalService = GoalService(client: client)
+        self.budgetService = BudgetService(client: client)
 
         let defaults = UserDefaults.standard
         if defaults.object(forKey: previewDataKey) != nil {
@@ -168,7 +174,8 @@ final class AppState {
         isInPreviewSession = false
         ledgerEntries = []
         accounts = []
-        vendorPayments = []
+        goals = []
+        budgets = []
         incomeCategories = []
         expenseCategories = []
         dashboardSnapshot = .empty
@@ -187,24 +194,35 @@ final class AppState {
             let (entries, accountList) = try await (ledger, fetchedAccounts)
             let categories = (try? await ledgerService.fetchMetadataCategories(token: token))
                 ?? Self.deriveCategories(from: entries)
-            let duePayments: [VendorPaymentRecord]
+            let fetchedGoals: [GoalRecord]
             do {
-                duePayments = try await vendorPaymentService.fetchVendorPayments(token: token)
+                fetchedGoals = try await goalService.fetchGoals(token: token)
             } catch {
-                duePayments = []
+                fetchedGoals = []
+            }
+            let currentMonth = Self.apiDateFormatter.string(from: Date()).prefix(7)
+            let fetchedBudgets: [BudgetRecord]
+            do {
+                fetchedBudgets = try await budgetService.fetchBudgets(
+                    token: token,
+                    month: String(currentMonth),
+                    currency: currencyPreferences.baseCurrency
+                )
+            } catch {
+                fetchedBudgets = []
             }
             if entries.isEmpty && isPreviewDataEnabled {
                 applyPreviewData()
             } else {
                 ledgerEntries = entries
                 self.accounts = accountList
-                vendorPayments = duePayments
+                goals = fetchedGoals
+                budgets = fetchedBudgets
                 incomeCategories = categories.income
                 expenseCategories = categories.expense
                 dashboardSnapshot = DashboardSnapshot.make(
                     entries: entries,
                     accounts: accountList,
-                    vendorPayments: duePayments,
                     displayCurrency: currencyPreferences.baseCurrency
                 )
             }
@@ -548,6 +566,177 @@ final class AppState {
         await refreshDashboardData()
     }
 
+    func createBudget(
+        group: String,
+        month: Date,
+        amount: Double,
+        currency: String
+    ) async throws {
+        let cleanGroup = group.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanCurrency = currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+
+        guard !cleanGroup.isEmpty else { throw AppStateError.invalidField("Group") }
+        guard !cleanCurrency.isEmpty else { throw AppStateError.invalidField("Currency") }
+        guard amount >= 0, amount.isFinite else { throw AppStateError.invalidField("Amount") }
+
+        let monthToken = Self.monthTokenFormatter.string(from: month)
+
+        if isInPreviewSession {
+            budgets.removeAll {
+                $0.group == cleanGroup
+                    && $0.currency == cleanCurrency
+                    && $0.month.prefix(7) == monthToken
+            }
+            let previewBudget = BudgetRecord(
+                id: "preview-budget-\(UUID().uuidString.lowercased())",
+                group: cleanGroup,
+                month: "\(monthToken)-01T00:00:00.000Z",
+                amount: amount,
+                currency: cleanCurrency
+            )
+            budgets.append(previewBudget)
+            budgets.sort {
+                if $0.group == $1.group { return $0.currency < $1.currency }
+                return $0.group.localizedCaseInsensitiveCompare($1.group) == .orderedAscending
+            }
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        let payload = BudgetCreatePayload(
+            group: cleanGroup,
+            month: monthToken,
+            amount: amount,
+            currency: cleanCurrency
+        )
+        let saved = try await budgetService.createBudget(token: token, payload: payload)
+        budgets.removeAll { $0.id == saved.id }
+        budgets.append(saved)
+        await refreshDashboardData()
+    }
+
+    func createGoal(
+        name: String,
+        type: String,
+        status: String,
+        currency: String,
+        targetAmount: Double,
+        currentAmount: Double,
+        targetDate: Date?,
+        priority: Int,
+        notes: String?
+    ) async throws {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanType = type.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let cleanStatus = status.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let cleanCurrency = currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let cleanNotes = notes?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !cleanName.isEmpty else { throw AppStateError.invalidField("Goal name") }
+        guard !cleanType.isEmpty else { throw AppStateError.invalidField("Type") }
+        guard !cleanStatus.isEmpty else { throw AppStateError.invalidField("Status") }
+        guard !cleanCurrency.isEmpty else { throw AppStateError.invalidField("Currency") }
+        guard targetAmount > 0, targetAmount.isFinite else { throw AppStateError.invalidAmount }
+        guard currentAmount >= 0, currentAmount.isFinite else { throw AppStateError.invalidField("Current amount") }
+
+        let targetDateToken = targetDate.map { Self.apiDateFormatter.string(from: $0) }
+
+        if isInPreviewSession {
+            let previewGoal = GoalRecord(
+                id: "preview-goal-\(UUID().uuidString.lowercased())",
+                name: cleanName,
+                currency: cleanCurrency,
+                description: nil,
+                type: cleanType,
+                status: cleanStatus,
+                targetAmount: targetAmount,
+                currentAmount: currentAmount,
+                targetDate: targetDateToken,
+                startDate: Self.apiDateFormatter.string(from: Date()),
+                completedDate: nil,
+                priority: priority,
+                progress: targetAmount > 0 ? (currentAmount / targetAmount) * 100 : 0,
+                notes: cleanNotes?.isEmpty == true ? nil : cleanNotes
+            )
+            goals.insert(previewGoal, at: 0)
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        let payload = GoalCreatePayload(
+            name: cleanName,
+            description: nil,
+            type: cleanType,
+            status: cleanStatus,
+            currency: cleanCurrency,
+            targetAmount: targetAmount,
+            currentAmount: currentAmount,
+            targetDate: targetDateToken,
+            priority: priority,
+            notes: cleanNotes?.isEmpty == true ? nil : cleanNotes,
+            attachments: []
+        )
+        let saved = try await goalService.createGoal(token: token, payload: payload)
+        goals.insert(saved, at: 0)
+        await refreshDashboardData()
+    }
+
+    func updateGoalProgress(
+        id: String,
+        currentAmount: Double,
+        notes: String?
+    ) async throws {
+        guard currentAmount >= 0, currentAmount.isFinite else { throw AppStateError.invalidAmount }
+        guard let index = goals.firstIndex(where: { $0.id == id }) else { throw AppStateError.goalNotFound }
+
+        let existing = goals[index]
+        let cleanedNotes = notes?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let nextStatus: String = {
+            if currentAmount >= existing.targetAmount { return "ACHIEVED" }
+            if currentAmount > 0 { return "IN_PROGRESS" }
+            return "NOT_STARTED"
+        }()
+
+        if isInPreviewSession {
+            goals[index] = GoalRecord(
+                id: existing.id,
+                name: existing.name,
+                currency: existing.currency,
+                description: existing.description,
+                type: existing.type,
+                status: nextStatus,
+                targetAmount: existing.targetAmount,
+                currentAmount: currentAmount,
+                targetDate: existing.targetDate,
+                startDate: existing.startDate,
+                completedDate: nextStatus == "ACHIEVED" ? (existing.completedDate ?? Self.apiDateFormatter.string(from: Date())) : existing.completedDate,
+                priority: existing.priority,
+                progress: existing.targetAmount > 0 ? (currentAmount / existing.targetAmount) * 100 : 0,
+                notes: cleanedNotes?.isEmpty == true ? nil : cleanedNotes
+            )
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        let payload = GoalUpdatePayload(
+            name: nil,
+            description: nil,
+            type: nil,
+            status: nextStatus,
+            currency: nil,
+            targetAmount: existing.targetAmount,
+            currentAmount: currentAmount,
+            targetDate: nil,
+            priority: nil,
+            completedDate: nil,
+            notes: cleanedNotes?.isEmpty == true ? nil : cleanedNotes,
+            attachments: nil
+        )
+        let saved = try await goalService.updateGoal(token: token, id: id, payload: payload)
+        goals[index] = saved
+        await refreshDashboardData()
+    }
+
     func enterPreviewMode() {
         authToken = nil
         sessionStore.clearToken()
@@ -568,7 +757,8 @@ final class AppState {
         let payload = DemoPreviewData.payload(referenceDate: Date())
         ledgerEntries = payload.entries
         accounts = payload.accounts
-        vendorPayments = payload.vendorPayments
+        goals = payload.goals
+        budgets = payload.budgets
         let derived = Self.deriveCategories(from: payload.entries)
         incomeCategories = derived.income
         expenseCategories = derived.expense
@@ -612,7 +802,6 @@ final class AppState {
         dashboardSnapshot = DashboardSnapshot.make(
             entries: ledgerEntries,
             accounts: accounts,
-            vendorPayments: vendorPayments,
             displayCurrency: currencyPreferences.baseCurrency
         )
     }
@@ -675,6 +864,14 @@ final class AppState {
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
+    private static let monthTokenFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM"
         return formatter
     }()
 }

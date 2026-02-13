@@ -5,6 +5,17 @@
 - **Typography:** Use a clean geometric sans (Geist/Inter). Titles at 600 weight, metric numbers 500–600, helper text 400. Uppercase microcopy features wide tracking (0.3–0.4em).
 - **Iconography:** Use thin-stroke icons (Lucide). Color icons to match context and keep size between 16–24px.
 
+### iOS Native Baseline (Ledger-derived)
+- Typeface: **SF Pro Rounded**.
+- Default text weight: light; semibold only for hierarchy controls/titles.
+- Core sizes used across tabs:
+  - Row/body: 16
+  - Control text: 14
+  - Metadata/helper: 13
+  - Amounts: 18 (rounded, monospaced digits)
+  - Status chips: 11.5 (rounded)
+- Interaction model reference: Ledger tab control rail (search + filter/sort pills + currency segmented pill), card rows, and compact pagination.
+
 ## Layout & Structure
 - **Grid:** Constrain content to 7xl width with 24px gutters. Sections stack with 24px vertical rhythm. Dashboards use 4-column grids on XL, 2 columns on tablets, 1 column on mobile.
 - **Panels:** All cards use the `GlassPanel` pattern—rounded-3xl corners, frosted gradients, variant-specific border/shadow tokens. Headers contain title, optional subtitle, and right-aligned actions.

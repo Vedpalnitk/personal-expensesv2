@@ -32,7 +32,7 @@ Showcase:
 - Budget health snapshot.
 - Goals progress snapshot.
 
-### Tab 2: Activity
+### Tab 2: Ledger
 Primary purpose: full day-to-day transaction control.
 
 Showcase:
@@ -76,7 +76,7 @@ Showcase:
 - App preferences (theme/motion/notifications).
 
 ## 4) Global quick action (FAB)
-- Visible on `Home`, `Activity`, `Insights`, `Plan`.
+- Visible on `Home`, `Ledger`, `Insights`, `Plan`.
 - Opens `LGQuickActionSheet` with:
   - Add Expense
   - Add Income
@@ -102,7 +102,7 @@ Same model as web. No divergence.
 
 Display rules:
 - Home/Insights/Plan KPI tiles show primary and optional secondary.
-- Activity list shows native amount first; detail screen includes converted values.
+- Ledger list shows native amount first; detail screen includes converted values.
 - Settings controls are identical in meaning to web currency settings.
 
 ## 6) Cross-platform consistency contract (web + iOS)
@@ -129,7 +129,7 @@ Parity governance:
 ### v1 (must ship)
 - Auth: login, session restore, logout.
 - Home: KPI summary + insights + recent activity.
-- Activity: unified ledger + filters/search + detail/edit.
+- Ledger: unified transaction list + filters/search + detail/edit.
 - Quick actions: all 5 create flows.
 - Insights: chart suite for spending/cashflow/investments.
 - Plan: budgets and goals create/update flows.
@@ -153,9 +153,9 @@ Parity governance:
   - Income vs Expense mini trend
   - Budget health card
   - Goals progress card
-- Recent transactions block with "View all" to Activity.
+- Recent transactions block with "View all" to Ledger.
 
-### 8.2 Activity
+### 8.2 Ledger
 - Sticky filter row (month/account/type/search).
 - Segmented control for transaction types.
 - Transaction row:
@@ -276,6 +276,30 @@ Parity governance:
 - Minimum tap target 44x44.
 - VoiceOver labels and value hints on KPI tiles and chart summaries.
 
+### 11.4 Ledger-derived app standards (required)
+- Typography baseline for every tab:
+  - Card title: `16 / semibold / default`
+  - Body: `16 / light / default`
+  - Control labels: `14 / light / default`
+  - Meta/helper: `13 / light / default`
+  - Primary amount: `18 / light / rounded` with monospaced digits
+  - Compact numeric: `14 / light / rounded` with monospaced digits
+  - Status chips: `11.5 / light / rounded`
+  - Caption: `caption2 / light`
+- Ledger control rail pattern is the global pattern:
+  - compact pill search
+  - icon-only filter and sort pills (expand inline, no modal by default)
+  - currency segmented pill aligned right
+- Transaction row composition (reused for list-heavy tabs):
+  - left semantic dot
+  - title and metadata stack
+  - right-aligned amount
+  - status chip anchored low-right to avoid truncating title
+- Readability rules:
+  - avoid one-off font sizes unless required by hierarchy
+  - avoid low-contrast muted text below the 13pt metadata standard
+  - keep control labels and chip text legible in both night and light modes
+
 ## 12) Quality gates and testing
 - Unit tests:
   - API adapters
@@ -303,7 +327,7 @@ Definition of done for v1:
 2. Week 2: Home vertical slice
 - KPI tiles, smart insights, recent transactions, month/account context.
 
-3. Week 3: Activity + quick action flows
+3. Week 3: Ledger + quick action flows
 - Unified ledger, filters/search, detail/edit.
 - Expense/income/investment/transfer/remittance create flows.
 
@@ -323,5 +347,5 @@ Definition of done for v1:
 1. Create `apps/ios-native` workspace and module folders.
 2. Define shared API DTOs for all v1 endpoints.
 3. Implement tab shell + global FAB + quick action sheet.
-4. Build Home and Activity as first two production slices.
+4. Build Home and Ledger as first two production slices.
 5. Add parity matrix (web tile -> iOS location -> status) in this doc.

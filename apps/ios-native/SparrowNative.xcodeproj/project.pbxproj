@@ -27,7 +27,8 @@
 		848C3B6E6DA4EF263B098BCE /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCEF497BBCE2843FA95F1233 /* AppState.swift */; };
 		85F7A845ED0335AC690DF57A /* SparrowNativeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F15981F6D1FE2B268E3D4F1 /* SparrowNativeApp.swift */; };
 		877E34EDCCC31EDB8889BC54 /* AccountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F6C392701E3F20F28A38E8 /* AccountService.swift */; };
-		8C648A31048C8E63735EFBB7 /* VendorPaymentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 462B206AC16752FF54D37D61 /* VendorPaymentService.swift */; };
+		A1B2C3D4E5F6A7B8C9D0E1F2 /* GoalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3C4D5E6F7A8B9C0D1E2F3A4 /* GoalService.swift */; };
+		F2E1D0C9B8A7F6E5D4C3B2A1 /* BudgetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4F3E2D1C0B9A8F7E6D5C4B3 /* BudgetService.swift */; };
 		8DC4E5EB7E4D504536514B07 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FDA3F604A3A4171387B1F11 /* LoginView.swift */; };
 		9178764BD04DE4FC484B9001 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6844AB313634C6C8B38494F0 /* HomeView.swift */; };
 		9231FC4B5A7BE238E521CB1D /* LGComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EEE7194DB3535474C23BC56 /* LGComponents.swift */; };
@@ -59,7 +60,8 @@
 		352E0DC3972F2517B7DD84D4 /* SparrowNativeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SparrowNativeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A7BC3C8C28D57CD8179FA7E /* AuthModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthModels.swift; sourceTree = "<group>"; };
 		3EEE7194DB3535474C23BC56 /* LGComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LGComponents.swift; sourceTree = "<group>"; };
-		462B206AC16752FF54D37D61 /* VendorPaymentService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VendorPaymentService.swift; sourceTree = "<group>"; };
+		B3C4D5E6F7A8B9C0D1E2F3A4 /* GoalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalService.swift; sourceTree = "<group>"; };
+		A4F3E2D1C0B9A8F7E6D5C4B3 /* BudgetService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetService.swift; sourceTree = "<group>"; };
 		6844AB313634C6C8B38494F0 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		6F15981F6D1FE2B268E3D4F1 /* SparrowNativeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparrowNativeApp.swift; sourceTree = "<group>"; };
 		761C4A3F2EED3E5EB2B98064 /* DemoPreviewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPreviewData.swift; sourceTree = "<group>"; };
@@ -233,9 +235,10 @@
 			children = (
 				C9F6C392701E3F20F28A38E8 /* AccountService.swift */,
 				C2D914D39846EE81CAF7D420 /* AuthService.swift */,
+				A4F3E2D1C0B9A8F7E6D5C4B3 /* BudgetService.swift */,
+				B3C4D5E6F7A8B9C0D1E2F3A4 /* GoalService.swift */,
 				D62CDD3AC115D4E5AC5D446F /* LedgerService.swift */,
 				CE037C6EE5C8176EA3BD2CB2 /* SessionStore.swift */,
-				462B206AC16752FF54D37D61 /* VendorPaymentService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -397,7 +400,8 @@
 				E9E0DE7C248FA9E75B94E780 /* SessionStore.swift in Sources */,
 				5B176CF75014BAEC1734D15A /* SettingsView.swift in Sources */,
 				85F7A845ED0335AC690DF57A /* SparrowNativeApp.swift in Sources */,
-				8C648A31048C8E63735EFBB7 /* VendorPaymentService.swift in Sources */,
+				A1B2C3D4E5F6A7B8C9D0E1F2 /* GoalService.swift in Sources */,
+				F2E1D0C9B8A7F6E5D4C3B2A1 /* BudgetService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

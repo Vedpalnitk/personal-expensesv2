@@ -33,15 +33,45 @@ struct AccountsResponse: Decodable {
     let accounts: [AccountSummary]
 }
 
-struct VendorPaymentsResponse: Decodable {
-    let vendorPayments: [VendorPaymentRecord]
+struct GoalsResponse: Decodable {
+    let goals: [GoalRecord]
 }
 
-struct VendorPaymentRecord: Decodable, Identifiable {
+struct GoalRecord: Decodable, Identifiable {
     let id: String
-    let amount: Double
+    let name: String
+    let currency: String?
+    let description: String?
+    let type: String
     let status: String
-    let accountCurrency: String?
+    let targetAmount: Double
+    let currentAmount: Double
+    let targetDate: String?
+    let startDate: String?
+    let completedDate: String?
+    let priority: Int
+    let progress: Double
+    let notes: String?
+
+    var derivedProgress: Double {
+        targetAmount > 0 ? (currentAmount / targetAmount) * 100 : progress
+    }
+
+    var remaining: Double {
+        max(targetAmount - currentAmount, 0)
+    }
+}
+
+struct BudgetsResponse: Decodable {
+    let budgets: [BudgetRecord]
+}
+
+struct BudgetRecord: Decodable, Identifiable {
+    let id: String
+    let group: String
+    let month: String
+    let amount: Double
+    let currency: String
 }
 
 struct AccountSummary: Decodable, Identifiable {
@@ -76,7 +106,6 @@ struct DashboardSnapshot {
     static func make(
         entries: [LedgerEntry],
         accounts: [AccountSummary],
-        vendorPayments: [VendorPaymentRecord] = [],
         displayCurrency: String
     ) -> DashboardSnapshot {
         let now = Date()
@@ -105,17 +134,10 @@ struct DashboardSnapshot {
             return partial + account.balance.available
         }
 
-        let liabilitiesDue = vendorPayments.reduce(0.0) { partial, payment in
-            guard payment.status.uppercased() == "DUE" else { return partial }
-            let currency = payment.accountCurrency ?? displayCurrency
-            guard currency == displayCurrency else { return partial }
-            return partial + payment.amount
-        }
-
         return DashboardSnapshot(
-            netWorth: cashPosition - liabilitiesDue,
+            netWorth: cashPosition,
             cashPosition: cashPosition,
-            liabilitiesDue: liabilitiesDue,
+            liabilitiesDue: 0,
             monthIncome: monthIncome,
             monthExpense: monthExpense,
             netDelta: monthIncome - monthExpense

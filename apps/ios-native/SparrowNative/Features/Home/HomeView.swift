@@ -37,19 +37,12 @@ struct HomeView: View {
                 return partial + account.balance.available
             }
 
-            let due = appState.vendorPayments.reduce(0.0) { partial, payment in
-                guard payment.status.uppercased() == "DUE" else { return partial }
-                let paymentCurrency = payment.accountCurrency ?? appState.currencyPreferences.baseCurrency
-                guard paymentCurrency == currency else { return partial }
-                return partial + payment.amount
-            }
-
-            let net = cash - due
+            let net = cash
             let values = netWorthTrendValues(for: currency, monthStarts: months, currentNet: net)
             return NetWorthTile(
                 currency: currency,
                 cash: cash,
-                due: due,
+                due: 0,
                 net: net,
                 trendValues: values
             )
@@ -85,13 +78,16 @@ struct HomeView: View {
                         LGPanel(
                             title: AppCopy.Dashboard.overallNetWorthTitle,
                             subtitle: AppCopy.Dashboard.overallNetWorthSubtitle,
-                            variant: .cobalt
+                            variant: .cobalt,
+                            titleWeight: .semibold
                         ) {
-                            if let tile = visibleNetWorthTiles.first {
-                                netWorthTileView(tile)
-                            } else {
-                                Text("No net worth data yet.")
-                                    .foregroundStyle(LGColor.textSecondary.opacity(0.85))
+                            Group {
+                                if let tile = visibleNetWorthTiles.first {
+                                    netWorthTileView(tile)
+                                } else {
+                                    Text("No net worth data yet.")
+                                        .foregroundStyle(LGColor.textSecondary.opacity(0.85))
+                                }
                             }
                             .animation(.easeInOut(duration: 0.2), value: activeNetWorthCurrency)
                         }
@@ -110,17 +106,19 @@ struct HomeView: View {
                         LGPanel(
                             title: AppCopy.Dashboard.smartInsightsTitle,
                             subtitle: AppCopy.Dashboard.smartInsightsSubtitle,
-                            variant: .midnight
+                            variant: .midnight,
+                            titleWeight: .semibold
                         ) {
                             Text(insightText)
                                 .foregroundStyle(LGColor.textPrimary.opacity(0.94))
-                                .font(.subheadline)
+                                .font(LGTypography.body)
                         }
 
                         LGPanel(
                             title: AppCopy.Insights.incomeVsExpense,
                             subtitle: "Monthly comparison from ledger history",
-                            variant: .graphite
+                            variant: .graphite,
+                            titleWeight: .semibold
                         ) {
                             IncomeExpenseChart(points: monthlyPoints)
                                 .frame(height: 210)
@@ -129,7 +127,8 @@ struct HomeView: View {
                         LGPanel(
                             title: AppCopy.Insights.categoryTreemap,
                             subtitle: "Top spend categories (last 3 months)",
-                            variant: .aurora
+                            variant: .aurora,
+                            titleWeight: .semibold
                         ) {
                             CategorySpendBarChart(points: categoryPoints)
                                 .frame(height: 200)
@@ -139,7 +138,8 @@ struct HomeView: View {
                             LGPanel(
                                 title: AppCopy.Dashboard.moneyflowSummaryTitle,
                                 subtitle: AppCopy.Dashboard.moneyflowSummarySubtitle,
-                                variant: .aurora
+                                variant: .aurora,
+                                titleWeight: .semibold
                             ) {
                                 ValueLine(label: "Total inflow", value: formatAmount(appState.dashboardSnapshot.monthIncome))
                                 ValueLine(label: "Total outflow", value: formatAmount(appState.dashboardSnapshot.monthExpense))
@@ -149,21 +149,23 @@ struct HomeView: View {
                             LGPanel(
                                 title: AppCopy.Dashboard.goalsProgressTitle,
                                 subtitle: AppCopy.Dashboard.goalsProgressSubtitle,
-                                variant: .rose
+                                variant: .rose,
+                                titleWeight: .semibold
                             ) {
                                 Text("No goals added yet.")
                                     .foregroundStyle(LGColor.textSecondary.opacity(0.9))
-                                    .font(.caption)
+                                    .font(LGTypography.meta)
                                 Text("Add goals in Plan to track milestones.")
                                     .foregroundStyle(LGColor.textMuted)
-                                    .font(.caption2)
+                                    .font(LGTypography.caption)
                             }
                         }
 
                         LGPanel(
                             title: AppCopy.Dashboard.recentTransactionsTitle,
                             subtitle: AppCopy.Dashboard.recentTransactionsSubtitle,
-                            variant: .graphite
+                            variant: .graphite,
+                            titleWeight: .semibold
                         ) {
                             if recentEntries.isEmpty {
                                 Text("No activity yet.")
@@ -176,13 +178,14 @@ struct HomeView: View {
                                                 .foregroundStyle(LGColor.textPrimary)
                                                 .lineLimit(1)
                                             Text(entry.category)
-                                                .font(.caption)
+                                                .font(LGTypography.meta)
                                                 .foregroundStyle(LGColor.textMuted)
                                         }
                                         Spacer()
                                         Text(signedAmount(entry.signedAmount))
                                             .foregroundStyle(LGColor.textPrimary)
-                                            .font(.subheadline.weight(.light))
+                                            .font(LGTypography.amountCompact)
+                                            .monospacedDigit()
                                     }
                                     .padding(.vertical, 2)
 
@@ -195,7 +198,7 @@ struct HomeView: View {
 
                         if let dataError = appState.dataError {
                             Text(dataError)
-                                .font(.caption)
+                                .font(LGTypography.meta)
                                 .foregroundStyle(LGColor.warning)
                         }
                     }
@@ -209,7 +212,7 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Text(appState.activeFolioName ?? appState.selectedAccountScope)
-                        .font(.caption)
+                        .font(LGTypography.caption)
                         .foregroundStyle(LGColor.textSecondary.opacity(0.9))
                 }
             }
@@ -234,14 +237,14 @@ struct HomeView: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
                 Text(tile.currency)
-                    .font(.caption2.weight(.light))
+                    .font(LGTypography.caption)
                     .tracking(1.2)
                     .foregroundStyle(LGColor.textSecondary.opacity(0.95))
 
                 Spacer()
 
                 Text(deltaText)
-                    .font(.caption2.weight(.light))
+                    .font(LGTypography.chip)
                     .foregroundStyle(isPositive ? LGColor.success : LGColor.danger)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
@@ -250,7 +253,8 @@ struct HomeView: View {
             }
 
             Text(formatAmount(tile.net, currencyCode: tile.currency))
-                .font(.title3.weight(.light))
+                .font(LGTypography.amount)
+                .monospacedDigit()
                 .foregroundStyle(LGColor.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.78)
@@ -259,7 +263,7 @@ struct HomeView: View {
                 "Cash \(formatAmount(tile.cash, currencyCode: tile.currency)) · " +
                 "Liabilities \(formatAmount(tile.due, currencyCode: tile.currency))"
             )
-            .font(.caption2)
+            .font(LGTypography.meta)
             .foregroundStyle(LGColor.textSecondary.opacity(0.86))
             .lineLimit(2)
 
@@ -275,12 +279,12 @@ struct HomeView: View {
         } label: {
             HStack(spacing: 6) {
                 Text(activeNetWorthCurrency)
-                    .font(.caption2.weight(.light))
+                    .font(LGTypography.control)
                     .tracking(1.0)
                     .foregroundStyle(LGColor.textPrimary)
 
                 Image(systemName: "arrow.left.arrow.right")
-                    .font(.caption2.weight(.semibold))
+                    .font(LGTypography.caption.weight(.semibold))
                     .foregroundStyle(LGColor.textSecondary.opacity(0.95))
             }
             .padding(.horizontal, 10)
@@ -297,7 +301,7 @@ struct HomeView: View {
 
     private func currencyStaticPill(_ currency: String) -> some View {
         Text(currency)
-            .font(.caption2.weight(.light))
+            .font(LGTypography.control)
             .tracking(1.0)
             .foregroundStyle(LGColor.textPrimary)
             .padding(.horizontal, 10)
@@ -476,12 +480,13 @@ private struct ValueLine: View {
     var body: some View {
         HStack {
             Text(label)
-                .font(.caption)
+                .font(LGTypography.meta)
                 .foregroundStyle(LGColor.textSecondary)
             Spacer()
             Text(value)
-                .font(emphasized ? .subheadline.weight(.light) : .caption.weight(.light))
+                .font(emphasized ? LGTypography.amountCompact : LGTypography.meta)
                 .foregroundStyle(LGColor.textPrimary)
+                .monospacedDigit()
         }
     }
 }

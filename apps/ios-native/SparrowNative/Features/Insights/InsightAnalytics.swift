@@ -46,6 +46,14 @@ struct CategorySpike {
     let delta: Double
 }
 
+struct SankeyFlowLink: Identifiable {
+    let source: String
+    let target: String
+    let value: Double
+
+    var id: String { "\(source)->\(target)" }
+}
+
 enum InsightAnalytics {
     private static let calendar = Calendar(identifier: .gregorian)
 
@@ -268,6 +276,39 @@ enum InsightAnalytics {
             }
         }
         return bestSpike
+    }
+
+    static func spendingSankeyLinks(entries: [LedgerEntry], months: Int = 3, limit: Int = 6) -> [SankeyFlowLink] {
+        let monthly = monthlySeries(entries: entries, months: max(months, 1))
+        guard let fromDate = monthly.first?.monthStart else { return [] }
+
+        var totals: [String: Double] = [:]
+        for entry in entries {
+            guard
+                let date = parsedDate(from: entry.dateLabel),
+                date >= fromDate,
+                ["EXPENSE", "INVESTMENT"].contains((entry.kind ?? "").uppercased())
+            else {
+                continue
+            }
+            totals[entry.category, default: 0] += abs(entry.amount)
+        }
+
+        let sorted = totals.sorted { $0.value > $1.value }
+        guard !sorted.isEmpty else { return [] }
+
+        let top = Array(sorted.prefix(max(limit - 1, 1)))
+        let otherTotal = sorted.dropFirst(top.count).reduce(0.0) { $0 + $1.value }
+
+        var links = top.map {
+            SankeyFlowLink(source: "Total Outflow", target: $0.key, value: $0.value)
+        }
+
+        if otherTotal > 0 {
+            links.append(SankeyFlowLink(source: "Total Outflow", target: "Other", value: otherTotal))
+        }
+
+        return links
     }
 
     static func parsedDate(from raw: String) -> Date? {

@@ -418,3 +418,40 @@ struct SelectedCurrencies: Codable {
     let primary: Currency
     let secondary: Currency?
 }
+
+// MARK: - Recurring Commitment (deduplicated view)
+
+struct RecurringCommitment: Identifiable {
+    let id: String
+    let description: String
+    let category: String?
+    let amount: Double
+    let currency: Currency
+    let recurrence: Recurrence
+    let monthlyEquivalent: Double
+
+    init(from expense: APIExpense) {
+        self.id = expense.id
+        self.description = expense.description
+        self.category = expense.category
+        self.amount = expense.amount
+        self.currency = expense.currency
+        self.recurrence = expense.recurrence ?? .MONTHLY
+        self.monthlyEquivalent = RecurringCommitment.toMonthly(amount: expense.amount, recurrence: expense.recurrence ?? .MONTHLY)
+    }
+
+    static func toMonthly(amount: Double, recurrence: Recurrence) -> Double {
+        switch recurrence {
+        case .WEEKLY: return amount * 4.33
+        case .MONTHLY: return amount
+        case .QUARTERLY: return amount / 3
+        case .YEARLY: return amount / 12
+        case .NONE: return 0
+        }
+    }
+
+    /// Deduplication key
+    var groupKey: String {
+        "\(description)|\(category ?? "")|\(amount)|\(recurrence.rawValue)"
+    }
+}

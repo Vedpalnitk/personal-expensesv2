@@ -10,7 +10,7 @@ struct QuickActionSheet: View {
                 LGPageBackground()
 
                 VStack(spacing: 12) {
-                    LGPanel(title: "Quick actions", subtitle: "Create entries from anywhere", variant: .aurora) {
+                    LGPanel(title: "Quick actions", subtitle: "Create entries from anywhere", variant: .aurora, titleWeight: .semibold) {
                         ForEach(QuickActionType.allCases) { action in
                             Button {
                                 appState.selectQuickAction(action)
@@ -19,14 +19,14 @@ struct QuickActionSheet: View {
                                 HStack(spacing: 12) {
                                     Image(systemName: action.systemImage)
                                         .foregroundStyle(.white)
-                                        .font(.title3)
+                                        .font(LGTypography.amount)
                                         .frame(width: 28)
                                     Text(action.rawValue)
                                         .foregroundStyle(.white)
-                                        .font(.headline)
+                                        .font(LGTypography.cardTitle)
                                     Spacer()
                                     Image(systemName: "arrow.up.forward")
-                                        .font(.caption.weight(.light))
+                                        .font(LGTypography.caption)
                                         .foregroundStyle(.white.opacity(0.8))
                                 }
                                 .padding(14)

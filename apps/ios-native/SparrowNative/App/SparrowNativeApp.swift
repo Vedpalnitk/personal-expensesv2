@@ -52,8 +52,7 @@ struct SparrowNativeApp: App {
     var body: some Scene {
         WindowGroup {
             RootShellView()
-                .font(.system(.body, design: .rounded))
-                .fontDesign(.rounded)
+                .font(LGTypography.body)
                 .environment(appState)
                 .task {
                     await appState.bootstrapIfNeeded()

@@ -27,5 +27,6 @@
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/SessionStore.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Features/Settings/SettingsView.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/App/SparrowNativeApp.swift
-/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/VendorPaymentService.swift
+/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/GoalService.swift
+/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/BudgetService.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/DerivedSources/GeneratedAssetSymbols.swift

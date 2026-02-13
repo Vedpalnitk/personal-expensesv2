@@ -4,7 +4,8 @@ enum DemoPreviewData {
     struct Payload {
         let entries: [LedgerEntry]
         let accounts: [AccountSummary]
-        let vendorPayments: [VendorPaymentRecord]
+        let goals: [GoalRecord]
+        let budgets: [BudgetRecord]
     }
 
     private static let calendar = Calendar(identifier: .gregorian)
@@ -51,28 +52,82 @@ enum DemoPreviewData {
             )
         ]
 
-        let vendorPayments = [
-            VendorPaymentRecord(
-                id: "demo-vendor-cloud",
-                amount: 420,
-                status: "DUE",
-                accountCurrency: "USD"
+        let goals = [
+            GoalRecord(
+                id: "demo-goal-emergency",
+                name: "Emergency Fund",
+                currency: "USD",
+                description: "6 months of expenses",
+                type: "EMERGENCY_FUND",
+                status: "IN_PROGRESS",
+                targetAmount: 25000,
+                currentAmount: 16750,
+                targetDate: "2026-12-31",
+                startDate: "2025-06-01",
+                completedDate: nil,
+                priority: 1,
+                progress: 67,
+                notes: "Building up 6 months of living expenses"
             ),
-            VendorPaymentRecord(
-                id: "demo-vendor-tools",
-                amount: 180,
-                status: "DUE",
-                accountCurrency: "USD"
+            GoalRecord(
+                id: "demo-goal-vacation",
+                name: "Japan Trip",
+                currency: "USD",
+                description: nil,
+                type: "SAVINGS",
+                status: "IN_PROGRESS",
+                targetAmount: 5000,
+                currentAmount: 2100,
+                targetDate: "2026-09-01",
+                startDate: "2026-01-01",
+                completedDate: nil,
+                priority: 2,
+                progress: 42,
+                notes: nil
             ),
-            VendorPaymentRecord(
-                id: "demo-vendor-paid",
-                amount: 230,
-                status: "PAID",
-                accountCurrency: "USD"
-            )
+            GoalRecord(
+                id: "demo-goal-car",
+                name: "Car Down Payment",
+                currency: "USD",
+                description: nil,
+                type: "SAVINGS",
+                status: "NOT_STARTED",
+                targetAmount: 8000,
+                currentAmount: 0,
+                targetDate: "2027-06-01",
+                startDate: nil,
+                completedDate: nil,
+                priority: 3,
+                progress: 0,
+                notes: nil
+            ),
+            GoalRecord(
+                id: "demo-goal-debt",
+                name: "Student Loan",
+                currency: "USD",
+                description: nil,
+                type: "DEBT_PAYOFF",
+                status: "IN_PROGRESS",
+                targetAmount: 12000,
+                currentAmount: 9600,
+                targetDate: "2026-06-30",
+                startDate: "2024-01-01",
+                completedDate: nil,
+                priority: 1,
+                progress: 80,
+                notes: "Almost there!"
+            ),
         ]
 
-        return Payload(entries: sortedEntries, accounts: accounts, vendorPayments: vendorPayments)
+        let budgets = [
+            BudgetRecord(id: "demo-budget-housing", group: "Housing", month: "2026-02", amount: 2000, currency: "USD"),
+            BudgetRecord(id: "demo-budget-groceries", group: "Groceries", month: "2026-02", amount: 500, currency: "USD"),
+            BudgetRecord(id: "demo-budget-dining", group: "Dining", month: "2026-02", amount: 300, currency: "USD"),
+            BudgetRecord(id: "demo-budget-transport", group: "Transport", month: "2026-02", amount: 200, currency: "USD"),
+            BudgetRecord(id: "demo-budget-utilities", group: "Utilities", month: "2026-02", amount: 200, currency: "USD"),
+        ]
+
+        return Payload(entries: sortedEntries, accounts: accounts, goals: goals, budgets: budgets)
     }
 
     private static func addMonthlyIncome(monthsBack: Int, to entries: inout [LedgerEntry], referenceDate: Date) {

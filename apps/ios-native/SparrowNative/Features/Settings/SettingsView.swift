@@ -10,23 +10,23 @@ struct SettingsView: View {
 
                 ScrollView {
                     VStack(spacing: 14) {
-                        LGPanel(title: AppCopy.Settings.profileTitle, subtitle: AppCopy.Settings.profileSubtitle, variant: .graphite) {
+                        LGPanel(title: AppCopy.Settings.profileTitle, subtitle: AppCopy.Settings.profileSubtitle, variant: .graphite, titleWeight: .semibold) {
                             SettingsRow(label: "User", value: appState.currentUser?.email ?? "-")
                             SettingsRow(label: "Active folio", value: appState.activeFolioName ?? "Primary")
                         }
 
-                        LGPanel(title: AppCopy.Settings.currencyTitle, subtitle: AppCopy.Settings.currencySubtitle, variant: .cobalt) {
+                        LGPanel(title: AppCopy.Settings.currencyTitle, subtitle: AppCopy.Settings.currencySubtitle, variant: .cobalt, titleWeight: .semibold) {
                             SettingsRow(label: "Primary", value: appState.currencyPreferences.baseCurrency)
                             SettingsRow(label: "Secondary", value: appState.currencyPreferences.displayCurrency ?? "None")
                         }
 
-                        LGPanel(title: AppCopy.Settings.metadataTitle, subtitle: AppCopy.Settings.metadataSubtitle, variant: .aurora) {
+                        LGPanel(title: AppCopy.Settings.metadataTitle, subtitle: AppCopy.Settings.metadataSubtitle, variant: .aurora, titleWeight: .semibold) {
                             SettingsRow(label: "Accounts", value: "Manage")
                             SettingsRow(label: "Income categories", value: "Manage")
                             SettingsRow(label: "Expense categories", value: "Manage")
                         }
 
-                        LGPanel(title: "Appearance", subtitle: "Match web platform theme modes", variant: .graphite) {
+                        LGPanel(title: "Appearance", subtitle: "Match web platform theme modes", variant: .graphite, titleWeight: .semibold) {
                             Toggle(
                                 "Night mode",
                                 isOn: Binding(
@@ -38,11 +38,11 @@ struct SettingsView: View {
                             .tint(LGColor.accent)
 
                             Text(appState.isNightModeEnabled ? "Using the web night gradient background." : "Using the web default gradient background.")
-                                .font(.caption)
+                                .font(LGTypography.meta)
                                 .foregroundStyle(LGColor.textSecondary.opacity(0.86))
                         }
 
-                        LGPanel(title: "Preview data", subtitle: "Populate charts when live ledger is empty", variant: .midnight) {
+                        LGPanel(title: "Preview data", subtitle: "Populate charts when live ledger is empty", variant: .midnight, titleWeight: .semibold) {
                             Toggle(
                                 "Use preview dataset",
                                 isOn: Binding(
@@ -54,14 +54,14 @@ struct SettingsView: View {
                             .tint(LGColor.accent)
 
                             Text("Loads a realistic ledger and account snapshot so Home, Ledger, and Insights can be reviewed before real data sync.")
-                                .font(.caption)
+                                .font(LGTypography.meta)
                                 .foregroundStyle(LGColor.textSecondary.opacity(0.86))
 
                             Button {
                                 appState.loadPreviewDataNow()
                             } label: {
                                 Text("Load preview dataset now")
-                                    .font(.subheadline.weight(.light))
+                                    .font(LGTypography.control)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)
                                     .background(.white.opacity(0.12))
@@ -80,7 +80,7 @@ struct SettingsView: View {
                                     Task { await appState.logout() }
                                 } label: {
                                     Text("Switch to account sign in")
-                                        .font(.subheadline.weight(.light))
+                                        .font(LGTypography.control)
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 10)
                                 }
@@ -130,6 +130,6 @@ private struct SettingsRow: View {
             Text(value)
                 .foregroundStyle(LGColor.textPrimary)
         }
-        .font(.subheadline)
+        .font(LGTypography.control)
     }
 }

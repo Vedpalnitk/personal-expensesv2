@@ -17,7 +17,7 @@ struct LoginView: View {
                             Image(systemName: "sparkles")
                                 .foregroundStyle(LGColor.accent)
                             Text(AppCopy.Brand.appName)
-                                .font(.caption.weight(.light))
+                                .font(LGTypography.caption)
                                 .tracking(1.5)
                                 .foregroundStyle(LGColor.textSecondary)
                         }
@@ -28,16 +28,16 @@ struct LoginView: View {
                         .clipShape(Capsule())
 
                         Text(AppCopy.Brand.heroTitle)
-                            .font(.title2.weight(.light))
+                            .font(Font.system(size: 42, weight: .regular, design: .default))
                             .multilineTextAlignment(.center)
                             .foregroundStyle(LGColor.textPrimary)
 
                         Text(AppCopy.Brand.heroSubtitle)
-                            .font(.subheadline)
+                            .font(LGTypography.body)
                             .foregroundStyle(LGColor.textSecondary.opacity(0.88))
                             .multilineTextAlignment(.center)
 
-                        LGPanel(title: "Money pulse", subtitle: "One platform across web and iOS", variant: .aurora) {
+                        LGPanel(title: "Money pulse", subtitle: "One platform across web and iOS", variant: .aurora, titleWeight: .semibold) {
                             VStack(spacing: 9) {
                                 FeatureRow(icon: "rectangle.3.group.bubble.left.fill", title: "Unified ledger", detail: "Track income, expenses, investments, transfers, and remittances in one timeline.")
                                 FeatureRow(icon: "brain.head.profile", title: "Smart Insights", detail: "Surface trends and anomalies from your spending history.")
@@ -45,7 +45,7 @@ struct LoginView: View {
                             }
                         }
 
-                        LGPanel(title: "Sign in", subtitle: "Access your Sparrow workspace", variant: .midnight) {
+                        LGPanel(title: "Sign in", subtitle: "Access your Sparrow workspace", variant: .midnight, titleWeight: .semibold) {
                             TextField("Email", text: $email)
                                 .textInputAutocapitalization(.never)
                                 .keyboardType(.emailAddress)
@@ -57,7 +57,7 @@ struct LoginView: View {
 
                             if let authError = appState.authError {
                                 Text(authError)
-                                    .font(.caption)
+                                    .font(LGTypography.meta)
                                     .foregroundStyle(LGColor.warning)
                             }
 
@@ -70,7 +70,7 @@ struct LoginView: View {
                                             .tint(.white)
                                     }
                                     Text(appState.isAuthenticating ? "Signing In..." : "Enter Sparrow")
-                                        .fontWeight(.light)
+                                        .font(LGTypography.control)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
@@ -90,7 +90,7 @@ struct LoginView: View {
                                 appState.enterPreviewMode()
                             } label: {
                                 Text("Explore preview data")
-                                    .font(.subheadline.weight(.light))
+                                    .font(LGTypography.control)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)
                             }
@@ -123,10 +123,10 @@ private struct FeatureRow: View {
                 .frame(width: 18)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.subheadline.weight(.light))
+                    .font(LGTypography.body)
                     .foregroundStyle(LGColor.textPrimary)
                 Text(detail)
-                    .font(.caption)
+                    .font(LGTypography.meta)
                     .foregroundStyle(LGColor.textSecondary.opacity(0.86))
             }
             Spacer()

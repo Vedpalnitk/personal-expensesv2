@@ -147,7 +147,7 @@ struct QuickActionFormView: View {
 
                 ScrollView {
                     VStack(spacing: 14) {
-                        LGPanel(title: panelTitle, subtitle: subtitle, variant: variant) {
+                        LGPanel(title: panelTitle, subtitle: subtitle, variant: variant, titleWeight: .semibold) {
                             switch action {
                             case .expense:
                                 expenseForm
@@ -165,7 +165,7 @@ struct QuickActionFormView: View {
 
                             if let errorMessage {
                                 Text(errorMessage)
-                                    .font(.caption)
+                                    .font(LGTypography.meta)
                                     .foregroundStyle(LGColor.danger)
                             }
                         }
@@ -390,7 +390,7 @@ struct QuickActionFormView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
-                .font(.caption2.weight(.light))
+                .font(LGTypography.caption)
                 .foregroundStyle(LGColor.textSecondary)
             Menu {
                 ForEach(options, id: \.0) { option in
@@ -402,11 +402,11 @@ struct QuickActionFormView: View {
                 HStack(spacing: 6) {
                     Text(value)
                         .lineLimit(1)
-                        .font(.subheadline.weight(.light))
+                        .font(LGTypography.control)
                         .foregroundStyle(LGColor.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.down")
-                        .font(.caption2.weight(.semibold))
+                        .font(LGTypography.caption.weight(.semibold))
                         .foregroundStyle(LGColor.textSecondary)
                 }
                 .padding(.horizontal, 12)
@@ -425,7 +425,7 @@ struct QuickActionFormView: View {
     private func textField(_ label: String, text: Binding<String>, placeholder: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
-                .font(.caption2.weight(.light))
+                .font(LGTypography.caption)
                 .foregroundStyle(LGColor.textSecondary)
             TextField(placeholder, text: text)
                 .glassInputStyle()
@@ -436,7 +436,7 @@ struct QuickActionFormView: View {
     private func moneyField(_ label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
-                .font(.caption2.weight(.light))
+                .font(LGTypography.caption)
                 .foregroundStyle(LGColor.textSecondary)
             TextField("0.00", text: text)
                 .keyboardType(.decimalPad)
@@ -448,7 +448,7 @@ struct QuickActionFormView: View {
     private func readonlyField(label: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
-                .font(.caption2.weight(.light))
+                .font(LGTypography.caption)
                 .foregroundStyle(LGColor.textSecondary)
             Text(value)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -468,7 +468,7 @@ struct QuickActionFormView: View {
     private func dateField(label: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
-                .font(.caption2.weight(.light))
+                .font(LGTypography.caption)
                 .foregroundStyle(LGColor.textSecondary)
             DatePicker("", selection: $date, displayedComponents: .date)
                 .labelsHidden()

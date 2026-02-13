@@ -11,10 +11,10 @@ enum Endpoints {
     static let transfers = "/api/transfers"
     static let remittances = "/api/remittances"
     static let ledger = "/api/ledger"
-    static let vendorPayments = "/api/vendor-payments"
 
     static let budgets = "/api/budgets"
     static let goals = "/api/goals"
+    static func goal(_ id: String) -> String { "\(goals)/\(id)" }
 
     static let metadata = "/api/metadata"
     static let metadataCategories = "/api/metadata/categories"

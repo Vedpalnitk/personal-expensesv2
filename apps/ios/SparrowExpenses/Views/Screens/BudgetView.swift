@@ -100,6 +100,32 @@ struct BudgetView: View {
         return min(100, (spentForBudgetMonth / budgetTotalForMonth) * 100)
     }
 
+    // MARK: - Recurring commitments
+
+    private var recurringExpenses: [APIExpense] {
+        let source = useDummyData ? dummyRecurringExpenses : viewModel.expenses
+        return source.filter { expense in
+            guard let recurrence = expense.recurrence, recurrence != .NONE else { return false }
+            return expense.currency == displayCurrency
+        }
+    }
+
+    private var recurringCommitments: [RecurringCommitment] {
+        var seen = Set<String>()
+        var result: [RecurringCommitment] = []
+        for expense in recurringExpenses {
+            let commitment = RecurringCommitment(from: expense)
+            if seen.insert(commitment.groupKey).inserted {
+                result.append(commitment)
+            }
+        }
+        return result.sorted { $0.monthlyEquivalent > $1.monthlyEquivalent }
+    }
+
+    private var totalMonthlyCommitment: Double {
+        recurringCommitments.reduce(0) { $0 + $1.monthlyEquivalent }
+    }
+
     private var groupedBudgetRows: [BudgetGroupRow] {
         let budgetMap = budgets.reduce(into: [String: Double]()) { result, budget in
             let group = budget.categoryGroupName ?? "Other"
@@ -137,6 +163,7 @@ struct BudgetView: View {
                 } else {
                     ScrollView {
                         VStack(spacing: 16) {
+                            recurringCommitmentsTile
                             budgetOverviewTile
                             budgetBreakdownTile
                         }
@@ -308,6 +335,133 @@ struct BudgetView: View {
                     }
                 }
             }
+        }
+    }
+
+    // MARK: - Recurring Commitments Tile
+
+    private var recurringCommitmentsTile: some View {
+        GlassPanelV6(isDarkMode: isDarkMode, variant: .cobalt) {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("RECURRING COMMITMENTS")
+                        .font(DesignTokensV6.Typography.micro)
+                        .tracking(2)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    Text("Fixed monthly obligations")
+                        .font(DesignTokensV6.Typography.bodySmall)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                }
+
+                // Summary card
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("TOTAL MONTHLY")
+                            .font(DesignTokensV6.Typography.micro)
+                            .tracking(2)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                        Text(formatCurrency(totalMonthlyCommitment))
+                            .font(DesignTokensV6.Typography.h2)
+                            .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
+                        Text("\(recurringCommitments.count) recurring \(recurringCommitments.count == 1 ? "item" : "items")")
+                            .font(DesignTokensV6.Typography.label)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+
+                    Spacer()
+
+                    Circle()
+                        .fill(accentCyan.opacity(0.2))
+                        .frame(width: 44, height: 44)
+                        .overlay {
+                            Image(systemName: "repeat")
+                                .font(DesignTokensV6.Typography.custom(size: 18, weight: .light))
+                                .foregroundStyle(accentCyan)
+                        }
+                }
+                .padding(12)
+                .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 18))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18)
+                        .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
+                )
+
+                // Commitment rows
+                if recurringCommitments.isEmpty {
+                    Text("No recurring expenses found.")
+                        .font(DesignTokensV6.Typography.bodySmall)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 18))
+                } else {
+                    VStack(spacing: 8) {
+                        ForEach(recurringCommitments) { commitment in
+                            recurringCommitmentRow(commitment)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func recurringCommitmentRow(_ commitment: RecurringCommitment) -> some View {
+        HStack(spacing: 12) {
+            // Frequency dot
+            Circle()
+                .fill(recurrenceColor(commitment.recurrence))
+                .frame(width: 8, height: 8)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(commitment.description)
+                    .font(DesignTokensV6.Typography.body)
+                    .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
+                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    if let category = commitment.category {
+                        Text(category)
+                            .font(DesignTokensV6.Typography.micro)
+                            .tracking(1)
+                            .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                    }
+                    Text(commitment.recurrence.displayName)
+                        .font(DesignTokensV6.Typography.micro)
+                        .tracking(1)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(recurrenceColor(commitment.recurrence).opacity(0.15), in: Capsule())
+                        .foregroundStyle(recurrenceColor(commitment.recurrence))
+                }
+            }
+
+            Spacer()
+
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(formatCurrency(commitment.amount))
+                    .font(DesignTokensV6.Typography.body)
+                    .foregroundStyle(DesignTokensV6.Colors.foreground(isDarkMode))
+                if commitment.recurrence != .MONTHLY {
+                    Text("\(formatCurrency(commitment.monthlyEquivalent))/mo")
+                        .font(DesignTokensV6.Typography.label)
+                        .foregroundStyle(DesignTokensV6.Colors.muted(isDarkMode))
+                }
+            }
+        }
+        .padding(12)
+        .background(DesignTokensV6.Colors.cardBackground(isDarkMode), in: RoundedRectangle(cornerRadius: 18))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18)
+                .stroke(DesignTokensV6.Colors.glassBorder(isDarkMode), lineWidth: 1)
+        )
+    }
+
+    private func recurrenceColor(_ recurrence: Recurrence) -> Color {
+        switch recurrence {
+        case .WEEKLY: return Color(hex: "F59E0B") ?? .orange
+        case .MONTHLY: return accentCyan
+        case .QUARTERLY: return Color(hex: "8B5CF6") ?? .purple
+        case .YEARLY: return Color(hex: "EC4899") ?? .pink
+        case .NONE: return DesignTokensV6.Colors.muted(isDarkMode)
         }
     }
 
@@ -582,6 +736,81 @@ struct BudgetView: View {
             APIExpenseCategory(id: "cat-2", name: "Dining", icon: nil, color: nil, groupId: "grp-2", groupName: "Lifestyle"),
             APIExpenseCategory(id: "cat-3", name: "Transport", icon: nil, color: nil, groupId: "grp-1", groupName: "Essentials"),
             APIExpenseCategory(id: "cat-4", name: "Entertainment", icon: nil, color: nil, groupId: "grp-2", groupName: "Lifestyle")
+        ]
+    }
+
+    private var dummyRecurringExpenses: [APIExpense] {
+        [
+            APIExpense(
+                id: "rec-1",
+                description: "Rent",
+                amount: 1950,
+                currency: .USD,
+                date: Date(),
+                category: "Housing",
+                accountId: "acct-1",
+                accountName: "Chase Checking",
+                notes: nil,
+                recurrence: .MONTHLY,
+                recurrenceEndDate: nil,
+                recurrenceCount: nil
+            ),
+            APIExpense(
+                id: "rec-2",
+                description: "Netflix",
+                amount: 15.99,
+                currency: .USD,
+                date: Date(),
+                category: "Entertainment",
+                accountId: "acct-1",
+                accountName: "Chase Checking",
+                notes: nil,
+                recurrence: .MONTHLY,
+                recurrenceEndDate: nil,
+                recurrenceCount: nil
+            ),
+            APIExpense(
+                id: "rec-3",
+                description: "Gym Membership",
+                amount: 49.99,
+                currency: .USD,
+                date: Date(),
+                category: "Health",
+                accountId: "acct-1",
+                accountName: "Chase Checking",
+                notes: nil,
+                recurrence: .MONTHLY,
+                recurrenceEndDate: nil,
+                recurrenceCount: nil
+            ),
+            APIExpense(
+                id: "rec-4",
+                description: "Car Insurance",
+                amount: 480,
+                currency: .USD,
+                date: Date(),
+                category: "Insurance",
+                accountId: "acct-1",
+                accountName: "Chase Checking",
+                notes: nil,
+                recurrence: .QUARTERLY,
+                recurrenceEndDate: nil,
+                recurrenceCount: nil
+            ),
+            APIExpense(
+                id: "rec-5",
+                description: "Spotify",
+                amount: 16.99,
+                currency: .USD,
+                date: Date(),
+                category: "Entertainment",
+                accountId: "acct-1",
+                accountName: "Chase Checking",
+                notes: nil,
+                recurrence: .MONTHLY,
+                recurrenceEndDate: nil,
+                recurrenceCount: nil
+            )
         ]
     }
 

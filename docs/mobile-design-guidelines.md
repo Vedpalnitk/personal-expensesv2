@@ -141,11 +141,24 @@ Rule: Each screen has a single top-level hero tile + two supporting tiles max. A
 ---
 
 ## Typography
-- UI typeface: Geist/Inter (tracking +0.2-0.4em for small labels).
-- Display: 28-32, semibold.
-- Title: 20-22, semibold.
-- Body: 15-16, medium.
-- Label: 11-12, uppercase, +0.3em tracking.
+- UI typeface: **SF Pro Rounded** (native iOS baseline).
+- Ledger tab is the canonical typography source for all tabs.
+- Use light weight by default; semibold for hierarchy and controls only.
+
+### Ledger baseline type scale (app standard)
+
+| Token | Font | Use |
+|------|------|-----|
+| Card title | `16 / semibold / default` | Row titles, section headings inside tiles |
+| Body | `16 / light / default` | Primary row copy |
+| Control | `14 / light / default` | Search/filter/sort pills, control labels |
+| Meta | `13 / light / default` | Secondary metadata (`Category · Account`) |
+| Amount | `18 / light / rounded` + monospaced digits | Primary monetary value |
+| Amount compact | `14 / light / rounded` + monospaced digits | Secondary numeric values/pagination |
+| Chip | `11.5 / light / rounded` | Status tags (`EXPENSE`, `INCOME`) |
+| Caption | `caption2 / light` | Helper labels and microcopy |
+
+Rule: avoid introducing one-off sizes unless a screen has a clear hierarchy reason.
 
 ### Theme-specific text colors
 
@@ -170,6 +183,16 @@ Rule: Each screen has a single top-level hero tile + two supporting tiles max. A
 ---
 
 ## Components
+
+### Ledger-derived native standards (apply app-wide)
+
+- **Top control rail**: translucent sticky strip with search, filter/sort icon pills, and currency segmented pill.
+- **Pills**: capsule shape, 34pt icon pills, `14pt` label pills, subtle active fill + border increase.
+- **Currency switcher**: segmented capsule (`USD/INR`) with active tint and border emphasis.
+- **Data rows**: card rows with left color dot, primary text + metadata, right-aligned amount, status capsule.
+- **Pagination**: compact numeric style (`14 rounded`), previous/next chevrons, page summary on the same row.
+- **Status tags**: uppercase rounded chips (`11.5 rounded`) with semantic color fills/borders.
+- **Charts + numeric summaries**: monospaced rounded numeric fonts; labels never below `13pt`.
 
 ### Buttons
 

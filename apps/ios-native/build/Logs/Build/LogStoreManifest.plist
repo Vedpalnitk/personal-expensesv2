@@ -5,6 +5,91 @@
 	<key>logFormatVersion</key>
 	<integer>12</integer>
 	<key>logs</key>
-	<dict/>
+	<dict>
+		<key>4215F18C-19E6-4A65-9467-7681029FF111</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>4215F18C-19E6-4A65-9467-7681029FF111.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>S</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>0</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SparrowNative project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SparrowNative</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project SparrowNative with scheme SparrowNative</string>
+			<key>timeStartedRecording</key>
+			<real>792637479.59110105</real>
+			<key>timeStoppedRecording</key>
+			<real>792637490.06663704</real>
+			<key>title</key>
+			<string>Building project SparrowNative with scheme SparrowNative</string>
+			<key>uniqueIdentifier</key>
+			<string>4215F18C-19E6-4A65-9467-7681029FF111</string>
+		</dict>
+		<key>FA08DF1D-0886-4742-BBBB-E561AC3292DD</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>FA08DF1D-0886-4742-BBBB-E561AC3292DD.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>S</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>0</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SparrowNative project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SparrowNative</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project SparrowNative with scheme SparrowNative</string>
+			<key>timeStartedRecording</key>
+			<real>792638339.59052896</real>
+			<key>timeStoppedRecording</key>
+			<real>792638348.24401104</real>
+			<key>title</key>
+			<string>Building project SparrowNative with scheme SparrowNative</string>
+			<key>uniqueIdentifier</key>
+			<string>FA08DF1D-0886-4742-BBBB-E561AC3292DD</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

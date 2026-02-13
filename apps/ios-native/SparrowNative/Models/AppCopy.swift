@@ -25,6 +25,7 @@ enum AppCopy {
         static let expenseTimeline = "Expense timeline"
         static let cashflowBridge = "Cashflow bridge"
         static let investmentMix = "Investment mix"
+        static let spendingSankey = "Spending flow"
         static let spendingCalendar = "Spending calendar"
         static let categoryTreemap = "Category treemap"
         static let weeklySpendRhythm = "Weekly spend rhythm"

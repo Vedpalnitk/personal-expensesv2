@@ -1,5 +1,18 @@
 import SwiftUI
 
+enum LGTypography {
+    // Ledger tab is the baseline for all native typography.
+    static let cardTitle = Font.system(size: 16, weight: .semibold, design: .default)
+    static let body = Font.system(size: 16, weight: .regular, design: .default)
+    static let meta = Font.system(size: 13, weight: .regular, design: .default)
+    static let control = Font.system(size: 14, weight: .regular, design: .default)
+    // Numeric values use SF Pro with monospaced digits applied at call sites.
+    static let amount = Font.system(size: 18, weight: .regular, design: .default)
+    static let amountCompact = Font.system(size: 14, weight: .regular, design: .default)
+    static let chip = Font.system(size: 11.5, weight: .regular, design: .default)
+    static let caption = Font.caption2.weight(.regular)
+}
+
 enum LGPanelVariant {
     case graphite
     case aurora
@@ -283,28 +296,40 @@ struct LGPageBackground: View {
 struct LGPanel<Content: View>: View {
     @Environment(AppState.self) private var appState
 
-    let title: String
+    let title: String?
     let subtitle: String?
     let variant: LGPanelVariant
+    let titleWeight: Font.Weight
     @ViewBuilder let content: Content
 
-    init(title: String, subtitle: String? = nil, variant: LGPanelVariant = .graphite, @ViewBuilder content: () -> Content) {
+    init(
+        title: String? = nil,
+        subtitle: String? = nil,
+        variant: LGPanelVariant = .graphite,
+        titleWeight: Font.Weight = .light,
+        @ViewBuilder content: () -> Content
+    ) {
         self.title = title
         self.subtitle = subtitle
         self.variant = variant
+        self.titleWeight = titleWeight
         self.content = content()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.headline.weight(.light))
-                    .foregroundStyle(LGColor.textPrimary)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.caption)
-                        .foregroundStyle(LGColor.textSecondary.opacity(0.86))
+            if let title, !title.isEmpty || (subtitle?.isEmpty == false) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if !title.isEmpty {
+                        Text(title)
+                            .font(LGTypography.cardTitle.weight(titleWeight))
+                            .foregroundStyle(LGColor.textPrimary)
+                    }
+                    if let subtitle, !subtitle.isEmpty {
+                        Text(subtitle)
+                            .font(LGTypography.meta)
+                            .foregroundStyle(LGColor.textSecondary.opacity(0.86))
+                    }
                 }
             }
 
@@ -374,7 +399,7 @@ struct LGPill: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(.caption2.weight(.light))
+            .font(LGTypography.caption)
             .tracking(1.3)
             .foregroundStyle(LGColor.textSecondary)
             .padding(.horizontal, 10)
@@ -395,16 +420,16 @@ struct LGStatTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
-                .font(.caption2)
+                .font(LGTypography.caption)
                 .foregroundStyle(LGColor.textSecondary.opacity(0.88))
             Text(value)
-                .font(.title3.weight(.light))
+                .font(LGTypography.amount)
                 .foregroundStyle(LGColor.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
             if let delta {
                 Text(delta)
-                    .font(.caption2.weight(.light))
+                    .font(LGTypography.caption)
                     .foregroundStyle(LGColor.success)
             }
         }
@@ -425,7 +450,7 @@ struct LGFloatingActionButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "plus")
-                .font(.title2.weight(.light))
+                .font(LGTypography.amount)
                 .foregroundStyle(.white)
                 .frame(width: 60, height: 60)
                 .background(
