@@ -33,27 +33,14 @@ fun GoalsScreen(
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            "Goals",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = ForegroundLight
-                        )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent
-                    )
-                )
+                GlimmerTopBar(title = "Goals", subtitle = "Funding milestones")
             },
             floatingActionButton = {
-                FloatingActionButton(
+                GlimmerFab(
                     onClick = onAddGoal,
                     containerColor = AccentCyan,
-                    contentColor = ForegroundLight
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Goal")
-                }
+                    contentDescription = "Add goal"
+                )
             }
         ) { paddingValues ->
             when {
@@ -71,7 +58,6 @@ fun GoalsScreen(
                 )
                 else -> GoalsContent(
                     uiState = uiState,
-                    onRefresh = { viewModel.refresh() },
                     onDeleteGoal = { viewModel.deleteGoal(it) },
                     onFilterChange = { viewModel.setFilter(it) },
                     modifier = Modifier.padding(paddingValues)
@@ -85,7 +71,6 @@ fun GoalsScreen(
 @Composable
 private fun GoalsContent(
     uiState: GoalsViewModel.GoalsUiState,
-    onRefresh: () -> Unit,
     onDeleteGoal: (String) -> Unit,
     onFilterChange: (GoalsViewModel.GoalFilter) -> Unit,
     modifier: Modifier = Modifier
@@ -123,7 +108,15 @@ private fun GoalsContent(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AccentCyan.copy(alpha = 0.2f),
-                                selectedLabelColor = AccentCyan
+                                selectedLabelColor = ForegroundLight,
+                                containerColor = OverlayStrong.copy(alpha = 0.2f),
+                                labelColor = MutedDark
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = uiState.selectedFilter == filter,
+                                borderColor = MutedDark.copy(alpha = 0.35f),
+                                selectedBorderColor = AccentCyan.copy(alpha = 0.6f)
                             )
                         )
                     }
@@ -156,8 +149,8 @@ private fun GoalItem(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete Goal") },
-            text = { Text("Are you sure you want to delete this goal?") },
+            title = { Text("Delete goal") },
+            text = { Text("This action cannot be undone.") },
             confirmButton = {
                 TextButton(onClick = {
                     onDelete()
@@ -170,14 +163,14 @@ private fun GoalItem(
                 TextButton(onClick = { showDeleteDialog = false }) {
                     Text("Cancel")
                 }
-            },
-            containerColor = DarkBackground3,
-            titleContentColor = ForegroundLight,
-            textContentColor = ForegroundDark
+            }
         )
     }
 
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        variant = GlassCardVariant.Standard
+    ) {
         Column {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -252,8 +245,7 @@ private fun GoalItem(
                     GoalStatus.ACHIEVED -> StatusPositive
                     GoalStatus.ABANDONED -> StatusNegative
                     else -> AccentCyan
-                },
-                trackColor = CardBackgroundDark
+                }
             )
 
             Spacer(modifier = Modifier.height(Spacing.xs))

@@ -184,15 +184,15 @@ struct QuickActionFormView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         Task { await saveAction() }
-                    } label: {
-                        if isSaving {
-                            ProgressView()
-                                .tint(.white)
-                        } else {
-                            Text(saveTitle)
-                        }
+                } label: {
+                    if isSaving {
+                        ProgressView()
+                            .tint(.white)
+                    } else {
+                        Text(saveTitle)
                     }
-                    .fontWeight(.light)
+                }
+                    .fontWeight(.regular)
                     .disabled(!canSave || isSaving)
                 }
             }

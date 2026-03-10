@@ -1,23 +1,61 @@
 package com.sparrow.expenses.ui.screens.income
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.sparrow.expenses.domain.model.Income
-import com.sparrow.expenses.ui.components.*
-import com.sparrow.expenses.ui.theme.*
+import com.sparrow.expenses.ui.components.EmptyState
+import com.sparrow.expenses.ui.components.ErrorMessage
+import com.sparrow.expenses.ui.components.GlassCard
+import com.sparrow.expenses.ui.components.GlassCardVariant
+import com.sparrow.expenses.ui.components.GlimmerFab
+import com.sparrow.expenses.ui.components.GlimmerTopBar
+import com.sparrow.expenses.ui.components.GradientBackground
+import com.sparrow.expenses.ui.components.LoadingIndicator
+import com.sparrow.expenses.ui.theme.ForegroundDark
+import com.sparrow.expenses.ui.theme.ForegroundLight
+import com.sparrow.expenses.ui.theme.MutedDark
+import com.sparrow.expenses.ui.theme.OverlayStrong
+import com.sparrow.expenses.ui.theme.Spacing
+import com.sparrow.expenses.ui.theme.StatusNegative
+import com.sparrow.expenses.ui.theme.StatusPositive
 import com.sparrow.expenses.util.CurrencyUtils
-import com.sparrow.expenses.util.DateUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,29 +67,14 @@ fun IncomeScreen(
 
     GradientBackground {
         Scaffold(
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            "Income",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = ForegroundLight
-                        )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent
-                    )
-                )
-            },
+            containerColor = Color.Transparent,
+            topBar = { GlimmerTopBar(title = "Income", subtitle = "Follow inflow patterns") },
             floatingActionButton = {
-                FloatingActionButton(
+                GlimmerFab(
                     onClick = onAddIncome,
                     containerColor = StatusPositive,
-                    contentColor = ForegroundLight
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Income")
-                }
+                    contentDescription = "Add income"
+                )
             }
         ) { paddingValues ->
             when {
@@ -63,13 +86,12 @@ fun IncomeScreen(
                 )
                 uiState.incomeList.isEmpty() -> EmptyState(
                     message = "No income yet",
-                    subtitle = "Tap + to add your first income",
+                    subtitle = "Use + to record your first income.",
                     icon = Icons.Default.TrendingUp,
                     modifier = Modifier.padding(paddingValues)
                 )
                 else -> IncomeContent(
                     uiState = uiState,
-                    onRefresh = { viewModel.refresh() },
                     onDeleteIncome = { viewModel.deleteIncome(it) },
                     onCategorySelected = { viewModel.setSelectedCategory(it) },
                     modifier = Modifier.padding(paddingValues)
@@ -79,111 +101,118 @@ fun IncomeScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun IncomeContent(
     uiState: IncomeViewModel.IncomeUiState,
-    onRefresh: () -> Unit,
     onDeleteIncome: (String) -> Unit,
     onCategorySelected: (String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    
-
-    Box(
-        
-        
-        
-        modifier = modifier
-    ) {
+    Box(modifier = modifier) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
-            // Total amount card
             item {
-                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = GlassCardVariant.Emphasis
+                ) {
                     Column {
                         Text(
-                            text = "Total Income",
+                            text = "This month",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MutedDark
+                            color = ForegroundDark
                         )
-                        Spacer(modifier = Modifier.height(Spacing.xs))
+                        Spacer(modifier = Modifier.height(Spacing.xxs))
                         Text(
                             text = CurrencyUtils.formatAmount(uiState.totalAmount, uiState.primaryCurrency),
                             style = MaterialTheme.typography.headlineMedium,
                             color = StatusPositive
                         )
+                        Text(
+                            text = "${uiState.incomeList.size} income records",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MutedDark
+                        )
                     }
                 }
             }
 
-            // Category filter
             if (uiState.categories.isNotEmpty()) {
                 item {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                    ) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         item {
-                            FilterChip(
+                            IncomeCategoryChip(
+                                label = "All",
                                 selected = uiState.selectedCategoryId == null,
-                                onClick = { onCategorySelected(null) },
-                                label = { Text("All") },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = StatusPositive.copy(alpha = 0.2f),
-                                    selectedLabelColor = StatusPositive
-                                )
+                                onClick = { onCategorySelected(null) }
                             )
                         }
                         items(uiState.categories) { category ->
-                            FilterChip(
+                            IncomeCategoryChip(
+                                label = category.name,
                                 selected = uiState.selectedCategoryId == category.id,
-                                onClick = { onCategorySelected(category.id) },
-                                label = { Text(category.name) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = StatusPositive.copy(alpha = 0.2f),
-                                    selectedLabelColor = StatusPositive
-                                )
+                                onClick = { onCategorySelected(category.id) }
                             )
                         }
                     }
                 }
             }
 
-            // Income grouped by date
             uiState.incomeByDate.forEach { (date, incomeItems) ->
                 item {
                     Text(
                         text = date,
                         style = MaterialTheme.typography.labelMedium,
                         color = MutedDark,
-                        modifier = Modifier.padding(top = Spacing.sm)
+                        modifier = Modifier.padding(top = Spacing.s, bottom = Spacing.xxs)
                     )
                 }
-
                 items(incomeItems, key = { it.id }) { income ->
                     IncomeItem(
                         income = income,
-                        currency = uiState.primaryCurrency,
                         onDelete = { onDeleteIncome(income.id) }
                     )
                 }
             }
 
-            // Bottom padding for FAB
             item {
-                Spacer(modifier = Modifier.height(80.dp))
+                Spacer(modifier = Modifier.height(84.dp))
             }
         }
     }
 }
 
 @Composable
+private fun IncomeCategoryChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = StatusPositive.copy(alpha = 0.2f),
+            selectedLabelColor = ForegroundLight,
+            containerColor = OverlayStrong.copy(alpha = 0.2f),
+            labelColor = MutedDark
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            borderColor = MutedDark.copy(alpha = 0.35f),
+            selectedBorderColor = StatusPositive.copy(alpha = 0.6f)
+        )
+    )
+}
+
+@Composable
 private fun IncomeItem(
     income: Income,
-    currency: com.sparrow.expenses.domain.model.Currency,
     onDelete: () -> Unit
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -191,13 +220,15 @@ private fun IncomeItem(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete Income") },
-            text = { Text("Are you sure you want to delete this income?") },
+            title = { Text("Delete income") },
+            text = { Text("This action cannot be undone.") },
             confirmButton = {
-                TextButton(onClick = {
-                    onDelete()
-                    showDeleteDialog = false
-                }) {
+                TextButton(
+                    onClick = {
+                        onDelete()
+                        showDeleteDialog = false
+                    }
+                ) {
                     Text("Delete", color = StatusNegative)
                 }
             },
@@ -205,23 +236,24 @@ private fun IncomeItem(
                 TextButton(onClick = { showDeleteDialog = false }) {
                     Text("Cancel")
                 }
-            },
-            containerColor = DarkBackground3,
-            titleContentColor = ForegroundLight,
-            textContentColor = ForegroundDark
+            }
         )
     }
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        padding = Spacing.sm
+        padding = Spacing.sm,
+        variant = GlassCardVariant.Subtle
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
+            ) {
                 Text(
                     text = income.description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -229,9 +261,9 @@ private fun IncomeItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (income.categoryName != null) {
+                if (!income.categoryName.isNullOrBlank()) {
                     Text(
-                        text = income.categoryName!!,
+                        text = income.categoryName ?: "",
                         style = MaterialTheme.typography.labelSmall,
                         color = MutedDark
                     )
@@ -239,7 +271,7 @@ private fun IncomeItem(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s)
             ) {
                 Text(
                     text = "+${CurrencyUtils.formatAmount(income.amount, income.currency)}",
@@ -251,10 +283,9 @@ private fun IncomeItem(
                     modifier = Modifier.size(32.dp)
                 ) {
                     Icon(
-                        Icons.Default.Delete,
-                        contentDescription = "Delete",
-                        tint = MutedDark,
-                        modifier = Modifier.size(18.dp)
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete income",
+                        tint = MutedDark
                     )
                 }
             }

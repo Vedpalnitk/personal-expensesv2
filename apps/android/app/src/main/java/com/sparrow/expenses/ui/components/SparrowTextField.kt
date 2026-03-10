@@ -13,7 +13,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.sparrow.expenses.ui.theme.AccentBlue
-import com.sparrow.expenses.ui.theme.CardBackgroundDark
+import com.sparrow.expenses.ui.theme.CardBackgroundLight
 import com.sparrow.expenses.ui.theme.ForegroundLight
 import com.sparrow.expenses.ui.theme.GlassBorderDark
 import com.sparrow.expenses.ui.theme.MutedDark
@@ -67,9 +67,9 @@ fun SparrowTextField(
             focusedTextColor = ForegroundLight,
             unfocusedTextColor = ForegroundLight,
             disabledTextColor = MutedDark,
-            focusedContainerColor = CardBackgroundDark,
-            unfocusedContainerColor = CardBackgroundDark,
-            disabledContainerColor = CardBackgroundDark.copy(alpha = 0.5f),
+            focusedContainerColor = CardBackgroundLight,
+            unfocusedContainerColor = CardBackgroundLight,
+            disabledContainerColor = CardBackgroundLight.copy(alpha = 0.6f),
             focusedBorderColor = AccentBlue,
             unfocusedBorderColor = GlassBorderDark,
             errorBorderColor = StatusNegative,

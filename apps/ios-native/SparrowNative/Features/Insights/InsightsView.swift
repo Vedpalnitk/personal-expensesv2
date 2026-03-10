@@ -179,3 +179,8 @@ struct InsightsView: View {
         }
     }
 }
+
+#Preview("Insights") {
+    InsightsView()
+        .environment(AppState.makePreviewState())
+}

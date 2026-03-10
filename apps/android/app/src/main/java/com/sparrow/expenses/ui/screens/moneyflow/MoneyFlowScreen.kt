@@ -32,18 +32,7 @@ fun MoneyFlowScreen(
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            "Money Flow",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = ForegroundLight
-                        )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent
-                    )
-                )
+                GlimmerTopBar(title = "Money Flow", subtitle = "Unified transaction stream")
             }
         ) { paddingValues ->
             when {
@@ -61,7 +50,6 @@ fun MoneyFlowScreen(
                 )
                 else -> MoneyFlowContent(
                     uiState = uiState,
-                    onRefresh = { viewModel.refresh() },
                     onLoadMore = { viewModel.loadMore() },
                     onTypeFilterChange = { viewModel.setTypeFilter(it) },
                     onDeleteEntry = { id, type -> viewModel.deleteEntry(id, type) },
@@ -76,7 +64,6 @@ fun MoneyFlowScreen(
 @Composable
 private fun MoneyFlowContent(
     uiState: MoneyFlowViewModel.MoneyFlowUiState,
-    onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
     onTypeFilterChange: (LedgerEntryType?) -> Unit,
     onDeleteEntry: (String, LedgerEntryType) -> Unit,
@@ -120,7 +107,15 @@ private fun MoneyFlowContent(
                             label = { Text("All") },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AccentBlue.copy(alpha = 0.2f),
-                                selectedLabelColor = AccentBlue
+                                selectedLabelColor = ForegroundLight,
+                                containerColor = OverlayStrong.copy(alpha = 0.2f),
+                                labelColor = MutedDark
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = uiState.selectedType == null,
+                                borderColor = MutedDark.copy(alpha = 0.35f),
+                                selectedBorderColor = AccentBlue.copy(alpha = 0.6f)
                             )
                         )
                     }
@@ -144,10 +139,18 @@ private fun MoneyFlowContent(
                                     LedgerEntryType.INCOME -> StatusPositive
                                     else -> AccentBlue
                                 }.copy(alpha = 0.2f),
-                                selectedLabelColor = when (type) {
-                                    LedgerEntryType.EXPENSE -> StatusNegative
-                                    LedgerEntryType.INCOME -> StatusPositive
-                                    else -> AccentBlue
+                                selectedLabelColor = ForegroundLight,
+                                containerColor = OverlayStrong.copy(alpha = 0.2f),
+                                labelColor = MutedDark
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = uiState.selectedType == type,
+                                borderColor = MutedDark.copy(alpha = 0.35f),
+                                selectedBorderColor = when (type) {
+                                    LedgerEntryType.EXPENSE -> StatusNegative.copy(alpha = 0.6f)
+                                    LedgerEntryType.INCOME -> StatusPositive.copy(alpha = 0.6f)
+                                    else -> AccentBlue.copy(alpha = 0.6f)
                                 }
                             )
                         )
@@ -209,8 +212,8 @@ private fun LedgerEntryItem(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete Entry") },
-            text = { Text("Are you sure you want to delete this entry?") },
+            title = { Text("Delete entry") },
+            text = { Text("This action cannot be undone.") },
             confirmButton = {
                 TextButton(onClick = {
                     onDelete()
@@ -223,16 +226,14 @@ private fun LedgerEntryItem(
                 TextButton(onClick = { showDeleteDialog = false }) {
                     Text("Cancel")
                 }
-            },
-            containerColor = DarkBackground3,
-            titleContentColor = ForegroundLight,
-            textContentColor = ForegroundDark
+            }
         )
     }
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        padding = Spacing.sm
+        padding = Spacing.sm,
+        variant = GlassCardVariant.Subtle
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

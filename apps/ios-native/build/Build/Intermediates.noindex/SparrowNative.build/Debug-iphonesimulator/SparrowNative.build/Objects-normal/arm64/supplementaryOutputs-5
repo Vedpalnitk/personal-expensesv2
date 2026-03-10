@@ -1,0 +1,23 @@
+{
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Networking/Endpoints.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/Endpoints.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/Endpoints.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/Endpoints.dia",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/Endpoints.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/Endpoints.swiftdeps"
+  },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/FolioService.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.dia",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.swiftdeps"
+  },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/GoalService.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GoalService.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GoalService.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GoalService.dia",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GoalService.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GoalService.swiftdeps"
+  }
+}

@@ -1,13 +1,19 @@
 package com.sparrow.expenses.ui.screens.auth
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -20,18 +26,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.sparrow.expenses.ui.components.GlassCard
+import com.sparrow.expenses.ui.components.GlassCardVariant
 import com.sparrow.expenses.ui.components.GradientBackground
 import com.sparrow.expenses.ui.components.SparrowButton
 import com.sparrow.expenses.ui.components.SparrowTextField
+import com.sparrow.expenses.ui.theme.AccentBlue
+import com.sparrow.expenses.ui.theme.AccentCyan
 import com.sparrow.expenses.ui.theme.ForegroundLight
 import com.sparrow.expenses.ui.theme.MutedDark
+import com.sparrow.expenses.ui.theme.OnAccent
+import com.sparrow.expenses.ui.theme.OverlayStrong
+import com.sparrow.expenses.ui.theme.Radius
 import com.sparrow.expenses.ui.theme.Spacing
 import com.sparrow.expenses.ui.theme.StatusNegative
 
@@ -44,9 +60,7 @@ fun LoginScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(uiState.isSuccess) {
-        if (uiState.isSuccess) {
-            onLoginSuccess()
-        }
+        if (uiState.isSuccess) onLoginSuccess()
     }
 
     LaunchedEffect(uiState.errorMessage) {
@@ -61,28 +75,15 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
-                .padding(Spacing.lg),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(horizontal = Spacing.lg, vertical = Spacing.ml),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(modifier = Modifier.weight(1f))
-
-            Text(
-                text = "Sparrow",
-                style = MaterialTheme.typography.displayLarge,
-                color = ForegroundLight
-            )
-
-            Text(
-                text = "Expenses",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MutedDark
-            )
-
-            Spacer(modifier = Modifier.height(48.dp))
+            LoginHero()
 
             GlassCard(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                variant = GlassCardVariant.Emphasis,
+                cornerRadius = Radius.lg
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -91,52 +92,49 @@ fun LoginScreen(
                     Text(
                         text = "Sign In",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = ForegroundLight,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
+                        color = ForegroundLight
                     )
-
-                    Spacer(modifier = Modifier.height(Spacing.sm))
+                    Text(
+                        text = "Private household finance cockpit",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MutedDark
+                    )
 
                     SparrowTextField(
                         value = uiState.email,
                         onValueChange = viewModel::onEmailChange,
                         label = "Email",
-                        placeholder = "Enter your email",
+                        placeholder = "name@email.com",
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next
                     )
-
                     SparrowTextField(
                         value = uiState.password,
                         onValueChange = viewModel::onPasswordChange,
                         label = "Password",
-                        placeholder = "Enter your password",
+                        placeholder = "Enter password",
                         isPassword = true,
                         imeAction = ImeAction.Done,
                         onImeAction = { viewModel.login() }
                     )
 
-                    Spacer(modifier = Modifier.height(Spacing.sm))
-
                     SparrowButton(
-                        text = "Sign In",
+                        text = if (uiState.isLoading) "Signing In..." else "Continue",
                         onClick = { viewModel.login() },
                         isLoading = uiState.isLoading,
-                        enabled = uiState.email.isNotBlank() && uiState.password.isNotBlank()
+                        enabled = uiState.email.isNotBlank() && uiState.password.isNotBlank(),
+                        containerColor = AccentBlue
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
-
             Text(
-                text = "Track your expenses with ease",
-                style = MaterialTheme.typography.bodySmall,
-                color = MutedDark.copy(alpha = 0.7f)
+                text = "Sparrow Expenses",
+                style = MaterialTheme.typography.labelSmall,
+                color = MutedDark.copy(alpha = 0.82f),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
             )
-
-            Spacer(modifier = Modifier.height(Spacing.md))
         }
 
         SnackbarHost(
@@ -148,103 +146,54 @@ fun LoginScreen(
             Snackbar(
                 snackbarData = data,
                 containerColor = StatusNegative,
-                contentColor = ForegroundLight
+                contentColor = OnAccent
             )
         }
     }
 }
 
 @Composable
-private fun LoginScreenContent(
-    email: String = "",
-    password: String = "",
-    isLoading: Boolean = false,
-    onEmailChange: (String) -> Unit = {},
-    onPasswordChange: (String) -> Unit = {},
-    onLogin: () -> Unit = {}
-) {
-    GradientBackground {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .padding(Spacing.lg),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+private fun LoginHero() {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s)
         ) {
-            Spacer(modifier = Modifier.weight(1f))
-
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(
+                        brush = Brush.linearGradient(
+                            colors = listOf(AccentCyan.copy(alpha = 0.95f), AccentBlue.copy(alpha = 0.95f))
+                        )
+                    )
+            )
             Text(
                 text = "Sparrow",
-                style = MaterialTheme.typography.displayLarge,
-                color = ForegroundLight
+                style = MaterialTheme.typography.titleMedium,
+                color = ForegroundLight,
+                fontWeight = FontWeight.SemiBold
             )
-
-            Text(
-                text = "Expenses",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MutedDark
-            )
-
-            Spacer(modifier = Modifier.height(48.dp))
-
-            GlassCard(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
-                ) {
-                    Text(
-                        text = "Sign In",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = ForegroundLight,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(Spacing.sm))
-
-                    SparrowTextField(
-                        value = email,
-                        onValueChange = onEmailChange,
-                        label = "Email",
-                        placeholder = "Enter your email",
-                        keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Next
-                    )
-
-                    SparrowTextField(
-                        value = password,
-                        onValueChange = onPasswordChange,
-                        label = "Password",
-                        placeholder = "Enter your password",
-                        isPassword = true,
-                        imeAction = ImeAction.Done,
-                        onImeAction = onLogin
-                    )
-
-                    Spacer(modifier = Modifier.height(Spacing.sm))
-
-                    SparrowButton(
-                        text = "Sign In",
-                        onClick = onLogin,
-                        isLoading = isLoading,
-                        enabled = email.isNotBlank() && password.isNotBlank()
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Text(
-                text = "Track your expenses with ease",
-                style = MaterialTheme.typography.bodySmall,
-                color = MutedDark.copy(alpha = 0.7f)
-            )
-
-            Spacer(modifier = Modifier.height(Spacing.md))
         }
+        Text(
+            text = "Personal Finance\nReimagined",
+            style = MaterialTheme.typography.displaySmall,
+            color = ForegroundLight,
+            lineHeight = 36.sp
+        )
+        Text(
+            text = "Capture fast. Review clearly. Plan confidently.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MutedDark
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.7f)
+                .height(2.dp)
+                .clip(RoundedCornerShape(Radius.pill))
+                .background(OverlayStrong.copy(alpha = 0.5f))
+        )
     }
 }
 
@@ -252,17 +201,22 @@ private fun LoginScreenContent(
 @Composable
 private fun LoginScreenPreview() {
     com.sparrow.expenses.ui.theme.SparrowTheme {
-        LoginScreenContent(
-            email = "user@example.com",
-            password = "password123"
-        )
-    }
-}
-
-@Preview(showBackground = true, widthDp = 360, heightDp = 800)
-@Composable
-private fun LoginScreenEmptyPreview() {
-    com.sparrow.expenses.ui.theme.SparrowTheme {
-        LoginScreenContent()
+        GradientBackground {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(Spacing.lg),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                LoginHero()
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = GlassCardVariant.Emphasis
+                ) {
+                    Text("Preview", color = ForegroundLight)
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
     }
 }

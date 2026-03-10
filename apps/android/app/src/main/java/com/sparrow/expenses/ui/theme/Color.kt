@@ -2,54 +2,59 @@ package com.sparrow.expenses.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Dark mode backgrounds
-val DarkBackground1 = Color(0xFF0A0F1A)  // Black
-val DarkBackground2 = Color(0xFF141A28)  // Dark navy
-val DarkBackground3 = Color(0xFF1C2334)  // Graphite
-val DarkBackground4 = Color(0xFF242C3F)  // Darker graphite
+// Editorial light canvas
+val DarkBackground1 = Color(0xFFF4F1EA)
+val DarkBackground2 = Color(0xFFEDE6DA)
+val DarkBackground3 = Color(0xFFE2D5C3)
+val DarkBackground4 = Color(0xFFD5C0A1)
 
-// Light mode backgrounds
-val LightBackground1 = Color(0xFF0B1E4A)  // Deep blue
-val LightBackground2 = Color(0xFF1B4FA8)  // Medium blue
-val LightBackground3 = Color(0xFF2D7FE5)  // Blue
-val LightBackground4 = Color(0xFF7BE7FF)  // Cyan
+// Optional light canvas tokens
+val LightBackground1 = Color(0xFFFFFDF7)
+val LightBackground2 = Color(0xFFF7F1E7)
+val LightBackground3 = Color(0xFFEDE4D6)
+val LightBackground4 = Color(0xFFE3D7C7)
 
-// Text colors
-val ForegroundLight = Color(0xFFF7FBFF)   // Almost white
-val ForegroundDark = Color(0xFFE8EEF8)    // Off-white
-val MutedLight = Color(0xFFCDE6FF)        // Light cyan
-val MutedDark = Color(0xFF9AA7BF)         // Gray
+// Foreground tokens
+val ForegroundLight = Color(0xFF1E1A14)
+val ForegroundDark = Color(0xFF3A3228)
+val MutedLight = Color(0xFF766B5D)
+val MutedDark = Color(0xFF6B6256)
+val OnAccent = Color(0xFFFFF8F3)
 
-// Glass effect colors
-val CardBackgroundDark = Color(0x1FFFFFFF)   // 12% white
-val CardBackgroundLight = Color(0x2EFFFFFF)  // 18% white
-val GlassBorderDark = Color(0x2EFFFFFF)      // 18% white
-val GlassBorderLight = Color(0x66FFFFFF)     // 40% white
+// Glass and depth tokens
+val CardBackgroundDark = Color(0xFFFDF9F1)
+val CardBackgroundLight = Color(0xFFF7F0E4)
+val CardBackgroundEmphasis = Color(0xFFFFE2C9)
+val GlassBorderDark = Color(0x33261E14)
+val GlassBorderLight = Color(0x52261E14)
+val OverlaySoft = Color(0x12261E14)
+val OverlayStrong = Color(0x1F261E14)
 
-// Chart palette - Dark mode
-val ChartSkyBlue = Color(0xFF7DD3FC)
-val ChartCyan = Color(0xFF67E8F9)
-val ChartPurple = Color(0xFFA78BFA)
-val ChartPink = Color(0xFFF472B6)
-val ChartAmber = Color(0xFFFBBF24)
-val ChartBlue = Color(0xFF60A5FA)
+// Chart palette - dark
+val ChartSkyBlue = Color(0xFFD4603A)
+val ChartCyan = Color(0xFF2B8B78)
+val ChartPurple = Color(0xFF7C6CCF)
+val ChartPink = Color(0xFFB34E6F)
+val ChartAmber = Color(0xFFC08A1A)
+val ChartBlue = Color(0xFF5077B8)
 
-// Chart palette - Light mode
-val ChartSky = Color(0xFF38BDF8)
-val ChartGreen = Color(0xFF34D399)
-val ChartRed = Color(0xFFF87171)
-val ChartPinkLight = Color(0xFFEC4899)
-val ChartAmberLight = Color(0xFFFBBF24)
-val ChartIndigo = Color(0xFF818CF8)
+// Chart palette - light
+val ChartSky = Color(0xFFB94E2D)
+val ChartGreen = Color(0xFF1F8D4C)
+val ChartRed = Color(0xFFC64545)
+val ChartPinkLight = Color(0xFF9E3F67)
+val ChartAmberLight = Color(0xFFA57312)
+val ChartIndigo = Color(0xFF6150B6)
 
-// Status colors
-val StatusPositive = Color(0xFF34D399)   // Green
-val StatusNegative = Color(0xFFF87171)   // Red
-val StatusWarning = Color(0xFFFBBF24)    // Amber
+// Status tokens
+val StatusPositive = Color(0xFF1F8D4C)
+val StatusNegative = Color(0xFFC64545)
+val StatusWarning = Color(0xFFC08A1A)
 
-// Accent colors
-val AccentBlue = Color(0xFF3B82F6)
-val AccentCyan = Color(0xFF06B6D4)
+// Accent tokens
+val AccentBlue = Color(0xFFD4603A)
+val AccentCyan = Color(0xFF2A8A78)
+val AccentIndigo = Color(0xFF7A6FD1)
 
 object SparrowColors {
     val chartPaletteDark = listOf(

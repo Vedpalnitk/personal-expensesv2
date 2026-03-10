@@ -1,5 +1,9 @@
 import SwiftUI
 
+private let ledgerTealLabel = Color(red: 0.498, green: 0.906, blue: 1.0).opacity(0.96)
+private let ledgerTealSecondary = Color(red: 0.498, green: 0.906, blue: 1.0).opacity(0.88)
+private let ledgerTealMuted = Color(red: 0.498, green: 0.906, blue: 1.0).opacity(0.72)
+
 struct ActivityView: View {
     @Environment(AppState.self) private var appState
 
@@ -239,7 +243,7 @@ struct ActivityView: View {
                             HStack(spacing: 8) {
                                 Text(activeFilterSummary)
                                     .font(LGTypography.caption)
-                                    .foregroundStyle(LGColor.textSecondary)
+                                    .foregroundStyle(ledgerTealSecondary)
                                     .lineLimit(2)
 
                                 Spacer(minLength: 0)
@@ -247,7 +251,7 @@ struct ActivityView: View {
                                 Button("Clear") {
                                     resetStructuredFilters()
                                 }
-                                .font(LGTypography.caption.weight(.semibold))
+                                .font(LGTypography.caption)
                                 .foregroundStyle(LGColor.textPrimary)
                                 .buttonStyle(.plain)
                             }
@@ -255,14 +259,14 @@ struct ActivityView: View {
 
                         if filteredEntries.isEmpty {
                             Text("No ledger entries match your current filters.")
-                                .foregroundStyle(LGColor.textSecondary.opacity(0.85))
+                                .foregroundStyle(ledgerTealSecondary)
                                 .padding(.vertical, 8)
                         } else {
                             HStack {
                                 Text(pageSummaryLabel)
                                     .font(LGTypography.amountCompact)
                                     .monospacedDigit()
-                                    .foregroundStyle(LGColor.textSecondary)
+                                    .foregroundStyle(ledgerTealSecondary)
                                 Spacer()
                                 HStack(spacing: 8) {
                                     Button {
@@ -273,13 +277,13 @@ struct ActivityView: View {
                                             .frame(width: 26, height: 26)
                                     }
                                     .buttonStyle(.plain)
-                                    .foregroundStyle(currentPageValue > 1 ? LGColor.textPrimary : LGColor.textSecondary.opacity(0.5))
+                                    .foregroundStyle(currentPageValue > 1 ? LGColor.textPrimary : ledgerTealMuted)
                                     .disabled(currentPageValue <= 1)
 
                                     Text("\(currentPageValue)/\(totalPages)")
                                         .font(LGTypography.amountCompact)
                                         .monospacedDigit()
-                                        .foregroundStyle(LGColor.textSecondary)
+                                        .foregroundStyle(ledgerTealSecondary)
 
                                     Button {
                                         currentPage = min(totalPages, currentPageValue + 1)
@@ -289,7 +293,7 @@ struct ActivityView: View {
                                             .frame(width: 26, height: 26)
                                     }
                                     .buttonStyle(.plain)
-                                    .foregroundStyle(currentPageValue < totalPages ? LGColor.textPrimary : LGColor.textSecondary.opacity(0.5))
+                                    .foregroundStyle(currentPageValue < totalPages ? LGColor.textPrimary : ledgerTealMuted)
                                     .disabled(currentPageValue >= totalPages)
                                 }
                             }
@@ -300,7 +304,7 @@ struct ActivityView: View {
                                         Text(group.title.uppercased())
                                             .font(LGTypography.caption)
                                             .tracking(1.2)
-                                            .foregroundStyle(LGColor.textSecondary.opacity(0.9))
+                                            .foregroundStyle(ledgerTealSecondary)
                                             .padding(.top, 2)
 
                                         ForEach(group.entries) { entry in
@@ -401,7 +405,7 @@ struct ActivityView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .font(LGTypography.control.weight(.semibold))
-                        .foregroundStyle(LGColor.textSecondary.opacity(0.92))
+                        .foregroundStyle(ledgerTealSecondary)
                     TextField("Search", text: $searchText)
                         .font(LGTypography.control)
                         .foregroundStyle(LGColor.textPrimary)
@@ -452,7 +456,7 @@ struct ActivityView: View {
                         Button("Clear filters") {
                             resetStructuredFilters()
                         }
-                        .font(LGTypography.caption.weight(.semibold))
+                        .font(LGTypography.caption)
                         .foregroundStyle(LGColor.textPrimary)
                         .buttonStyle(.plain)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -493,30 +497,14 @@ struct ActivityView: View {
                     }
                 } label: {
                     Text(tab.label)
-                        .font(LGTypography.control.weight(.semibold))
-                        .foregroundStyle(isActive ? LGColor.textPrimary.opacity(0.98) : LGColor.textSecondary.opacity(0.95))
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 7)
-                        .frame(maxWidth: .infinity)
-                        .background(isActive ? LGColor.surface20 : Color.clear)
-                        .overlay(
-                            Capsule()
-                                .stroke(isActive ? LGColor.border30 : Color.clear, lineWidth: 1)
-                        )
-                        .clipShape(Capsule())
+                        .lgSegmentedItemStyle(active: isActive, accent: ledgerTealLabel)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(4)
-        .background(LGColor.surface10)
-        .overlay(
-            Capsule()
-                .stroke(LGColor.border20, lineWidth: 1)
-        )
-        .clipShape(Capsule())
+        .lgSegmentedShell()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ledger sections")
         .accessibilityValue(selectedLedgerTab.label)
@@ -547,7 +535,7 @@ struct ActivityView: View {
         HStack(spacing: 12) {
             Text(label)
                 .font(LGTypography.caption)
-                .foregroundStyle(LGColor.textSecondary)
+                .foregroundStyle(ledgerTealLabel)
                 .frame(width: 72, alignment: .leading)
             content()
         }
@@ -575,7 +563,7 @@ struct ActivityView: View {
 
                 if let badgeText {
                     Text(badgeText)
-                        .font(LGTypography.chip.weight(.semibold))
+                        .font(LGTypography.chip)
                         .foregroundStyle(LGColor.textPrimary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1.5)
@@ -629,7 +617,7 @@ struct ActivityView: View {
                     currentPage = 1
                 } label: {
                     Text(currency)
-                        .font(LGTypography.control.weight(.semibold))
+                        .font(LGTypography.control)
                         .tracking(1.0)
                         .foregroundStyle(isActive ? Color(red: 0.78, green: 1.0, blue: 0.88) : LGColor.textPrimary.opacity(0.7))
                         .padding(.horizontal, 10)
@@ -794,6 +782,7 @@ private struct LedgerRow: View {
         case "INVESTMENT": return LGColor.accentAlt
         case "TRANSFER": return LGColor.accent
         default: return LGColor.textSecondary
+        
         }
     }
 
@@ -849,7 +838,7 @@ private struct LedgerRow: View {
 
                     Text("\(entry.category) · \(entry.paidBy ?? "Personal")")
                         .font(LGTypography.control)
-                        .foregroundStyle(LGColor.textSecondary.opacity(0.96))
+                        .foregroundStyle(ledgerTealSecondary)
                         .lineLimit(1)
                 }
 
@@ -865,7 +854,7 @@ private struct LedgerRow: View {
 
                         Image(systemName: "chevron.right")
                             .font(LGTypography.caption.weight(.semibold))
-                            .foregroundStyle(LGColor.textSecondary.opacity(0.75))
+                            .foregroundStyle(ledgerTealMuted)
                     }
 
                     Text(kindLabel.uppercased())
@@ -916,6 +905,7 @@ struct TransactionDetailSheet: View {
     @State private var editedCategory: String
     @State private var editedAmount: String
     @State private var editedNotes: String
+    @State private var datePickerPresented = false
     @State private var isSaving = false
     @State private var errorMessage: String?
 
@@ -997,120 +987,98 @@ struct TransactionDetailSheet: View {
                 LGPageBackground()
 
                 ScrollView {
-                    LGPanel(title: "Transaction details", subtitle: kindLabel, variant: .graphite, titleWeight: .semibold) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Type")
-                                .font(LGTypography.caption)
-                                .foregroundStyle(LGColor.textSecondary)
-                            Picker("Type", selection: $editedEntryType) {
-                                ForEach(typeOptions) { option in
-                                    Text(option.label).tag(option)
+                    LGPanel(variant: .graphite) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("TRANSACTION")
+                                    .font(LGTypography.caption)
+                                    .tracking(2.2)
+                                    .foregroundStyle(ledgerTealLabel)
+                                Text(kindLabel)
+                                    .font(LGTypography.cardTitle.weight(.semibold))
+                                    .foregroundStyle(LGColor.textPrimary)
+                            }
+
+                            HStack(spacing: 8) {
+                                compactMetaPill(value: entry.paidBy ?? "Personal", icon: "person.fill")
+                                compactMetaPill(value: entry.currency ?? baseCurrency, icon: "dollarsign.circle.fill")
+                            }
+
+                            fieldBlock(label: "Type", isEditable: !(isReadOnly || typeOptions.count == 1)) {
+                                Picker("Type", selection: $editedEntryType) {
+                                    ForEach(typeOptions) { option in
+                                        Text(option.label).tag(option)
+                                    }
                                 }
+                                .pickerStyle(.menu)
+                                .transactionInputStyle(isEditable: !(isReadOnly || typeOptions.count == 1))
+                                .disabled(isReadOnly || typeOptions.count == 1)
                             }
-                            .pickerStyle(.menu)
-                            .transactionInputStyle(disabled: isReadOnly || typeOptions.count == 1)
-                            .disabled(isReadOnly || typeOptions.count == 1)
 
-                            if normalizedKind == "EXPENSE" {
-                                Text("Conversion to income/investment works for statement-backed expense rows.")
-                                    .font(LGTypography.meta)
-                                    .foregroundStyle(LGColor.textSecondary.opacity(0.8))
+                            fieldBlock(label: "Date", isEditable: !isReadOnly) {
+                                Button {
+                                    datePickerPresented = true
+                                } label: {
+                                    HStack {
+                                        Text(Self.displayDateFormatter.string(from: editedDate))
+                                            .font(LGTypography.control)
+                                            .foregroundStyle(LGColor.textPrimary)
+                                        Spacer()
+                                        Image(systemName: "calendar")
+                                            .font(LGTypography.caption)
+                                            .foregroundStyle(ledgerTealSecondary)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .transactionInputStyle(isEditable: !isReadOnly)
+                                .disabled(isReadOnly)
                             }
-                        }
 
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Date")
-                                .font(LGTypography.caption)
-                                .foregroundStyle(LGColor.textSecondary)
-                            DatePicker("", selection: $editedDate, displayedComponents: .date)
-                                .labelsHidden()
-                                .disabled(isReadOnly)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 10)
-                                .background(LGColor.surface10)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .stroke(LGColor.border20, lineWidth: 1)
-                                        .allowsHitTesting(false)
-                                )
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .foregroundStyle(LGColor.textPrimary)
-                        }
+                            fieldBlock(label: "Description", isEditable: !isReadOnly) {
+                                TextField("Description", text: $editedDescription)
+                                    .transactionInputStyle(isEditable: !isReadOnly)
+                                    .disabled(isReadOnly)
+                            }
 
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Description")
-                                .font(LGTypography.caption)
-                                .foregroundStyle(LGColor.textSecondary)
-                            TextField("Description", text: $editedDescription)
-                                .transactionInputStyle(disabled: isReadOnly)
-                                .disabled(isReadOnly)
-                        }
+                            fieldBlock(label: "Category", isEditable: !isReadOnly) {
+                                TextField("Category", text: $editedCategory)
+                                    .transactionInputStyle(isEditable: !isReadOnly)
+                                    .disabled(isReadOnly)
+                            }
 
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Category")
-                                .font(LGTypography.caption)
-                                .foregroundStyle(LGColor.textSecondary)
-                            TextField("Category", text: $editedCategory)
-                                .transactionInputStyle(disabled: isReadOnly)
-                                .disabled(isReadOnly)
-                        }
+                            fieldBlock(label: "Amount", isEditable: !isReadOnly) {
+                                TextField("0.00", text: $editedAmount)
+                                    .keyboardType(.decimalPad)
+                                    .transactionInputStyle(isEditable: !isReadOnly)
+                                    .disabled(isReadOnly)
+                            }
 
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Amount (\(entry.currency ?? baseCurrency))")
-                                .font(LGTypography.caption)
-                                .foregroundStyle(LGColor.textSecondary)
-                            TextField("0.00", text: $editedAmount)
-                                .keyboardType(.decimalPad)
-                                .transactionInputStyle(disabled: isReadOnly)
-                                .disabled(isReadOnly)
-                        }
+                            fieldBlock(label: "Notes", isEditable: !isReadOnly) {
+                                TextEditor(text: $editedNotes)
+                                    .disabled(isReadOnly)
+                                    .scrollContentBackground(.hidden)
+                                    .transactionEditorStyle(isEditable: !isReadOnly)
+                            }
 
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Notes")
-                                .font(LGTypography.caption)
-                                .foregroundStyle(LGColor.textSecondary)
-                            TextEditor(text: $editedNotes)
-                                .frame(minHeight: 88)
-                                .disabled(isReadOnly)
-                                .scrollContentBackground(.hidden)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 6)
-                                .background(LGColor.surface10)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .stroke(LGColor.border20, lineWidth: 1)
-                                        .allowsHitTesting(false)
-                                )
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .foregroundStyle(LGColor.textPrimary)
-                                .opacity(isReadOnly ? 0.7 : 1)
-                        }
+                            if isReadOnly {
+                                compactStatusNote("Read-only for transfer rows")
+                            }
 
-                        HStack(spacing: 10) {
-                            detailCapsule(label: "Account", value: entry.paidBy ?? "Personal")
-                            detailCapsule(label: "Currency", value: entry.currency ?? baseCurrency)
-                        }
-
-                        if isReadOnly {
-                            Text("Transfer rows are read-only to match web behavior.")
-                                .font(LGTypography.meta)
-                                .foregroundStyle(LGColor.textSecondary)
-                        }
-
-                        if let errorMessage {
-                            Text(errorMessage)
-                                .font(LGTypography.meta)
-                                .foregroundStyle(LGColor.danger)
+                            if let errorMessage {
+                                compactStatusNote(errorMessage, tone: LGColor.danger)
+                            }
                         }
                     }
                     .padding(16)
                 }
             }
             .navigationTitle("Transaction")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
                         .foregroundStyle(LGColor.textPrimary)
+                        .font(LGTypography.control)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     if !isReadOnly {
@@ -1125,32 +1093,107 @@ struct TransactionDetailSheet: View {
                             }
                         }
                         .foregroundStyle(LGColor.textPrimary)
+                        .font(LGTypography.control)
                         .disabled(!canSave)
                     }
                 }
             }
+            .sheet(isPresented: $datePickerPresented) {
+                NavigationStack {
+                    ZStack {
+                        LGPageBackground()
+
+                        VStack {
+                            LGPanel(title: "Select date", variant: .graphite) {
+                                DatePicker(
+                                    "",
+                                    selection: $editedDate,
+                                    displayedComponents: .date
+                                )
+                                .datePickerStyle(.graphical)
+                                .labelsHidden()
+                                .tint(LGColor.accent)
+                            }
+                            .padding(16)
+                            Spacer()
+                        }
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button("Close") {
+                                datePickerPresented = false
+                            }
+                            .font(LGTypography.control)
+                            .foregroundStyle(LGColor.textPrimary)
+                        }
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Done") {
+                                datePickerPresented = false
+                            }
+                            .font(LGTypography.control)
+                            .foregroundStyle(LGColor.textPrimary)
+                        }
+                    }
+                }
+                .presentationDetents([.medium])
+            }
         }
     }
 
-    private func detailCapsule(label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label.uppercased())
+    private func fieldBlock<Content: View>(label: String, isEditable: Bool, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 8) {
+                Text(label.uppercased())
+                    .font(LGTypography.caption)
+                    .tracking(1.8)
+                    .foregroundStyle(ledgerTealLabel)
+
+                Spacer(minLength: 8)
+
+                Text(isEditable ? "EDIT" : "LOCKED")
+                    .font(LGTypography.caption)
+                    .tracking(1.6)
+                    .foregroundStyle(isEditable ? ledgerTealSecondary : LGColor.textMuted.opacity(0.8))
+            }
+            content()
+        }
+    }
+
+    private func compactMetaPill(value: String, icon: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon)
                 .font(LGTypography.caption)
-                .tracking(1.0)
-                .foregroundStyle(LGColor.textSecondary.opacity(0.85))
+                .foregroundStyle(ledgerTealSecondary)
+
             Text(value)
                 .font(LGTypography.meta)
                 .foregroundStyle(LGColor.textPrimary)
+                .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(LGColor.surface10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 11)
+        .background(LGColor.surface05)
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(LGColor.border20, lineWidth: 1)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(LGColor.border10, lineWidth: 1)
         )
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func compactStatusNote(_ text: String, tone: Color = ledgerTealSecondary) -> some View {
+        Text(text)
+            .font(LGTypography.meta)
+            .foregroundStyle(tone)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(LGColor.surface05)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(LGColor.border10, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func saveChanges() async {
@@ -1201,6 +1244,14 @@ struct TransactionDetailSheet: View {
         formatter.generatesDecimalNumbers = true
         return formatter
     }()
+
+    private static let displayDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale.current
+        formatter.dateFormat = "MMM d, yyyy"
+        return formatter
+    }()
 }
 
 private enum EditableLedgerType: String, CaseIterable, Identifiable {
@@ -1235,18 +1286,34 @@ private enum EditableLedgerType: String, CaseIterable, Identifiable {
 }
 
 private extension View {
-    func transactionInputStyle(disabled: Bool = false) -> some View {
+    func transactionInputStyle(isEditable: Bool = true) -> some View {
         self
             .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(LGColor.surface10)
+            .frame(minHeight: 52, alignment: .leading)
+            .background(LGColor.surface05)
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(LGColor.border20, lineWidth: 1)
+                    .stroke(isEditable ? ledgerTealLabel.opacity(0.24) : LGColor.border10, lineWidth: 1)
                     .allowsHitTesting(false)
             )
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .foregroundStyle(LGColor.textPrimary)
-            .opacity(disabled ? 0.7 : 1)
+            .opacity(isEditable ? 1 : 0.76)
+    }
+
+    func transactionEditorStyle(isEditable: Bool = true) -> some View {
+        self
+            .frame(minHeight: 104, alignment: .topLeading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 8)
+            .background(LGColor.surface05)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(isEditable ? ledgerTealLabel.opacity(0.24) : LGColor.border10, lineWidth: 1)
+                    .allowsHitTesting(false)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .foregroundStyle(LGColor.textPrimary)
+            .opacity(isEditable ? 1 : 0.76)
     }
 }

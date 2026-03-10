@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.sparrow.expenses.ui.components.GlassCard
+import com.sparrow.expenses.ui.components.GlassCardVariant
+import com.sparrow.expenses.ui.components.GlimmerTopBar
 import com.sparrow.expenses.ui.components.GradientBackground
 import com.sparrow.expenses.ui.theme.*
 
@@ -42,10 +44,7 @@ fun SettingsScreen(
                 TextButton(onClick = { showLogoutDialog = false }) {
                     Text("Cancel")
                 }
-            },
-            containerColor = DarkBackground3,
-            titleContentColor = ForegroundLight,
-            textContentColor = ForegroundDark
+            }
         )
     }
 
@@ -53,18 +52,7 @@ fun SettingsScreen(
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            "More",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = ForegroundLight
-                        )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent
-                    )
-                )
+                GlimmerTopBar(title = "More", subtitle = "Preferences and account")
             }
         ) { paddingValues ->
             LazyColumn(
@@ -86,7 +74,10 @@ fun SettingsScreen(
                 }
 
                 item {
-                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    GlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = GlassCardVariant.Standard
+                    ) {
                         Column {
                             SettingsItem(
                                 icon = Icons.Default.Flag,
@@ -117,7 +108,10 @@ fun SettingsScreen(
                 }
 
                 item {
-                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    GlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = GlassCardVariant.Subtle
+                    ) {
                         Column {
                             SettingsItem(
                                 icon = Icons.Default.Palette,
@@ -155,7 +149,10 @@ fun SettingsScreen(
                 }
 
                 item {
-                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    GlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = GlassCardVariant.Subtle
+                    ) {
                         Column {
                             SettingsItem(
                                 icon = Icons.Default.Info,
@@ -193,7 +190,10 @@ fun SettingsScreen(
                 }
 
                 item {
-                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    GlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = GlassCardVariant.Standard
+                    ) {
                         SettingsItem(
                             icon = Icons.AutoMirrored.Filled.Logout,
                             title = "Sign Out",

@@ -1,16 +1,16 @@
 import SwiftUI
 
 enum LGTypography {
-    // Ledger tab is the baseline for all native typography.
+    // The Expense Breakdown tile is the baseline for the app typography system.
     static let cardTitle = Font.system(size: 16, weight: .semibold, design: .default)
-    static let body = Font.system(size: 16, weight: .regular, design: .default)
-    static let meta = Font.system(size: 13, weight: .regular, design: .default)
+    static let body = Font.system(size: 14, weight: .regular, design: .default)
+    static let meta = Font.system(size: 14, weight: .regular, design: .default)
     static let control = Font.system(size: 14, weight: .regular, design: .default)
     // Numeric values use SF Pro with monospaced digits applied at call sites.
     static let amount = Font.system(size: 18, weight: .regular, design: .default)
-    static let amountCompact = Font.system(size: 14, weight: .regular, design: .default)
-    static let chip = Font.system(size: 11.5, weight: .regular, design: .default)
-    static let caption = Font.caption2.weight(.regular)
+    static let amountCompact = Font.system(size: 14, weight: .semibold, design: .default)
+    static let chip = Font.system(size: 11.5, weight: .semibold, design: .default)
+    static let caption = Font.system(size: 11.5, weight: .semibold, design: .default)
 }
 
 enum LGPanelVariant {
@@ -200,37 +200,43 @@ struct LGPageBackground: View {
         ZStack {
             LinearGradient(
                 colors: [
-                    Color(red: 0.020, green: 0.106, blue: 0.239), // #051b3d
-                    Color(red: 0.090, green: 0.216, blue: 0.498), // #17377f
-                    Color(red: 0.137, green: 0.396, blue: 0.773), // #2365c5
-                    Color(red: 0.286, green: 0.867, blue: 1.0)    // #49ddff
+                    Color(red: 0.196, green: 0.286, blue: 0.643),
+                    Color(red: 0.231, green: 0.467, blue: 0.890),
+                    Color(red: 0.302, green: 0.655, blue: 0.957),
+                    Color(red: 0.600, green: 0.900, blue: 1.0)
                 ],
-                startPoint: UnitPoint(x: 0.18, y: 0.0),
-                endPoint: UnitPoint(x: 0.82, y: 1.0)
+                startPoint: UnitPoint(x: 0.16, y: 0.0),
+                endPoint: UnitPoint(x: 0.90, y: 1.0)
             )
 
             Group {
                 RadialGradient(
-                    colors: [Color.white.opacity(0.35), .clear],
-                    center: UnitPoint(x: 0.30, y: 0.20),
+                    colors: [Color.white.opacity(0.52), .clear],
+                    center: UnitPoint(x: 0.26, y: 0.18),
+                    startRadius: 0,
+                    endRadius: size.width * 0.52
+                )
+                RadialGradient(
+                    colors: [Color(red: 1.0, green: 0.871, blue: 0.620).opacity(0.30), .clear],
+                    center: UnitPoint(x: 0.88, y: 0.02),
                     startRadius: 0,
                     endRadius: size.width * 0.42
                 )
                 RadialGradient(
-                    colors: [Color(red: 1.0, green: 0.776, blue: 0.471).opacity(0.25), .clear], // #ffc678
-                    center: UnitPoint(x: 0.80, y: 0.0),
+                    colors: [Color(red: 0.580, green: 0.902, blue: 1.0).opacity(0.42), .clear],
+                    center: UnitPoint(x: 0.08, y: 0.86),
                     startRadius: 0,
-                    endRadius: size.width * 0.36
+                    endRadius: size.width * 0.44
                 )
                 RadialGradient(
-                    colors: [Color(red: 0.333, green: 0.675, blue: 1.0).opacity(0.35), .clear], // #55acff
-                    center: UnitPoint(x: 0.10, y: 0.80),
+                    colors: [Color(red: 0.447, green: 0.584, blue: 1.0).opacity(0.30), .clear],
+                    center: UnitPoint(x: 0.76, y: 0.54),
                     startRadius: 0,
-                    endRadius: size.width * 0.38
+                    endRadius: size.width * 0.62
                 )
             }
             .blendMode(.screen)
-            .opacity(0.85)
+            .opacity(0.96)
         }
     }
 
@@ -306,7 +312,7 @@ struct LGPanel<Content: View>: View {
         title: String? = nil,
         subtitle: String? = nil,
         variant: LGPanelVariant = .graphite,
-        titleWeight: Font.Weight = .light,
+        titleWeight: Font.Weight = .semibold,
         @ViewBuilder content: () -> Content
     ) {
         self.title = title
@@ -328,7 +334,7 @@ struct LGPanel<Content: View>: View {
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle)
                             .font(LGTypography.meta)
-                            .foregroundStyle(LGColor.textSecondary.opacity(0.86))
+                            .foregroundStyle(.white.opacity(0.88))
                     }
                 }
             }
@@ -412,6 +418,34 @@ struct LGPill: View {
     }
 }
 
+extension View {
+    func lgSegmentedShell() -> some View {
+        self
+            .padding(3)
+            .background(Color.white.opacity(0.08))
+            .overlay(
+                Capsule()
+                    .stroke(Color.white.opacity(0.14), lineWidth: 1)
+            )
+            .clipShape(Capsule())
+    }
+
+    func lgSegmentedItemStyle(active: Bool, accent: Color = LGColor.accent) -> some View {
+        self
+            .font(LGTypography.control)
+            .foregroundStyle(active ? LGColor.textPrimary : .white.opacity(0.68))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity)
+            .background(active ? Color.white.opacity(0.16) : Color.clear)
+            .overlay(
+                Capsule()
+                    .stroke(active ? accent.opacity(0.34) : Color.clear, lineWidth: 1)
+            )
+            .clipShape(Capsule())
+    }
+}
+
 struct LGStatTile: View {
     let label: String
     let value: String
@@ -471,5 +505,112 @@ struct LGFloatingActionButton: View {
         .shadow(color: LGColor.accent.opacity(0.58), radius: 18, x: 0, y: 10)
         .shadow(color: LGColor.accentAlt.opacity(0.40), radius: 30, x: 0, y: 14)
         .accessibilityLabel("Quick add")
+    }
+}
+
+struct LGToolbarAppIcon: View {
+    var body: some View {
+        LGGlassToolbarOrb(accentColor: LGColor.accent) {
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.22),
+                                LGColor.accent.opacity(0.22)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 28, height: 28)
+
+                Image(systemName: "bird.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.97))
+            }
+        }
+        .accessibilityLabel("App icon")
+    }
+}
+
+struct LGToolbarAvatar: View {
+    var body: some View {
+        LGGlassToolbarOrb(accentColor: LGColor.accentAlt) {
+            ZStack {
+                Circle()
+                    .fill(Color.white.opacity(0.18))
+                    .frame(width: 28, height: 28)
+
+                Image(systemName: "person.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.95))
+                    .offset(y: 1)
+            }
+        }
+        .accessibilityLabel("Account avatar")
+    }
+}
+
+private struct LGGlassToolbarOrb<Content: View>: View {
+    let accentColor: Color
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(accentColor.opacity(0.24), lineWidth: 1)
+                .frame(width: 52, height: 52)
+
+            Circle()
+                .fill(accentColor.opacity(0.10))
+                .frame(width: 46, height: 46)
+
+            Circle()
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.28),
+                            Color.white.opacity(0.10)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(width: 42, height: 42)
+                .overlay(
+                    Circle()
+                        .stroke(Color.white.opacity(0.34), lineWidth: 1)
+                )
+                .overlay(
+                    Circle()
+                        .stroke(accentColor.opacity(0.32), lineWidth: 1)
+                        .padding(2)
+                )
+                .background(
+                    Circle()
+                        .fill(accentColor.opacity(0.18))
+                        .blur(radius: 10)
+                )
+
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [
+                            Color.white.opacity(0.24),
+                            .clear
+                        ],
+                        center: .topLeading,
+                        startRadius: 0,
+                        endRadius: 18
+                    )
+                )
+                .frame(width: 36, height: 36)
+                .offset(x: -5, y: -6)
+
+            content
+        }
+        .frame(width: 52, height: 52)
+        .shadow(color: accentColor.opacity(0.18), radius: 12, x: 0, y: 6)
     }
 }

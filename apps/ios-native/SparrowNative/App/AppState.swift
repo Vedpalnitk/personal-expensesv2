@@ -37,6 +37,7 @@ enum SessionPhase {
 @MainActor
 @Observable
 final class AppState {
+    @ObservationIgnored private static let supportedSettingsCurrencies = ["INR", "USD", "EUR", "GBP", "SGD"]
     @ObservationIgnored private let nightModeKey = "sparrow.native.nightModeEnabled"
     @ObservationIgnored private let previewDataKey = "sparrow.native.previewDataEnabled"
 
@@ -50,10 +51,17 @@ final class AppState {
     var quickActionPresented = false
     var activeQuickAction: QuickActionType?
 
-    var currencyPreferences = CurrencyPreferences(baseCurrency: "USD", displayCurrency: "INR")
+    var currencyPreferences = CurrencyPreferences(baseCurrency: "USD", displayCurrency: nil)
 
     var currentUser: SessionUser?
+    var activeFolio: ActiveFolio?
     var activeFolioName: String?
+    var currentFolioRole: FolioRole?
+    var availableFolios: [FolioOption] = []
+    var folioMembers: [FolioMember] = []
+    var availableCurrencies: [String] = ["USD"]
+    var selectedCategoryIds: Set<String> = []
+    var settingsSetup = SettingsSetupState(checklistDismissed: false, currencyConfirmed: false)
     var authError: String?
     var isAuthenticating = false
     var isInPreviewSession = false
@@ -71,9 +79,12 @@ final class AppState {
     @ObservationIgnored private let sessionStore = SessionStore()
     @ObservationIgnored private let authService: AuthService
     @ObservationIgnored private let ledgerService: LedgerService
+    @ObservationIgnored private let settingsService: SettingsService
     @ObservationIgnored private let accountService: AccountService
+    @ObservationIgnored private let folioService: FolioService
     @ObservationIgnored private let goalService: GoalService
     @ObservationIgnored private let budgetService: BudgetService
+    @ObservationIgnored private let ingestionService: IngestionService
     @ObservationIgnored private var bootstrapped = false
     @ObservationIgnored private var authToken: String?
 
@@ -81,9 +92,12 @@ final class AppState {
         let client = APIClient(config: config)
         self.authService = AuthService(client: client)
         self.ledgerService = LedgerService(client: client)
+        self.settingsService = SettingsService(client: client)
         self.accountService = AccountService(client: client)
+        self.folioService = FolioService(client: client)
         self.goalService = GoalService(client: client)
         self.budgetService = BudgetService(client: client)
+        self.ingestionService = IngestionService(client: client)
 
         let defaults = UserDefaults.standard
         if defaults.object(forKey: previewDataKey) != nil {
@@ -127,7 +141,9 @@ final class AppState {
             let me = try await authService.me(token: token)
             authToken = token
             currentUser = me.user
-            activeFolioName = me.activeFolio?.name
+            activeFolio = me.activeFolio
+            activeFolioName = me.activeFolio?.folioName
+            currentFolioRole = me.activeFolio?.role
             isInPreviewSession = false
             sessionPhase = .authenticated
             await refreshDashboardData()
@@ -156,6 +172,10 @@ final class AppState {
             currentUser = session.user
             isInPreviewSession = false
             sessionPhase = .authenticated
+            let me = try await authService.me(token: session.token)
+            activeFolio = me.activeFolio
+            activeFolioName = me.activeFolio?.folioName
+            currentFolioRole = me.activeFolio?.role
             await refreshDashboardData()
         } catch {
             authError = "Login failed. Check credentials and API availability."
@@ -170,7 +190,14 @@ final class AppState {
         sessionStore.clearToken()
         authToken = nil
         currentUser = nil
+        activeFolio = nil
         activeFolioName = nil
+        currentFolioRole = nil
+        availableFolios = []
+        folioMembers = []
+        availableCurrencies = ["USD"]
+        selectedCategoryIds = []
+        settingsSetup = SettingsSetupState(checklistDismissed: false, currencyConfirmed: false)
         isInPreviewSession = false
         ledgerEntries = []
         accounts = []
@@ -189,11 +216,11 @@ final class AppState {
         defer { isRefreshingData = false }
 
         do {
+            async let settingsResponse = settingsService.fetchSettings(token: token)
             async let ledger = ledgerService.fetchLedger(token: token)
             async let fetchedAccounts = accountService.fetchAccounts(token: token)
-            let (entries, accountList) = try await (ledger, fetchedAccounts)
-            let categories = (try? await ledgerService.fetchMetadataCategories(token: token))
-                ?? Self.deriveCategories(from: entries)
+            let (settings, entries, accountList) = try await (settingsResponse, ledger, fetchedAccounts)
+            applySettings(settings)
             let fetchedGoals: [GoalRecord]
             do {
                 fetchedGoals = try await goalService.fetchGoals(token: token)
@@ -218,14 +245,15 @@ final class AppState {
                 self.accounts = accountList
                 goals = fetchedGoals
                 budgets = fetchedBudgets
-                incomeCategories = categories.income
-                expenseCategories = categories.expense
+                incomeCategories = settings.categories.income
+                expenseCategories = settings.categories.expense
                 dashboardSnapshot = DashboardSnapshot.make(
                     entries: entries,
                     accounts: accountList,
                     displayCurrency: currencyPreferences.baseCurrency
                 )
             }
+            await refreshFolioStateIfNeeded()
         } catch {
             if isPreviewDataEnabled && ledgerEntries.isEmpty {
                 applyPreviewData()
@@ -260,6 +288,301 @@ final class AppState {
 
     func loadPreviewDataNow() {
         applyPreviewData()
+    }
+
+    var isOwner: Bool {
+        currentFolioRole == .owner
+    }
+
+    func switchActiveFolio(to folioId: String) async throws {
+        guard !folioId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw AppStateError.invalidField("Folio")
+        }
+
+        if isInPreviewSession {
+            activeFolio = ActiveFolio(folioId: folioId, folioName: "Sparrow Preview", role: .owner)
+            activeFolioName = activeFolio?.folioName
+            currentFolioRole = .owner
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        let response = try await folioService.switchFolio(token: token, folioId: folioId)
+        activeFolio = response.activeFolio
+        activeFolioName = response.activeFolio?.folioName
+        currentFolioRole = response.activeFolio?.role
+        await refreshDashboardData()
+    }
+
+    func createFolio(named name: String) async throws {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else { throw AppStateError.invalidField("Folio name") }
+
+        if isInPreviewSession {
+            let option = FolioOption(id: "preview-folio-\(UUID().uuidString.lowercased())", name: cleanName, role: .owner, isActive: true)
+            availableFolios = [option]
+            activeFolio = ActiveFolio(folioId: option.id, folioName: option.name, role: option.role)
+            activeFolioName = option.name
+            currentFolioRole = .owner
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        _ = try await folioService.createFolio(token: token, name: cleanName)
+        await refreshFolioStateIfNeeded(forceMembers: false)
+    }
+
+    func inviteMember(name: String, email: String, password: String) async throws {
+        guard isOwner else { throw AppStateError.invalidField("Owner access") }
+        let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !cleanEmail.isEmpty else { throw AppStateError.invalidField("Email") }
+
+        if isInPreviewSession {
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        try await folioService.inviteMember(
+            token: token,
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            email: cleanEmail,
+            password: password
+        )
+        await refreshFolioStateIfNeeded(forceMembers: true)
+    }
+
+    func updateMemberRole(userId: String, role: FolioRole) async throws {
+        guard isOwner else { throw AppStateError.invalidField("Owner access") }
+        guard !userId.isEmpty else { throw AppStateError.invalidField("Member") }
+
+        if isInPreviewSession {
+            folioMembers = folioMembers.map { member in
+                guard member.userId == userId else { return member }
+                return FolioMember(
+                    id: member.id,
+                    userId: member.userId,
+                    role: role,
+                    email: member.email,
+                    name: member.name,
+                    isActive: member.isActive,
+                    createdAt: member.createdAt
+                )
+            }
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        try await folioService.updateMemberRole(token: token, userId: userId, role: role)
+        await refreshFolioStateIfNeeded(forceMembers: true)
+    }
+
+    func removeMember(userId: String) async throws {
+        guard isOwner else { throw AppStateError.invalidField("Owner access") }
+        guard !userId.isEmpty else { throw AppStateError.invalidField("Member") }
+
+        if isInPreviewSession {
+            folioMembers.removeAll { $0.userId == userId }
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        try await folioService.removeMember(token: token, userId: userId)
+        await refreshFolioStateIfNeeded(forceMembers: true)
+    }
+
+    func saveCurrencyPreferences(primary: String, secondary: String?) async throws {
+        let cleanPrimary = primary.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let cleanSecondary = secondary?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard !cleanPrimary.isEmpty else { throw AppStateError.invalidField("Primary currency") }
+
+        if isInPreviewSession {
+            currencyPreferences = CurrencyPreferences(baseCurrency: cleanPrimary, displayCurrency: cleanSecondary)
+            availableCurrencies = Self.supportedSettingsCurrencies
+            settingsSetup = SettingsSetupState(
+                checklistDismissed: settingsSetup.checklistDismissed,
+                currencyConfirmed: true
+            )
+            refreshDerivedDashboardState()
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        try await settingsService.saveCurrencies(token: token, primary: cleanPrimary, secondary: cleanSecondary)
+        await refreshDashboardData()
+    }
+
+    func saveSelectedCategories() async throws {
+        if isInPreviewSession {
+            incomeCategories = incomeCategories.map { category in
+                MetadataCategory(
+                    id: category.id,
+                    name: category.name,
+                    kind: category.kind,
+                    isSystem: category.isSystem,
+                    slug: category.slug,
+                    isActive: selectedCategoryIds.contains(category.id)
+                )
+            }
+            expenseCategories = expenseCategories.map { category in
+                MetadataCategory(
+                    id: category.id,
+                    name: category.name,
+                    kind: category.kind,
+                    isSystem: category.isSystem,
+                    slug: category.slug,
+                    isActive: selectedCategoryIds.contains(category.id)
+                )
+            }
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        try await settingsService.saveSelectedCategories(token: token, ids: Array(selectedCategoryIds))
+        await refreshDashboardData()
+    }
+
+    func createCategory(kind: CategoryKind, name: String, group: String? = nil) async throws {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else { throw AppStateError.invalidField("Category name") }
+
+        if isInPreviewSession {
+            let prefix = kind == .income ? "preview-income" : "preview-expense"
+            let slug = cleanName.lowercased().replacingOccurrences(of: " ", with: "-")
+            let category = MetadataCategory(
+                id: "\(prefix)-\(UUID().uuidString.lowercased())",
+                name: cleanName,
+                kind: kind.rawValue,
+                isSystem: false,
+                slug: group.map { "expense-\($0.lowercased())-\(slug)" } ?? "\(kind.rawValue.lowercased())-\(slug)",
+                isActive: true
+            )
+            appendCategory(category)
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        let category = try await settingsService.createCategory(token: token, name: cleanName, kind: kind, group: group)
+        appendCategory(category)
+    }
+
+    func renameCategory(id: String, name: String) async throws {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !id.isEmpty else { throw AppStateError.invalidField("Category") }
+        guard !cleanName.isEmpty else { throw AppStateError.invalidField("Category name") }
+
+        if isInPreviewSession {
+            updateCategoryLocally(id: id, name: cleanName)
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        let category = try await settingsService.renameCategory(token: token, id: id, name: cleanName)
+        replaceCategory(category)
+    }
+
+    func createAccount(name: String, category: AccountCategory, currency: String) async throws {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanCurrency = currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard !cleanName.isEmpty else { throw AppStateError.invalidField("Account name") }
+        guard !cleanCurrency.isEmpty else { throw AppStateError.invalidField("Currency") }
+
+        if isInPreviewSession {
+            let account = AccountSummary(
+                id: "preview-account-\(UUID().uuidString.lowercased())",
+                name: cleanName,
+                category: category.rawValue,
+                currency: cleanCurrency,
+                balance: .init(available: 0)
+            )
+            accounts.append(account)
+            accounts.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        let account = try await accountService.createAccount(
+            token: token,
+            payload: CreateAccountPayload(name: cleanName, category: category, currency: cleanCurrency)
+        )
+        accounts.append(account)
+        accounts.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    func updateAccount(id: String, name: String, currency: String) async throws {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanCurrency = currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard !id.isEmpty else { throw AppStateError.invalidField("Account") }
+        guard !cleanName.isEmpty else { throw AppStateError.invalidField("Account name") }
+        guard !cleanCurrency.isEmpty else { throw AppStateError.invalidField("Currency") }
+
+        if isInPreviewSession {
+            if let index = accounts.firstIndex(where: { $0.id == id }) {
+                let current = accounts[index]
+                accounts[index] = AccountSummary(
+                    id: current.id,
+                    name: cleanName,
+                    category: current.category,
+                    currency: cleanCurrency,
+                    balance: current.balance
+                )
+            }
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        let account = try await accountService.updateAccount(
+            token: token,
+            payload: UpdateAccountPayload(id: id, name: cleanName, currency: cleanCurrency)
+        )
+        if let index = accounts.firstIndex(where: { $0.id == id }) {
+            accounts[index] = account
+        }
+    }
+
+    func deleteAccount(id: String) async throws {
+        guard !id.isEmpty else { throw AppStateError.invalidField("Account") }
+
+        if isInPreviewSession {
+            accounts.removeAll { $0.id == id }
+            refreshDerivedDashboardState()
+            return
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        try await accountService.deleteAccount(token: token, id: id)
+        accounts.removeAll { $0.id == id }
+        refreshDerivedDashboardState()
+    }
+
+    func runIngestion(
+        sourceType: IngestionSourceType,
+        content: String,
+        accountId: String,
+        currency: String?,
+        dryRun: Bool,
+        transactions: [IngestionPreviewSaveRow]? = nil
+    ) async throws -> IngestionResponse {
+        let cleanContent = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanContent.isEmpty else { throw AppStateError.invalidField("Statement content") }
+        guard !accountId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw AppStateError.invalidField("Account")
+        }
+        guard !isInPreviewSession else {
+            throw APIClientError.requestFailed(statusCode: 400, message: "Ingestion is unavailable in preview mode.")
+        }
+
+        guard let token = authToken else { throw AppStateError.notAuthenticated }
+        return try await ingestionService.submit(
+            token: token,
+            payload: IngestionRequestPayload(
+                sourceType: sourceType,
+                content: cleanContent,
+                accountId: accountId,
+                currency: currency?.isEmpty == true ? nil : currency,
+                dryRun: dryRun,
+                transactions: transactions
+            )
+        )
     }
 
     func updateLedgerEntry(
@@ -762,11 +1085,115 @@ final class AppState {
         let derived = Self.deriveCategories(from: payload.entries)
         incomeCategories = derived.income
         expenseCategories = derived.expense
+        selectedCategoryIds = Set((incomeCategories + expenseCategories).map(\.id))
+        availableCurrencies = Self.supportedSettingsCurrencies
+        availableFolios = [
+            FolioOption(id: "preview-folio", name: "Sparrow Preview", role: .owner, isActive: true)
+        ]
+        folioMembers = []
         refreshDerivedDashboardState()
         dataError = nil
 
         if activeFolioName == nil || activeFolioName?.isEmpty == true {
             activeFolioName = "Sparrow Preview"
+        }
+        activeFolio = ActiveFolio(folioId: "preview-folio", folioName: activeFolioName, role: .owner)
+        currentFolioRole = .owner
+    }
+
+    private func applySettings(_ settings: SettingsMetadataResponse) {
+        availableCurrencies = settings.currencies.available
+        settingsSetup = settings.setup ?? SettingsSetupState(checklistDismissed: false, currencyConfirmed: false)
+        currencyPreferences = CurrencyPreferences(
+            baseCurrency: settings.currencies.selected.primary,
+            displayCurrency: settings.currencies.selected.secondary
+        )
+        incomeCategories = settings.categories.income
+        expenseCategories = settings.categories.expense
+        selectedCategoryIds = Set(
+            (settings.categories.income + settings.categories.expense)
+                .filter { $0.isActive ?? false }
+                .map(\.id)
+        )
+    }
+
+    private func refreshFolioStateIfNeeded(forceMembers: Bool = false) async {
+        guard !isInPreviewSession else { return }
+        guard let token = authToken else { return }
+
+        do {
+            let folioList = try await folioService.fetchFolios(token: token)
+            availableFolios = folioList.folios
+            if let activeOption = folioList.folios.first(where: { $0.isActive }) {
+                activeFolio = ActiveFolio(folioId: activeOption.id, folioName: activeOption.name, role: activeOption.role)
+                activeFolioName = activeOption.name
+                currentFolioRole = activeOption.role
+            }
+        } catch {
+            // Keep the last known folio state if refresh fails.
+        }
+
+        guard isOwner || forceMembers else {
+            folioMembers = []
+            return
+        }
+
+        do {
+            folioMembers = try await folioService.fetchMembers(token: token)
+        } catch {
+            folioMembers = []
+        }
+    }
+
+    private func appendCategory(_ category: MetadataCategory) {
+        if category.kind.uppercased() == CategoryKind.income.rawValue {
+            incomeCategories.append(category)
+            incomeCategories.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        } else {
+            expenseCategories.append(category)
+            expenseCategories.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        }
+        selectedCategoryIds.insert(category.id)
+    }
+
+    private func replaceCategory(_ category: MetadataCategory) {
+        if category.kind.uppercased() == CategoryKind.income.rawValue {
+            if let index = incomeCategories.firstIndex(where: { $0.id == category.id }) {
+                incomeCategories[index] = category
+            }
+        } else if let index = expenseCategories.firstIndex(where: { $0.id == category.id }) {
+            expenseCategories[index] = category
+        }
+        if category.isActive ?? false {
+            selectedCategoryIds.insert(category.id)
+        } else {
+            selectedCategoryIds.remove(category.id)
+        }
+    }
+
+    private func updateCategoryLocally(id: String, name: String) {
+        if let index = incomeCategories.firstIndex(where: { $0.id == id }) {
+            let current = incomeCategories[index]
+            incomeCategories[index] = MetadataCategory(
+                id: current.id,
+                name: name,
+                kind: current.kind,
+                isSystem: current.isSystem,
+                slug: current.slug,
+                isActive: current.isActive
+            )
+            return
+        }
+        if let index = expenseCategories.firstIndex(where: { $0.id == id }) {
+            let current = expenseCategories[index]
+            expenseCategories[index] = MetadataCategory(
+                id: current.id,
+                name: name,
+                kind: current.kind,
+                isSystem: current.isSystem,
+                slug: current.slug,
+                isActive: current.isActive
+            )
         }
     }
 
@@ -874,4 +1301,13 @@ final class AppState {
         formatter.dateFormat = "yyyy-MM"
         return formatter
     }()
+}
+
+extension AppState {
+    @MainActor
+    static func makePreviewState() -> AppState {
+        let state = AppState()
+        state.enterPreviewMode()
+        return state
+    }
 }

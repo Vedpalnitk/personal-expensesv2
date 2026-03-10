@@ -7,10 +7,14 @@
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/App/AppState.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Models/AuthModels.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/AuthService.swift
+/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/BudgetService.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Models/CurrencyPreferences.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Models/DemoPreviewData.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Networking/Endpoints.swift
+/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/FolioService.swift
+/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/GoalService.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Features/Home/HomeView.swift
+/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/IngestionService.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Features/Insights/InsightAnalytics.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Features/Insights/InsightChartViews.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Features/Insights/InsightsView.swift
@@ -25,8 +29,8 @@
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Features/QuickActions/QuickActionType.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/App/RootShellView.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/SessionStore.swift
+/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Models/SettingsModels.swift
+/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/SettingsService.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Features/Settings/SettingsView.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/App/SparrowNativeApp.swift
-/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/GoalService.swift
-/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/BudgetService.swift
 /Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/DerivedSources/GeneratedAssetSymbols.swift

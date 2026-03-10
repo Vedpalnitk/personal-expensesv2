@@ -41,43 +41,29 @@ struct RootShellView: View {
 private struct MainTabScaffold: View {
     @Environment(AppState.self) private var appState
 
-    private var showsFAB: Bool {
-        appState.selectedTab != .settings
-    }
-
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            TabView(selection: Bindable(appState).selectedTab) {
-                HomeView()
-                    .tabItem { Label(RootTab.home.rawValue, systemImage: RootTab.home.systemImage) }
-                    .tag(RootTab.home)
+        TabView(selection: Bindable(appState).selectedTab) {
+            HomeView()
+                .tabItem { Label(RootTab.home.rawValue, systemImage: RootTab.home.systemImage) }
+                .tag(RootTab.home)
 
-                ActivityView()
-                    .tabItem { Label(RootTab.activity.rawValue, systemImage: RootTab.activity.systemImage) }
-                    .tag(RootTab.activity)
+            ActivityView()
+                .tabItem { Label(RootTab.activity.rawValue, systemImage: RootTab.activity.systemImage) }
+                .tag(RootTab.activity)
 
-                InsightsView()
-                    .tabItem { Label(RootTab.insights.rawValue, systemImage: RootTab.insights.systemImage) }
-                    .tag(RootTab.insights)
+            InsightsView()
+                .tabItem { Label(RootTab.insights.rawValue, systemImage: RootTab.insights.systemImage) }
+                .tag(RootTab.insights)
 
-                PlanView()
-                    .tabItem { Label(RootTab.plan.rawValue, systemImage: RootTab.plan.systemImage) }
-                    .tag(RootTab.plan)
+            PlanView()
+                .tabItem { Label(RootTab.plan.rawValue, systemImage: RootTab.plan.systemImage) }
+                .tag(RootTab.plan)
 
-                SettingsView()
-                    .tabItem { Label(RootTab.settings.rawValue, systemImage: RootTab.settings.systemImage) }
-                    .tag(RootTab.settings)
-            }
-            .tint(LGColor.accent)
-
-            if showsFAB {
-                LGFloatingActionButton {
-                    appState.openQuickActions()
-                }
-                .padding(.trailing, 20)
-                .padding(.bottom, 20)
-            }
+            SettingsView()
+                .tabItem { Label(RootTab.settings.rawValue, systemImage: RootTab.settings.systemImage) }
+                .tag(RootTab.settings)
         }
+        .tint(LGColor.accent)
         .sheet(isPresented: Bindable(appState).quickActionPresented) {
             QuickActionSheet()
                 .presentationDetents([.fraction(0.45), .medium])
@@ -88,4 +74,9 @@ private struct MainTabScaffold: View {
                 .presentationDetents([.large])
         }
     }
+}
+
+#Preview("App Shell") {
+    RootShellView()
+        .environment(AppState.makePreviewState())
 }

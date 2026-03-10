@@ -216,6 +216,16 @@
     "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/LedgerModels.swiftdeps",
     "swiftmodule" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/LedgerModels~partial.swiftmodule"
   },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Models/SettingsModels.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsModels.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsModels.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsModels.dia",
+    "index-unit-output-path" : "/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsModels.o",
+    "llvm-bc" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsModels.bc",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsModels.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsModels.swiftdeps",
+    "swiftmodule" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsModels~partial.swiftmodule"
+  },
   "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Networking/APIClient.swift" : {
     "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/APIClient.swiftconstvalues",
     "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/APIClient.d",
@@ -286,6 +296,16 @@
     "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/BudgetService.swiftdeps",
     "swiftmodule" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/BudgetService~partial.swiftmodule"
   },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/FolioService.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.dia",
+    "index-unit-output-path" : "/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.o",
+    "llvm-bc" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.bc",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService.swiftdeps",
+    "swiftmodule" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/FolioService~partial.swiftmodule"
+  },
   "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/GoalService.swift" : {
     "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GoalService.swiftconstvalues",
     "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GoalService.d",
@@ -295,6 +315,16 @@
     "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GoalService.o",
     "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GoalService.swiftdeps",
     "swiftmodule" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GoalService~partial.swiftmodule"
+  },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/IngestionService.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/IngestionService.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/IngestionService.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/IngestionService.dia",
+    "index-unit-output-path" : "/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/IngestionService.o",
+    "llvm-bc" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/IngestionService.bc",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/IngestionService.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/IngestionService.swiftdeps",
+    "swiftmodule" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/IngestionService~partial.swiftmodule"
   },
   "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/LedgerService.swift" : {
     "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/LedgerService.swiftconstvalues",
@@ -315,6 +345,16 @@
     "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SessionStore.o",
     "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SessionStore.swiftdeps",
     "swiftmodule" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SessionStore~partial.swiftmodule"
+  },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/SparrowNative/Services/SettingsService.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsService.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsService.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsService.dia",
+    "index-unit-output-path" : "/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsService.o",
+    "llvm-bc" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsService.bc",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsService.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsService.swiftdeps",
+    "swiftmodule" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/SettingsService~partial.swiftmodule"
   },
   "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/DerivedSources/GeneratedAssetSymbols.swift" : {
     "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios-native/build/Build/Intermediates.noindex/SparrowNative.build/Debug-iphonesimulator/SparrowNative.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftconstvalues",

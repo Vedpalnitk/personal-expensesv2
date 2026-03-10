@@ -196,392 +196,392 @@
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/Accessibility.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Accessibility-234NPZ727LXL6URRRSGGFY2VF.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Accessibility-9ZVSXUQ5MT7XYKG3QX4B9U6D1.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Accessibility"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/CFNetwork.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CFNetwork-4AKTHCNJUQ8DRS2QXFUQFZ6ET.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CFNetwork-A8NL3PAXZJ0EQ3V4T1419PYZ3.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CFNetwork"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/CoreData.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreData-270HK27D37KLTAOBQZMEGY0PA.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreData-BV13GBYVL21L9RIZNLNI0GV07.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreData"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/CoreFoundation.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreFoundation-87HQE8BQ93EQJR6M4DRSWJ0T8.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreFoundation-F4SH771LEM36RRZWX11VQZW3P.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreFoundation"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/CoreGraphics.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreGraphics-19PCGHIFY18CRRF5KBMN0GGRV.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreGraphics-1ZPAOKVZ1GHB1YI1841GQELKX.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreGraphics"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/CoreImage.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreImage-38ZGCVD7KM8BKQRTY18RAFK9.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreImage-1SZH338RWM5RUYI6FZNVWJGYM.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreImage"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/CoreText.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreText-EXCDDIY3WYC2XNRY8F5VOMTNC.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreText-AAX9HO2GEJS53P4SIPNLR32QK.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreText"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/CoreTransferable.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreTransferable-BWYYRV3TGNH15HOQNZTXAA2FB.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreTransferable-4ARL8V3W13VO4HIICO7K7PBHM.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreTransferable"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/CoreVideo.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreVideo-72W2NU3DOS8WPEJTUQXOYH1SQ.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/CoreVideo-AZ523QYKP2836F9AUDNWN4HWW.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreVideo"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/Darwin.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Darwin-9QRG68MAUAFAHF8L3QQM267ME.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Darwin-7TAZP9913A6JM8Z0VQ2CNMTZA.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Darwin"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/DataDetection.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/DataDetection-22J2ZCZ9YXNS3QE6TG3CPHPXR.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/DataDetection-5F7S6GLIFEL8TIYVCJOIJYUX1.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "DataDetection"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/DeveloperToolsSupport.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/DeveloperToolsSupport-A274QZCB4DGNUE85ZUDJFWD8E.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/DeveloperToolsSupport-EU3D2KDF1GJYPRDJDL73IOQOQ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "DeveloperToolsSupport"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/dispatch.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Dispatch-A9RGIH4J21PTTD20GJ7WXJTQJ.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Dispatch-A8SCIO41WVH8AIG2CDOOPO0PM.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Dispatch"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/FileProvider.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/FileProvider-46CWVWMGL8ZQS1ZEDQC44EDGF.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/FileProvider-8KSKCPN63Q7DZ8H65KAA1CZO.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "FileProvider"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/Foundation.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Foundation-5AAHINN67Q9AWE951RKM237OQ.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Foundation-CVZRV97T2BTH44C8EMF6S7K69.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Foundation"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/IOSurface.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/IOSurface-60Y70TGODX3M7YJ6TVXSCYGG6.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/IOSurface-6B2RBRITT22A142556I5X4VY5.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "IOSurface"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/ImageIO.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/ImageIO-AIYZDTSVKCIWLX4PS3GWG7JFX.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/ImageIO-CS1T19X95F1PDTJJ5AB6509M8.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ImageIO"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/DarwinBasic.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/MachO-9TD75U42TMEX1INXHAIO3KH65.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/MachO-4MUPPSFDZ9MYEHMVVE5NHYVK1.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "MachO"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/Metal.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Metal-AVCC32VCNAG702JSQMCKHR303.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Metal-F245M3CLQ97B7LCM6L6MVWEAA.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Metal"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/OSLog.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/OSLog-53YA5Q35O8K3SAVUFYSQBMWQG.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/OSLog-EVOS12IN72GVY63MYBV0FYQT8.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "OSLog"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/ObjectiveC.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/ObjectiveC-1NA9JH4OEARXF02NQLF2R93YR.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/ObjectiveC-ANLK0B2TZJ35RQ6I7EBL657N1.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ObjectiveC"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/OpenGLES.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/OpenGLES-DDAU1YPD88LKBQ81V03Z1GYTR.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/OpenGLES-3WHENNKBQLEFEWT0A32ZVOQMT.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "OpenGLES"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/QuartzCore.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/QuartzCore-CBAJ4DWTHX29UUYKPHG9RLGSN.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/QuartzCore-80T0XHMJ2KVIJS5NK8TG5Q47C.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "QuartzCore"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/Security.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Security-85FJLZFDIK5TGRHHKUFJ7XSHZ.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Security-7H5LOZNIYHUPXPJH5WV94H24Q.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Security"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/Spatial\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Spatial-F7D4YMQD358KQ5X3WF146GO5.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Spatial-DL4S48GTI8I1N8LF3SV5IO4HT.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Spatial"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/SwiftShims-7RL8XJODXX4LTFL1FFKY2L8FK.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/SwiftShims-6VSGYJETTNRR4YMMR1XCAMG67.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "SwiftShims"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/SwiftUI.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/SwiftUI-CNKOGS8ANNBM4L688EOEANSNG.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/SwiftUI-73UEPDU8BNLKIE9ZSJBKTIPG4.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "SwiftUI"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/SwiftUICore.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/SwiftUICore-8HSCOW3P9G7D5L51NPCJFV5SL.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/SwiftUICore-8EQPO5FWY3ZQV6Q0K2F36HBRO.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "SwiftUICore"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/Symbols.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Symbols-1G290FMZJE1L0YLPK762IWEX3.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/Symbols-D4MDBB4SBG9SDSSWD43YX44U8.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Symbols"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/UIKit.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/UIKit-DNEFFOSYK0ZM484WGKOE0ICRD.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/UIKit-7RNYT97Z9FW97Z35H3796UIL.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "UIKit"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/SubFrameworks\/UIUtilities.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/UIUtilities-22IL6ZOUMRHG99EZHBHYH7U8J.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/UIUtilities-6CUV83SYKL67CJG0EFR7RA0C2.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "UIUtilities"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/UniformTypeIdentifiers.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/UniformTypeIdentifiers-3C9THY0J0G420IXMUSGFEURMJ.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/UniformTypeIdentifiers-E9VZZD3BRL2QNGME7XTT4MQE0.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "UniformTypeIdentifiers"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/System\/Library\/Frameworks\/UserNotifications.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/UserNotifications-6B6IISYF0WETOU6JIPC8JPO5P.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/UserNotifications-4DKX3HZJM428MXH4A61XCJSSP.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "UserNotifications"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/xpc.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/XPC-DHIFZXSO6CU1HI7Z3T9YX74XF.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/XPC-716HKVDHZ90C5HOH7CQ1XO85L.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "XPC"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/DarwinFoundation1.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_AvailabilityInternal-B6TYYCKZOOARNDDTWPTF26F37.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_AvailabilityInternal-98H9Z217ZDJTO6HJ2T7CP3EK4.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_AvailabilityInternal"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_float-C7F8DDY7HYWEIPLU1ZE4NVNXF.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_float-7G2B145T5G6NCDMYF0WFK05H4.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_float"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_intrinsics-CMK9ZFP3Q8TYKBYRYDBRPUI3D.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_intrinsics-7WJI5YVJBP154ICI80U5KT1GW.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_intrinsics"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_inttypes-BRVB9TLNO8R1X6F6Y9QSVGPGH.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_inttypes-2928AJHP23ZLIKQISHLNLR51H.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_inttypes"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_limits-262X10REXB512WNGWO0J3VLEN.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_limits-B6FX5TSOZLS0VU47SN9VRAK5K.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_limits"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_stdarg-ROAGULWCCGTEU7VBVZJSZSRX.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_stdarg-98I05Z08XHX42NL6NVCJGNAL5.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdarg"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_stdatomic-CJ96H77MWXGS0QWRPO5U7RAV.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_stdatomic-EJ2H78ZZU2TY9ESMDJ0690KTJ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdatomic"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_stdbool-5V4KFQBNVQRVH9ADM8M1XH824.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_stdbool-A7HLM3O3W2G7UJ2UNO3HWMOSW.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdbool"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_stddef-467TY8VE293HC4LIUCYAOZBEN.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_stddef-BBFKJBOYOXJMKH2VMHEY6O4PQ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stddef"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_stdint-E0YL224QCBVEMU4IRMHJLY2MN.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_stdint-7YU1360E046UH3YCZURUY8CYO.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdint"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_tgmath-5UG5OI3HLIVJXXZBJG6655UBR.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_Builtin_tgmath-7493SCQPWPARM4XSCMW5YM23R.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_tgmath"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/DarwinFoundation1.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_DarwinFoundation1-BAWLLL5Y4FT1M9LZAW3YD9JB0.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_DarwinFoundation1-6S2VD0FYTNV4C3BQK3GXLOH3D.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation1"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/DarwinFoundation2.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_DarwinFoundation2-1G3TYH5CYQLQUS8U38MQSGSX7.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_DarwinFoundation2-E4GIUZ5FG1VQSGF1A8A6I2W2B.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation2"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/DarwinFoundation3.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_DarwinFoundation3-4TA1SLL2M8XIPNMCUETXKP7K1.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_DarwinFoundation3-4JHFNH64NDL1XF8Q1J45TD4SV.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation3"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_SwiftConcurrencyShims-1U5LAE8ADRCLZI445M04LZ1RN.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/_SwiftConcurrencyShims-UY4PUWE29L1VQ3C6AHKMT85D.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_SwiftConcurrencyShims"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/os.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/os-4KMYMT7E5IXRD4YKE30PS0G4U.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/os-8V2RH43O2W8UVGDXI5V7823CP.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "os"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/os.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/os_object-5VY3YLXI2PV1BBL0G9VPDPFZ7.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/os_object-4M81UHLQYRIS958FKA4LBGS5S.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "os_object"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/os.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/os_workgroup-DGIAEH73LHN038MD8R6D0LCXM.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/os_workgroup-AP2BO4U3YVDQC772PZUQ5YSBP.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "os_workgroup"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/ptrauth-96T6XTE1HRMOSOAYUWISRGBRF.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/ptrauth-467HTWKTRSF4MQ77BE7JRZHVU.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ptrauth"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/17\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/ptrcheck-29SPAFL305O9UVQMLFQHDHSER.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/ptrcheck-49LRNCZZYW3J86BQYSOUVGAW.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ptrcheck"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/simd\/module.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/simd-CFD4ZC3Z5GKEMGFZW1LM58ACO.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/simd-8881RPY0GRA7JJ3MXG4SVXQTX.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "simd"
   },
   {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/SDKs\/iPhoneSimulator.sdk\/usr\/include\/DarwinFoundation2.modulemap",
-    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/sys_types-25UGGEOVIOUH161GCYWB07ATH.pcm",
+    "clangModulePath" : "\/Users\/advtryn\/Documents\/GitHub\/personal-expensesv2\/apps\/ios-native\/build\/ModuleCache.noindex\/sys_types-97A52YL6U4BOXA5HEJ5LN781Q.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "sys_types"

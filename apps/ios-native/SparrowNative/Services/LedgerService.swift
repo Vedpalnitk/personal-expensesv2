@@ -23,7 +23,7 @@ struct MetadataCategory: Decodable, Identifiable, Hashable {
     let isActive: Bool?
 }
 
-private struct MetadataCategoryBucket: Decodable {
+struct MetadataCategoryBucket: Decodable {
     let income: [MetadataCategory]
     let expense: [MetadataCategory]
 }

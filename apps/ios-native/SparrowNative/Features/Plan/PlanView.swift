@@ -1,5 +1,9 @@
-import SwiftUI
 import Charts
+import SwiftUI
+
+private let planExpenseGroupOrder = ["Home", "Everyday", "Transport", "Health", "Lifestyle", "Financial", "Other"]
+private let planBreakdownTealLabel = Color(red: 0.498, green: 0.906, blue: 1.0).opacity(0.94)
+private let planBreakdownTealSecondary = Color(red: 0.498, green: 0.906, blue: 1.0).opacity(0.82)
 
 struct PlanView: View {
     @Environment(AppState.self) private var appState
@@ -163,8 +167,10 @@ struct PlanView: View {
 
     private var budgetGroupOptions: [String] {
         let budgetGroups = Set(appState.budgets.map(\.group))
-        let categoryGroups = Set(appState.expenseCategories.map(\.name))
-        let spendGroups = Set(expenses(for: selectedBudgetMonth).map(\.category))
+        let categoryGroups = Set(appState.expenseCategories.map(resolveExpenseGroup(for:)))
+        let spendGroups = Set(
+            expenses(for: selectedBudgetMonth).map { resolveExpenseGroupName(for: $0.category) }
+        )
         let merged = budgetGroups.union(categoryGroups).union(spendGroups)
             .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         let sorted = merged.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
@@ -175,18 +181,24 @@ struct PlanView: View {
         NavigationStack {
             ZStack {
                 LGPageBackground()
-                TabView(selection: $selectedPlanPage) {
-                    planPanelPage {
-                        budgetVsSpendPanel
+                ScrollView {
+                    VStack(spacing: 8) {
+                        planHeader
+                        Group {
+                            if selectedPlanPage == 0 {
+                                budgetVsSpendPanel
+                            } else {
+                                goalsPagePanels(filteredGoals)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 120)
                     }
-                    .tag(0)
-
-                    planPanelPage {
-                        goalsPagePanels(filteredGoals)
-                    }
-                    .tag(1)
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
+                .scrollIndicators(.hidden)
+                .refreshable {
+                    await appState.refreshDashboardData()
+                }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -238,35 +250,12 @@ struct PlanView: View {
         .padding(.bottom, 8)
     }
 
-    @ViewBuilder
-    private func planPanelPage<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        ScrollView {
-            VStack(spacing: 8) {
-                planHeader
-                content()
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 120)
-            }
-        }
-        .scrollIndicators(.hidden)
-        .refreshable {
-            await appState.refreshDashboardData()
-        }
-    }
-
     private var planPageTabs: some View {
         HStack(spacing: 6) {
             planSectionTab(title: "Budget", index: 0)
             planSectionTab(title: "Goals", index: 1)
         }
-        .padding(4)
-        .background(.ultraThinMaterial.opacity(0.45))
-        .overlay(
-            Capsule()
-                .stroke(LGColor.border30, lineWidth: 1)
-        )
-        .clipShape(Capsule())
-        .shadow(color: Color.black.opacity(0.14), radius: 10, x: 0, y: 4)
+        .lgSegmentedShell()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Plan sections")
         .accessibilityValue(selectedPlanPage == 0 ? "Budget" : "Goals")
@@ -280,18 +269,8 @@ struct PlanView: View {
             }
         } label: {
             Text(title)
-                .font(.system(size: 16, weight: .semibold, design: .default))
-                .foregroundStyle(isActive ? LGColor.textPrimary : LGColor.textSecondary.opacity(0.90))
                 .tracking(0.2)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity)
-                .background(isActive ? LGColor.surface20.opacity(0.95) : Color.clear)
-                .overlay(
-                    Capsule()
-                        .stroke(isActive ? LGColor.border30 : Color.clear, lineWidth: 1)
-                )
-                .clipShape(Capsule())
+                .lgSegmentedItemStyle(active: isActive, accent: planBreakdownTealLabel)
         }
         .buttonStyle(.plain)
     }
@@ -388,28 +367,43 @@ struct PlanView: View {
         let budgetsByGroup = Dictionary(budgetRows.map { ($0.group, $0.amount) }, uniquingKeysWith: { _, last in last })
         let spentByGroup = Dictionary(
             grouping: monthEntries,
-            by: { $0.category }
+            by: { resolveExpenseGroupName(for: $0.category) }
         ).mapValues { entries in
             entries.reduce(0.0) { $0 + abs($1.amount) }
         }
         let searchTerm = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
-        _ = Set(budgetsByGroup.keys).union(spentByGroup.keys).filter { group in
+        let chartGroups = Set(budgetsByGroup.keys).union(spentByGroup.keys).filter { group in
             let budget = budgetsByGroup[group] ?? 0
             let spent = spentByGroup[group] ?? 0
             guard budgetRowFilter.matches(budget: budget, spent: spent) else { return false }
             guard !searchTerm.isEmpty else { return true }
             return group.lowercased().contains(searchTerm)
         }
+        .sorted { lhs, rhs in
+            let lhsSpent = spentByGroup[lhs] ?? 0
+            let rhsSpent = spentByGroup[rhs] ?? 0
+            if lhsSpent == rhsSpent {
+                return lhs.localizedCaseInsensitiveCompare(rhs) == .orderedAscending
+            }
+            return lhsSpent > rhsSpent
+        }
         let totalBudget = budgetsByGroup.values.reduce(0.0, +)
         let totalSpent = spentByGroup.values.reduce(0.0, +)
         let remaining = totalBudget - totalSpent
 
-        return budgetOverviewPanel(
-            totalSpent: totalSpent,
-            totalBudget: totalBudget,
-            remaining: remaining
-        )
+        return VStack(spacing: 14) {
+            budgetOverviewPanel(
+                totalSpent: totalSpent,
+                totalBudget: totalBudget,
+                remaining: remaining
+            )
+            budgetBreakdownPanel(
+                chartGroups: chartGroups,
+                budgetsByGroup: budgetsByGroup,
+                spentByGroup: spentByGroup
+            )
+        }
     }
 
     private func budgetOverviewPanel(totalSpent: Double, totalBudget: Double, remaining: Double) -> some View {
@@ -481,19 +475,34 @@ struct PlanView: View {
         budgetsByGroup: [String: Double],
         spentByGroup: [String: Double]
     ) -> some View {
-        LGPanel(title: "Expense category breakdown", subtitle: "Budget vs spend by group", variant: .midnight, titleWeight: .semibold) {
-            if areBudgetDetailsCollapsed {
-                emptyState(text: "Category rows hidden. Tap expand to view details.")
-            } else if chartGroups.isEmpty {
-                emptyState(text: "No budget rows for this month")
-            } else {
-                VStack(spacing: 8) {
-                    ForEach(chartGroups, id: \.self) { group in
-                        expenseBreakdownCard(
-                            group: group,
-                            budget: budgetsByGroup[group] ?? 0,
-                            spent: spentByGroup[group] ?? 0
-                        )
+        LGPanel(variant: .midnight) {
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("EXPENSE BREAKDOWN")
+                        .font(LGTypography.caption.weight(.semibold))
+                        .tracking(2.2)
+                        .foregroundStyle(planBreakdownTealLabel)
+                    Text("Expense category breakdown")
+                        .font(LGTypography.cardTitle.weight(.semibold))
+                        .foregroundStyle(LGColor.textPrimary)
+                    Text("Budget vs spend by group")
+                        .font(LGTypography.control)
+                        .foregroundStyle(planBreakdownTealSecondary)
+                }
+
+                if areBudgetDetailsCollapsed {
+                    emptyState(text: "Category rows hidden. Tap expand to view details.")
+                } else if chartGroups.isEmpty {
+                    emptyState(text: "No budget rows for this month")
+                } else {
+                    VStack(spacing: 8) {
+                        ForEach(chartGroups, id: \.self) { group in
+                            expenseBreakdownCard(
+                                group: group,
+                                budget: budgetsByGroup[group] ?? 0,
+                                spent: spentByGroup[group] ?? 0
+                            )
+                        }
                     }
                 }
             }
@@ -685,11 +694,11 @@ struct PlanView: View {
                     .foregroundStyle(LGColor.textPrimary.opacity(0.96))
                     .lineLimit(1)
                 Text("EXPENSE")
-                    .font(LGTypography.chip)
-                    .tracking(1.0)
+                    .font(LGTypography.caption.weight(.semibold))
+                    .tracking(1.8)
                     .foregroundStyle(PlanColors.roseLight.opacity(0.95))
                     .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
+                    .padding(.vertical, 4)
                     .background(PlanColors.rose.opacity(0.20))
                     .overlay(
                         Capsule()
@@ -699,7 +708,7 @@ struct PlanView: View {
                 Spacer(minLength: 0)
                 Text("\(formatCurrency(spent)) spent")
                     .font(LGTypography.caption)
-                    .foregroundStyle(LGColor.textSecondary.opacity(0.95))
+                    .foregroundStyle(planBreakdownTealSecondary)
             }
 
             expenseBarLine(label: "Budget", value: budget, ratio: budgetWidth, color: PlanColors.cyan)
@@ -717,10 +726,13 @@ struct PlanView: View {
     private func expenseBarLine(label: String, value: Double, ratio: Double, color: Color) -> some View {
         HStack(spacing: 8) {
             Text(label.uppercased())
-                .font(LGTypography.caption)
-                .tracking(1.0)
-                .foregroundStyle(LGColor.textSecondary.opacity(0.95))
-                .frame(width: 44, alignment: .leading)
+                .font(LGTypography.caption.weight(.semibold))
+                .tracking(1.8)
+                .foregroundStyle(planBreakdownTealLabel)
+                .lineLimit(1)
+                .minimumScaleFactor(0.9)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(width: 64, alignment: .leading)
 
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
@@ -733,13 +745,50 @@ struct PlanView: View {
                 }
             }
             .frame(height: 5)
+            .frame(maxWidth: 120, alignment: .leading)
 
             Text(formatCurrency(value))
-                .font(LGTypography.caption)
+                .font(LGTypography.control.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(LGColor.textPrimary.opacity(0.95))
-                .frame(minWidth: 52, alignment: .trailing)
+                .frame(minWidth: 74, alignment: .trailing)
         }
+    }
+
+    private func resolveExpenseGroupName(for categoryName: String) -> String {
+        if let category = appState.expenseCategories.first(where: {
+            $0.name.localizedCaseInsensitiveCompare(categoryName) == .orderedSame
+        }) {
+            return resolveExpenseGroup(for: category)
+        }
+
+        if let knownGroup = planExpenseGroupOrder.first(where: {
+            $0.localizedCaseInsensitiveCompare(categoryName) == .orderedSame
+        }) {
+            return knownGroup
+        }
+
+        let trimmed = categoryName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "Other" : trimmed
+    }
+
+    private func resolveExpenseGroup(for category: MetadataCategory) -> String {
+        let slug = (category.slug ?? "").lowercased()
+        for group in planExpenseGroupOrder where group != "Other" {
+            let groupSlug = slugify(group)
+            if slug.hasPrefix("expense-\(groupSlug)-") {
+                return group
+            }
+        }
+        return "Other"
+    }
+
+    private func slugify(_ value: String) -> String {
+        value
+            .lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: "-")
     }
 
     private func budgetMetric(label: String, value: String, tone: PlanTone) -> some View {
@@ -1876,38 +1925,68 @@ private struct MonthlyBudgetSheet: View {
         return min(totalSpent / totalBudget, 1.0)
     }
 
+    private var canSave: Bool {
+        !isSaving
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
                 LGPageBackground()
 
                 ScrollView {
-                    LGPanel(
-                        title: "Monthly budgets",
-                        subtitle: "Per-group targets",
-                        variant: .graphite,
-                        titleWeight: .semibold
-                    ) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            HStack(spacing: 8) {
-                                monthStepperPill
-                                Spacer(minLength: 0)
-                                currencyPill
+                    LGPanel(variant: .graphite) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("BUDGET")
+                                    .font(LGTypography.caption)
+                                    .tracking(2.2)
+                                    .foregroundStyle(planBreakdownTealLabel)
+                                Text("Monthly budgets")
+                                    .font(LGTypography.cardTitle.weight(.semibold))
+                                    .foregroundStyle(LGColor.textPrimary)
                             }
 
                             HStack(spacing: 8) {
-                                buttonPill("Clear") { Task { await clearAllBudgets() } }
-                                buttonPill("Save", accent: true) { Task { await saveAllBudgets() } }
-                                buttonPill("Close") { dismiss() }
-                                Spacer(minLength: 0)
+                                budgetMetaPill(value: "\(allGroups.count) groups", icon: "square.grid.2x2.fill")
+                                budgetMetaPill(value: selectedCurrency, icon: "dollarsign.circle.fill")
+                            }
+
+                            budgetFieldBlock(label: "Month", isEditable: true) {
+                                monthStepperPill
+                            }
+
+                            if currencyOptions.count > 1 {
+                                budgetFieldBlock(label: "Currency", isEditable: true) {
+                                    currencyPill
+                                }
                             }
 
                             budgetCashflowCard
 
                             if let errorMessage {
-                                Text(errorMessage)
-                                    .font(LGTypography.meta)
-                                    .foregroundStyle(PlanColors.roseLight)
+                                budgetStatusNote(errorMessage, tone: PlanColors.roseLight)
+                            }
+
+                            HStack {
+                                Spacer(minLength: 0)
+                                Button {
+                                    Task { await clearAllBudgets() }
+                                } label: {
+                                    Text("Clear all")
+                                        .font(LGTypography.control)
+                                        .foregroundStyle(LGColor.textPrimary)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 8)
+                                        .background(LGColor.surface05)
+                                        .overlay(
+                                            Capsule()
+                                                .stroke(LGColor.border10, lineWidth: 1)
+                                        )
+                                        .clipShape(Capsule())
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(isSaving)
                             }
 
                             ForEach(allGroups, id: \.self) { group in
@@ -1920,7 +1999,28 @@ private struct MonthlyBudgetSheet: View {
             }
             .navigationTitle("Budget")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Cancel") { dismiss() }
+                        .foregroundStyle(LGColor.textPrimary)
+                        .font(LGTypography.control)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        Task { await saveAllBudgets() }
+                    } label: {
+                        if isSaving {
+                            ProgressView()
+                                .tint(.white)
+                        } else {
+                            Text("Save")
+                        }
+                    }
+                    .foregroundStyle(LGColor.textPrimary)
+                    .font(LGTypography.control)
+                    .disabled(!canSave)
+                }
+            }
             .onAppear {
                 seedDrafts()
             }
@@ -1944,8 +2044,9 @@ private struct MonthlyBudgetSheet: View {
                         .font(LGTypography.caption.weight(.semibold))
                         .tracking(1.0)
                         .foregroundStyle(active ? PlanColors.emeraldLight : LGColor.textPrimary.opacity(0.7))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
+                        .frame(minWidth: 56)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 8)
                         .background(active ? PlanColors.emerald.opacity(0.2) : Color.clear)
                         .overlay(
                             Capsule()
@@ -1956,9 +2057,9 @@ private struct MonthlyBudgetSheet: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(4)
-        .background(LGColor.surface10)
-        .overlay(Capsule().stroke(LGColor.border30, lineWidth: 1))
+        .padding(2)
+        .background(LGColor.surface05)
+        .overlay(Capsule().stroke(LGColor.border10, lineWidth: 1))
         .clipShape(Capsule())
     }
 
@@ -1970,7 +2071,7 @@ private struct MonthlyBudgetSheet: View {
                 Image(systemName: "chevron.left")
                     .font(LGTypography.control.weight(.semibold))
                     .foregroundStyle(LGColor.textPrimary.opacity(0.9))
-                    .frame(width: 24, height: 24)
+                    .frame(width: 22, height: 22)
             }
             .buttonStyle(.plain)
 
@@ -1986,15 +2087,18 @@ private struct MonthlyBudgetSheet: View {
                 Image(systemName: "chevron.right")
                     .font(LGTypography.control.weight(.semibold))
                     .foregroundStyle(LGColor.textPrimary.opacity(0.9))
-                    .frame(width: 24, height: 24)
+                    .frame(width: 22, height: 22)
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(LGColor.surface10)
-        .overlay(Capsule().stroke(LGColor.border20, lineWidth: 1))
-        .clipShape(Capsule())
+        .padding(.horizontal, 10)
+        .frame(minHeight: 52)
+        .background(LGColor.surface05)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(planBreakdownTealLabel.opacity(0.24), lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var budgetCashflowCard: some View {
@@ -2006,12 +2110,12 @@ private struct MonthlyBudgetSheet: View {
                         .tracking(2.0)
                         .foregroundStyle(LGColor.textSecondary.opacity(0.95))
                     Text(formatCurrency(totalSpent))
-                        .font(LGTypography.amount)
+                        .font(.system(size: 18, weight: .regular, design: .default))
                         .monospacedDigit()
                         .foregroundStyle(LGColor.textPrimary)
                     Text(totalBudget > 0
                          ? "of \(formatCurrency(totalBudget)) budget · \(Int((progressRatio * 100).rounded()))% used"
-                         : "No budget set for \(PlanDateHelper.monthLabel(selectedMonth))")
+                         : "No budget set")
                         .font(LGTypography.meta)
                         .foregroundStyle(LGColor.textSecondary.opacity(0.95))
                 }
@@ -2045,7 +2149,7 @@ private struct MonthlyBudgetSheet: View {
             }
             .frame(height: 6)
         }
-        .padding(10)
+        .padding(12)
         .background(LGColor.surface05)
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -2058,27 +2162,34 @@ private struct MonthlyBudgetSheet: View {
         let budget = draftAmount(for: group) ?? budgetsByGroup[group] ?? 0
         let spent = spentByGroup[group] ?? 0
         let remainingAmount = budget - spent
-        let progress = budget > 0 ? min(spent / budget, 1.0) : 0
 
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text(group)
-                    .font(LGTypography.control.weight(.semibold))
-                    .foregroundStyle(LGColor.textPrimary)
-                Text("EXPENSE")
-                    .font(LGTypography.chip)
-                    .tracking(1.0)
-                    .foregroundStyle(PlanColors.roseLight.opacity(0.95))
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(PlanColors.rose.opacity(0.2))
-                    .overlay(
-                        Capsule()
-                            .stroke(PlanColors.rose.opacity(0.45), lineWidth: 0.8)
-                    )
-                    .clipShape(Capsule())
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Text(group)
+                            .font(LGTypography.control.weight(.semibold))
+                            .foregroundStyle(LGColor.textPrimary)
+                        Text("EXPENSE")
+                            .font(LGTypography.chip)
+                            .tracking(1.0)
+                            .foregroundStyle(PlanColors.roseLight.opacity(0.95))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(PlanColors.rose.opacity(0.2))
+                            .overlay(
+                                Capsule()
+                                    .stroke(PlanColors.rose.opacity(0.45), lineWidth: 0.8)
+                            )
+                            .clipShape(Capsule())
+                    }
 
-                Spacer(minLength: 0)
+                    Text("Spent \(formatCurrency(spent))")
+                        .font(LGTypography.meta)
+                        .foregroundStyle(.white.opacity(0.84))
+                }
+
+                Spacer(minLength: 12)
 
                 TextField("0", text: Binding(
                     get: { budgetDrafts[group] ?? (budget > 0 ? Self.formatAmountInput(budget) : "") },
@@ -2087,26 +2198,21 @@ private struct MonthlyBudgetSheet: View {
                 .keyboardType(.decimalPad)
                 .font(LGTypography.amountCompact)
                 .multilineTextAlignment(.trailing)
-                .frame(width: 86)
-                .planInputStyle()
+                .frame(width: 98)
+                .planEditorFieldStyle()
             }
-
-            Text("Spent \(formatCurrency(spent)) · \(budget > 0 ? "\(Int((progress * 100).rounded()))% used" : "No budget yet")")
-                .font(LGTypography.meta)
-                .foregroundStyle(LGColor.textSecondary.opacity(0.96))
 
             HStack {
-                Text("Budget \(formatCurrency(budget))")
-                    .font(LGTypography.meta)
-                    .foregroundStyle(LGColor.textSecondary.opacity(0.95))
-                Spacer()
-                Text("\(remainingAmount >= 0 ? "Remaining" : "Over") \(formatCurrency(abs(remainingAmount)))")
-                    .font(LGTypography.meta)
-                    .foregroundStyle(remainingAmount >= 0 ? PlanColors.cyan : PlanColors.roseLight)
+                budgetInlineMetric(label: "Budget", value: formatCurrency(budget))
+                Spacer(minLength: 8)
+                budgetInlineMetric(
+                    label: remainingAmount >= 0 ? "Remaining" : "Over",
+                    value: formatCurrency(abs(remainingAmount)),
+                    valueColor: remainingAmount >= 0 ? PlanColors.cyan : PlanColors.roseLight
+                )
             }
         }
-
-        .padding(10)
+        .padding(12)
         .background(LGColor.surface05)
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -2115,23 +2221,73 @@ private struct MonthlyBudgetSheet: View {
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
-    @ViewBuilder
-    private func buttonPill(_ title: String, accent: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(isSaving && title == "Save" ? "Saving..." : title)
-                .font(LGTypography.control.weight(.semibold))
-                .foregroundStyle(LGColor.textPrimary.opacity(0.95))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(accent ? PlanColors.emerald.opacity(0.18) : LGColor.surface10)
-                .overlay(
-                    Capsule()
-                        .stroke(accent ? PlanColors.emerald.opacity(0.55) : LGColor.border20, lineWidth: 1)
-                )
-                .clipShape(Capsule())
+    private func budgetFieldBlock<Content: View>(label: String, isEditable: Bool, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 8) {
+                Text(label.uppercased())
+                    .font(LGTypography.caption)
+                    .tracking(1.8)
+                    .foregroundStyle(planBreakdownTealLabel)
+
+                Spacer(minLength: 8)
+
+                Text(isEditable ? "EDIT" : "LOCKED")
+                    .font(LGTypography.caption)
+                    .tracking(1.6)
+                    .foregroundStyle(isEditable ? planBreakdownTealSecondary : LGColor.textMuted.opacity(0.8))
+            }
+            content()
         }
-        .buttonStyle(.plain)
-        .disabled(isSaving)
+    }
+
+    private func budgetMetaPill(value: String, icon: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(LGTypography.caption)
+                .foregroundStyle(planBreakdownTealSecondary)
+
+            Text(value)
+                .font(LGTypography.meta)
+                .foregroundStyle(LGColor.textPrimary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 11)
+        .background(LGColor.surface05)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(LGColor.border10, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func budgetStatusNote(_ text: String, tone: Color = planBreakdownTealSecondary) -> some View {
+        Text(text)
+            .font(LGTypography.meta)
+            .foregroundStyle(tone)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(LGColor.surface05)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(LGColor.border10, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func budgetInlineMetric(label: String, value: String, valueColor: Color = LGColor.textPrimary) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(label.uppercased())
+                .font(LGTypography.caption)
+                .tracking(1.4)
+                .foregroundStyle(planBreakdownTealLabel)
+            Text(value)
+                .font(LGTypography.control.weight(.regular))
+                .monospacedDigit()
+                .foregroundStyle(valueColor)
+        }
     }
 
     private func seedDrafts() {
@@ -2760,6 +2916,21 @@ private extension View {
             )
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .foregroundStyle(LGColor.textPrimary)
+    }
+
+    func planEditorFieldStyle(isEditable: Bool = true) -> some View {
+        self
+            .padding(.horizontal, 12)
+            .frame(minHeight: 52, alignment: .leading)
+            .background(LGColor.surface05)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(isEditable ? planBreakdownTealLabel.opacity(0.24) : LGColor.border10, lineWidth: 1)
+                    .allowsHitTesting(false)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .foregroundStyle(LGColor.textPrimary)
+            .opacity(isEditable ? 1 : 0.76)
     }
 }
 

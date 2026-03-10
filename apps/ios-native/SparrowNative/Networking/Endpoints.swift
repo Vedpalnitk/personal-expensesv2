@@ -19,4 +19,7 @@ enum Endpoints {
     static let metadata = "/api/metadata"
     static let metadataCategories = "/api/metadata/categories"
     static let accounts = "/api/accounts"
+    static let folios = "/api/folios"
+    static let folioMembers = "/api/folios/members"
+    static let imports = "/api/imports"
 }

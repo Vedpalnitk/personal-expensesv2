@@ -1,6 +1,11 @@
 package com.sparrow.expenses.ui.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Home
@@ -21,6 +26,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -45,8 +52,10 @@ import com.sparrow.expenses.ui.components.LoadingIndicator
 import com.sparrow.expenses.ui.theme.AccentBlue
 import com.sparrow.expenses.ui.theme.CardBackgroundDark
 import com.sparrow.expenses.ui.theme.DarkBackground1
-import com.sparrow.expenses.ui.theme.ForegroundLight
+import com.sparrow.expenses.ui.theme.GlassBorderDark
 import com.sparrow.expenses.ui.theme.MutedDark
+import com.sparrow.expenses.ui.theme.Radius
+import com.sparrow.expenses.ui.theme.Spacing
 
 @Composable
 fun SparrowNavHost(
@@ -115,47 +124,61 @@ private fun MainNavigator(
         containerColor = DarkBackground1,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(
-                    containerColor = CardBackgroundDark
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.md, vertical = Spacing.s)
+                        .shadow(elevation = Spacing.s, shape = RoundedCornerShape(Radius.lg))
+                        .clip(RoundedCornerShape(Radius.lg))
+                        .background(CardBackgroundDark)
+                        .border(
+                            width = Spacing.xxs / 2,
+                            color = GlassBorderDark,
+                            shape = RoundedCornerShape(Radius.lg)
+                        )
                 ) {
-                    bottomNavItems.forEach { item ->
-                        val isSelected = when (item.route) {
-                            "more" -> currentRoute in listOf(
-                                Screen.Goals.route,
-                                Screen.MoneyFlow.route,
-                                Screen.Settings.route
-                            )
-                            else -> currentRoute == item.route
-                        }
+                    NavigationBar(
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent
+                    ) {
+                        bottomNavItems.forEach { item ->
+                            val isSelected = when (item.route) {
+                                "more" -> currentRoute in listOf(
+                                    Screen.Goals.route,
+                                    Screen.MoneyFlow.route,
+                                    Screen.Settings.route
+                                )
+                                else -> currentRoute == item.route
+                            }
 
-                        NavigationBarItem(
-                            icon = { Icon(item.icon, contentDescription = item.title) },
-                            label = { Text(item.title) },
-                            selected = isSelected,
-                            onClick = {
-                                if (item.route == "more") {
-                                    showMoreMenu = !showMoreMenu
-                                    if (!showMoreMenu) {
-                                        navController.navigate(Screen.Settings.route) {
+                            NavigationBarItem(
+                                icon = { Icon(item.icon, contentDescription = item.title) },
+                                label = { Text(item.title) },
+                                selected = isSelected,
+                                onClick = {
+                                    if (item.route == "more") {
+                                        showMoreMenu = !showMoreMenu
+                                        if (!showMoreMenu) {
+                                            navController.navigate(Screen.Settings.route) {
+                                                popUpTo(Screen.Dashboard.route)
+                                                launchSingleTop = true
+                                            }
+                                        }
+                                    } else {
+                                        navController.navigate(item.route) {
                                             popUpTo(Screen.Dashboard.route)
                                             launchSingleTop = true
                                         }
                                     }
-                                } else {
-                                    navController.navigate(item.route) {
-                                        popUpTo(Screen.Dashboard.route)
-                                        launchSingleTop = true
-                                    }
-                                }
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = AccentBlue,
-                                selectedTextColor = AccentBlue,
-                                indicatorColor = AccentBlue.copy(alpha = 0.1f),
-                                unselectedIconColor = MutedDark,
-                                unselectedTextColor = MutedDark
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = AccentBlue,
+                                    selectedTextColor = AccentBlue,
+                                    indicatorColor = AccentBlue.copy(alpha = 0.16f),
+                                    unselectedIconColor = MutedDark,
+                                    unselectedTextColor = MutedDark
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }

@@ -1,11 +1,30 @@
 package com.sparrow.expenses.ui.screens.dashboard
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.ShowChart
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TrendingDown
+import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -14,10 +33,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.sparrow.expenses.domain.model.Currency
 import com.sparrow.expenses.domain.model.LedgerEntry
 import com.sparrow.expenses.domain.model.LedgerEntryType
-import com.sparrow.expenses.ui.components.*
-import com.sparrow.expenses.ui.theme.*
+import com.sparrow.expenses.ui.components.ErrorMessage
+import com.sparrow.expenses.ui.components.GlassCard
+import com.sparrow.expenses.ui.components.GlassCardVariant
+import com.sparrow.expenses.ui.components.GradientBackground
+import com.sparrow.expenses.ui.components.LoadingIndicator
+import com.sparrow.expenses.ui.components.SectionHeader
+import com.sparrow.expenses.ui.theme.AccentBlue
+import com.sparrow.expenses.ui.theme.AccentCyan
+import com.sparrow.expenses.ui.theme.ForegroundDark
+import com.sparrow.expenses.ui.theme.ForegroundLight
+import com.sparrow.expenses.ui.theme.MutedDark
+import com.sparrow.expenses.ui.theme.Spacing
+import com.sparrow.expenses.ui.theme.StatusNegative
+import com.sparrow.expenses.ui.theme.StatusPositive
+import com.sparrow.expenses.ui.theme.StatusWarning
 import com.sparrow.expenses.util.CurrencyUtils
 import com.sparrow.expenses.util.DateUtils
 
@@ -62,11 +95,24 @@ private fun DashboardContent(
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         item {
-            Text(
-                text = "Dashboard",
-                style = MaterialTheme.typography.headlineLarge,
-                color = ForegroundLight,
-                modifier = Modifier.padding(bottom = Spacing.sm)
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+                Text(
+                    text = "Sparrow",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MutedDark
+                )
+                Text(
+                    text = "Financial Home",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = ForegroundLight
+                )
+            }
+        }
+
+        item {
+            HomeHeroCard(
+                netThisMonth = uiState.netThisMonth,
+                currency = uiState.primaryCurrency
             )
         }
 
@@ -81,7 +127,9 @@ private fun DashboardContent(
                     currency = uiState.primaryCurrency,
                     icon = Icons.Default.TrendingUp,
                     iconTint = StatusPositive,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(onClick = onNavigateToIncome)
                 )
                 SummaryCard(
                     title = "Expenses",
@@ -89,58 +137,24 @@ private fun DashboardContent(
                     currency = uiState.primaryCurrency,
                     icon = Icons.Default.TrendingDown,
                     iconTint = StatusNegative,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(onClick = onNavigateToExpenses)
                 )
-            }
-        }
-
-        item {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column {
-                    Text(
-                        text = "Net This Month",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MutedDark
-                    )
-                    Spacer(modifier = Modifier.height(Spacing.xs))
-                    Text(
-                        text = CurrencyUtils.formatAmountWithSign(
-                            uiState.netThisMonth,
-                            uiState.primaryCurrency,
-                            isNegative = uiState.netThisMonth < 0
-                        ),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = if (uiState.netThisMonth >= 0) StatusPositive else StatusNegative
-                    )
-                }
             }
         }
 
         if (uiState.budgets.isNotEmpty()) {
             item {
-                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = GlassCardVariant.Standard
+                ) {
                     Column {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Budget Progress",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = ForegroundLight
-                            )
-                            Text(
-                                text = "${(uiState.budgetProgress * 100).toInt()}%",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = when {
-                                    uiState.budgetProgress > 1.0 -> StatusNegative
-                                    uiState.budgetProgress > 0.8 -> StatusWarning
-                                    else -> StatusPositive
-                                }
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(Spacing.sm))
+                        SectionHeader(
+                            title = "Budget health",
+                            trailing = "${(uiState.budgetProgress * 100).toInt()}%"
+                        )
                         LinearProgressIndicator(
                             progress = { uiState.budgetProgress.coerceIn(0.0, 1.0).toFloat() },
                             modifier = Modifier
@@ -148,10 +162,9 @@ private fun DashboardContent(
                                 .height(8.dp),
                             color = when {
                                 uiState.budgetProgress > 1.0 -> StatusNegative
-                                uiState.budgetProgress > 0.8 -> StatusWarning
+                                uiState.budgetProgress > 0.85 -> StatusWarning
                                 else -> AccentBlue
-                            },
-                            trackColor = CardBackgroundDark
+                            }
                         )
                     }
                 }
@@ -160,51 +173,53 @@ private fun DashboardContent(
 
         if (uiState.activeGoals.isNotEmpty()) {
             item {
-                GlassCard(modifier = Modifier.fillMaxWidth()) {
-                    Column {
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = GlassCardVariant.Subtle
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Active Goals",
+                                text = "Goals",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = ForegroundLight
                             )
                             TextButton(onClick = onNavigateToGoals) {
-                                Text("View All", color = AccentBlue)
+                                Text("View all", color = AccentBlue)
                             }
                         }
                         uiState.activeGoals.take(3).forEach { goal ->
-                            Spacer(modifier = Modifier.height(Spacing.sm))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = goal.name,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = ForegroundDark,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text(
-                                    text = "${(goal.progress * 100).toInt()}%",
-                                    style = MaterialTheme.typography.bodySmall,
+                            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = goal.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = ForegroundLight,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        text = "${(goal.progress * 100).toInt()}%",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = AccentCyan
+                                    )
+                                }
+                                LinearProgressIndicator(
+                                    progress = { goal.progress.toFloat() },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(4.dp),
                                     color = AccentCyan
                                 )
                             }
-                            LinearProgressIndicator(
-                                progress = { goal.progress.toFloat() },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(4.dp),
-                                color = AccentCyan,
-                                trackColor = CardBackgroundDark
-                            )
                         }
                     }
                 }
@@ -213,16 +228,10 @@ private fun DashboardContent(
 
         if (uiState.recentEntries.isNotEmpty()) {
             item {
-                Text(
-                    text = "Recent Transactions",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = ForegroundLight,
-                    modifier = Modifier.padding(top = Spacing.sm)
-                )
+                SectionHeader(title = "Recent activity")
             }
-
-            items(uiState.recentEntries.take(5)) { entry ->
-                TransactionItem(entry = entry, currency = uiState.primaryCurrency)
+            items(uiState.recentEntries.take(6)) { entry ->
+                TransactionItem(entry = entry)
             }
         }
 
@@ -233,15 +242,63 @@ private fun DashboardContent(
 }
 
 @Composable
+private fun HomeHeroCard(
+    netThisMonth: Double,
+    currency: Currency
+) {
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        variant = GlassCardVariant.Emphasis
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Flag,
+                    contentDescription = null,
+                    tint = AccentCyan,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = "Home",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = ForegroundDark
+                )
+            }
+            Text(
+                text = CurrencyUtils.formatAmountWithSign(
+                    amount = netThisMonth,
+                    currency = currency,
+                    isNegative = netThisMonth < 0
+                ),
+                style = MaterialTheme.typography.displayMedium,
+                color = if (netThisMonth < 0) StatusNegative else ForegroundLight
+            )
+            Text(
+                text = "Net month delta",
+                style = MaterialTheme.typography.bodySmall,
+                color = MutedDark
+            )
+        }
+    }
+}
+
+@Composable
 private fun SummaryCard(
     title: String,
     amount: Double,
-    currency: com.sparrow.expenses.domain.model.Currency,
+    currency: Currency,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     iconTint: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier
 ) {
-    GlassCard(modifier = modifier) {
+    GlassCard(
+        modifier = modifier,
+        variant = GlassCardVariant.Standard
+    ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -251,7 +308,7 @@ private fun SummaryCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = iconTint,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Text(
                     text = title,
@@ -270,13 +327,11 @@ private fun SummaryCard(
 }
 
 @Composable
-private fun TransactionItem(
-    entry: LedgerEntry,
-    currency: com.sparrow.expenses.domain.model.Currency
-) {
+private fun TransactionItem(entry: LedgerEntry) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        padding = Spacing.sm
+        padding = Spacing.sm,
+        variant = GlassCardVariant.Subtle
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -301,7 +356,7 @@ private fun TransactionItem(
                         LedgerEntryType.INCOME -> StatusPositive
                         else -> AccentBlue
                     },
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(20.dp)
                 )
                 Column {
                     Text(
@@ -320,8 +375,8 @@ private fun TransactionItem(
             }
             Text(
                 text = CurrencyUtils.formatAmountWithSign(
-                    entry.amount,
-                    entry.currency,
+                    amount = entry.amount,
+                    currency = entry.currency,
                     isNegative = entry.type == LedgerEntryType.EXPENSE
                 ),
                 style = MaterialTheme.typography.bodyMedium,

@@ -1,9 +1,22 @@
 import Foundation
 
-enum APIClientError: Error {
+enum APIClientError: LocalizedError {
     case invalidURL
-    case requestFailed(statusCode: Int)
-    case decodingFailed
+    case requestFailed(statusCode: Int, message: String?)
+    case decodingFailed(message: String?)
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidURL:
+            return "Invalid server URL."
+        case .requestFailed(_, let message), .decodingFailed(let message):
+            return message
+        }
+    }
+}
+
+private struct APIErrorResponse: Decodable {
+    let error: String?
 }
 
 struct APIClient {
@@ -44,17 +57,19 @@ struct APIClient {
         let (data, response) = try await session.data(for: urlRequest)
 
         guard let http = response as? HTTPURLResponse else {
-            throw APIClientError.requestFailed(statusCode: -1)
+            throw APIClientError.requestFailed(statusCode: -1, message: "Invalid server response.")
         }
 
         guard (200...299).contains(http.statusCode) else {
-            throw APIClientError.requestFailed(statusCode: http.statusCode)
+            let message = (try? JSONDecoder().decode(APIErrorResponse.self, from: data).error)
+                ?? HTTPURLResponse.localizedString(forStatusCode: http.statusCode).capitalized
+            throw APIClientError.requestFailed(statusCode: http.statusCode, message: message)
         }
 
         do {
             return try JSONDecoder().decode(type, from: data)
         } catch {
-            throw APIClientError.decodingFailed
+            throw APIClientError.decodingFailed(message: "Unable to read server response.")
         }
     }
 }

@@ -14,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sparrow.expenses.ui.theme.AccentBlue
-import com.sparrow.expenses.ui.theme.ForegroundLight
 import com.sparrow.expenses.ui.theme.MutedDark
+import com.sparrow.expenses.ui.theme.OnAccent
 import com.sparrow.expenses.ui.theme.Radius
 
 @Composable
@@ -26,7 +26,7 @@ fun SparrowButton(
     enabled: Boolean = true,
     isLoading: Boolean = false,
     containerColor: Color = AccentBlue,
-    contentColor: Color = ForegroundLight
+    contentColor: Color = OnAccent
 ) {
     Button(
         onClick = onClick,

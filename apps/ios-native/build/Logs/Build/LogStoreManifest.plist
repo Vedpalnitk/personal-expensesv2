@@ -6,7 +6,7 @@
 	<integer>12</integer>
 	<key>logs</key>
 	<dict>
-		<key>4215F18C-19E6-4A65-9467-7681029FF111</key>
+		<key>0710E999-0E63-472A-AF64-D0CEC9E62BBB</key>
 		<dict>
 			<key>className</key>
 			<string>IDECommandLineBuildLog</string>
@@ -15,7 +15,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
 			<key>fileName</key>
-			<string>4215F18C-19E6-4A65-9467-7681029FF111.xcactivitylog</string>
+			<string>0710E999-0E63-472A-AF64-D0CEC9E62BBB.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -40,15 +40,15 @@
 			<key>signature</key>
 			<string>Building project SparrowNative with scheme SparrowNative</string>
 			<key>timeStartedRecording</key>
-			<real>792637479.59110105</real>
+			<real>794789295.541888</real>
 			<key>timeStoppedRecording</key>
-			<real>792637490.06663704</real>
+			<real>794789321.73478603</real>
 			<key>title</key>
 			<string>Building project SparrowNative with scheme SparrowNative</string>
 			<key>uniqueIdentifier</key>
-			<string>4215F18C-19E6-4A65-9467-7681029FF111</string>
+			<string>0710E999-0E63-472A-AF64-D0CEC9E62BBB</string>
 		</dict>
-		<key>FA08DF1D-0886-4742-BBBB-E561AC3292DD</key>
+		<key>4EA3ADB2-F949-49E2-B5AA-B56A4CD89A82</key>
 		<dict>
 			<key>className</key>
 			<string>IDECommandLineBuildLog</string>
@@ -57,7 +57,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
 			<key>fileName</key>
-			<string>FA08DF1D-0886-4742-BBBB-E561AC3292DD.xcactivitylog</string>
+			<string>4EA3ADB2-F949-49E2-B5AA-B56A4CD89A82.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -82,13 +82,13 @@
 			<key>signature</key>
 			<string>Building project SparrowNative with scheme SparrowNative</string>
 			<key>timeStartedRecording</key>
-			<real>792638339.59052896</real>
+			<real>794790938.91549504</real>
 			<key>timeStoppedRecording</key>
-			<real>792638348.24401104</real>
+			<real>794790958.26109195</real>
 			<key>title</key>
 			<string>Building project SparrowNative with scheme SparrowNative</string>
 			<key>uniqueIdentifier</key>
-			<string>FA08DF1D-0886-4742-BBBB-E561AC3292DD</string>
+			<string>4EA3ADB2-F949-49E2-B5AA-B56A4CD89A82</string>
 		</dict>
 	</dict>
 </dict>

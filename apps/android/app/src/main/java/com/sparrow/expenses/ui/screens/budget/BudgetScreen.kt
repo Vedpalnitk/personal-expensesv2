@@ -16,7 +16,6 @@ import com.sparrow.expenses.domain.model.Budget
 import com.sparrow.expenses.ui.components.*
 import com.sparrow.expenses.ui.theme.*
 import com.sparrow.expenses.util.CurrencyUtils
-import com.sparrow.expenses.util.DateUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,18 +28,7 @@ fun BudgetScreen(
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            "Budget",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = ForegroundLight
-                        )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent
-                    )
-                )
+                GlimmerTopBar(title = "Budget", subtitle = "Plan and hold limits")
             }
         ) { paddingValues ->
             when {
@@ -58,7 +46,6 @@ fun BudgetScreen(
                 )
                 else -> BudgetContent(
                     uiState = uiState,
-                    onRefresh = { viewModel.refresh() },
                     onDeleteBudget = { viewModel.deleteBudget(it) },
                     modifier = Modifier.padding(paddingValues)
                 )
@@ -71,7 +58,6 @@ fun BudgetScreen(
 @Composable
 private fun BudgetContent(
     uiState: BudgetViewModel.BudgetUiState,
-    onRefresh: () -> Unit,
     onDeleteBudget: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -90,7 +76,10 @@ private fun BudgetContent(
         ) {
             // Overview card
             item {
-                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = GlassCardVariant.Emphasis
+                ) {
                     Column {
                         Text(
                             text = "Monthly Overview",
@@ -144,8 +133,7 @@ private fun BudgetContent(
                                 uiState.overallProgress > 1.0 -> StatusNegative
                                 uiState.overallProgress > 0.8 -> StatusWarning
                                 else -> AccentBlue
-                            },
-                            trackColor = CardBackgroundDark
+                            }
                         )
 
                         Spacer(modifier = Modifier.height(Spacing.xs))
@@ -171,10 +159,9 @@ private fun BudgetContent(
 
             // Category budgets
             item {
-                Text(
-                    text = "Category Budgets",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = ForegroundLight
+                SectionHeader(
+                    title = "Category budgets",
+                    trailing = "${uiState.budgets.size}"
                 )
             }
 
@@ -205,8 +192,8 @@ private fun BudgetItem(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete Budget") },
-            text = { Text("Are you sure you want to delete this budget?") },
+            title = { Text("Delete budget") },
+            text = { Text("This action cannot be undone.") },
             confirmButton = {
                 TextButton(onClick = {
                     onDelete()
@@ -219,16 +206,14 @@ private fun BudgetItem(
                 TextButton(onClick = { showDeleteDialog = false }) {
                     Text("Cancel")
                 }
-            },
-            containerColor = DarkBackground3,
-            titleContentColor = ForegroundLight,
-            textContentColor = ForegroundDark
+            }
         )
     }
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        padding = Spacing.sm
+        padding = Spacing.sm,
+        variant = GlassCardVariant.Subtle
     ) {
         Column {
             Row(
@@ -278,8 +263,7 @@ private fun BudgetItem(
                     progress > 1.0 -> StatusNegative
                     progress > 0.8 -> StatusWarning
                     else -> AccentCyan
-                },
-                trackColor = CardBackgroundDark
+                }
             )
         }
     }
