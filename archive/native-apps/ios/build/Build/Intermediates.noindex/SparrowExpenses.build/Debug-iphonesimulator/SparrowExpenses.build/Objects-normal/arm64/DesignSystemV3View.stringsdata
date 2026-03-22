@@ -1,0 +1,400 @@
+{
+  "source": "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/SparrowExpenses/Views/Screens/DesignSystemV3View.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 183
+        }
+      },
+      {
+        "comment": "",
+        "key": "Design System",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 187
+        }
+      },
+      {
+        "comment": "",
+        "key": "SPARROW",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 203
+        }
+      },
+      {
+        "comment": "",
+        "key": "Design System",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 208
+        }
+      },
+      {
+        "comment": "",
+        "key": "VERSION",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 216
+        }
+      },
+      {
+        "comment": "",
+        "key": "3.0",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 221
+        }
+      },
+      {
+        "comment": "",
+        "key": "JAN 2026",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 233
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sparrow",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 579
+        }
+      },
+      {
+        "comment": "",
+        "key": "Personal Expense Tracker",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 583
+        }
+      },
+      {
+        "comment": "",
+        "key": "Track smarter. Spend wiser.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 587
+        }
+      },
+      {
+        "comment": "",
+        "key": "SEMANTIC",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 646
+        }
+      },
+      {
+        "comment": "",
+        "key": "#%@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 705
+        }
+      },
+      {
+        "comment": "",
+        "key": "ELEVATION LAYERS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 736
+        }
+      },
+      {
+        "comment": "",
+        "key": "Background Layer",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 747
+        }
+      },
+      {
+        "comment": "",
+        "key": "Middle Layer",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 759
+        }
+      },
+      {
+        "comment": "",
+        "key": "Foreground Layer",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 771
+        }
+      },
+      {
+        "comment": "",
+        "key": "DISPLAY",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 832
+        }
+      },
+      {
+        "comment": "",
+        "key": "HEADERS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 845
+        }
+      },
+      {
+        "comment": "",
+        "key": "BODY & LABELS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 858
+        }
+      },
+      {
+        "comment": "",
+        "key": "LABEL UPPERCASE",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 871
+        }
+      },
+      {
+        "comment": "",
+        "key": "12pt Semibold",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 876
+        }
+      },
+      {
+        "comment": "",
+        "key": "PRIMARY & SECONDARY",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 931
+        }
+      },
+      {
+        "comment": "",
+        "key": "SEMANTIC",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 941
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dinner at Nobu",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 969
+        }
+      },
+      {
+        "comment": "",
+        "key": "Food & Dining",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 974
+        }
+      },
+      {
+        "comment": "",
+        "key": "-$125.00",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 982
+        }
+      },
+      {
+        "comment": "",
+        "key": "Today",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 987
+        }
+      },
+      {
+        "comment": "",
+        "key": "82% used • $550 remaining",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1027
+        }
+      },
+      {
+        "comment": "",
+        "key": "Monthly Budget",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 999
+        }
+      },
+      {
+        "comment": "",
+        "key": "$2,450 / $3,000",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1003
+        }
+      },
+      {
+        "comment": "",
+        "key": "TEXT FIELDS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1137
+        }
+      },
+      {
+        "comment": "",
+        "key": "AMOUNT",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1148
+        }
+      },
+      {
+        "comment": "",
+        "key": "$",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 1154
+        }
+      },
+      {
+        "comment": "",
+        "key": "0.00",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1158
+        }
+      },
+      {
+        "comment": "",
+        "key": "Search expenses...",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1178
+        }
+      },
+      {
+        "comment": "",
+        "key": "CONTROLS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1194
+        }
+      },
+      {
+        "comment": "",
+        "key": "CATEGORY SELECTION",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1216
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enable Notifications",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1201
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1207
+        }
+      },
+      {
+        "comment": "",
+        "key": "SPRING ANIMATIONS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1294
+        }
+      },
+      {
+        "comment": "",
+        "key": "TRANSITIONS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1324
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tap for spring animation",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1310
+        }
+      },
+      {
+        "comment": "",
+        "key": "Toggle card visibility",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1335
+        }
+      },
+      {
+        "comment": "",
+        "key": "Expense saved successfully!",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1355
+        }
+      },
+      {
+        "comment": "",
+        "key": "EASING CURVES",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1370
+        }
+      },
+      {
+        "comment": "",
+        "key": "LOADING STATES",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1384
+        }
+      },
+      {
+        "comment": "",
+        "key": "Spinner",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1394
+        }
+      },
+      {
+        "comment": "",
+        "key": "Progress",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1403
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pulse",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1418
+        }
+      }
+    ]
+  },
+  "version": 1
+}

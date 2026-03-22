@@ -1,0 +1,368 @@
+{
+  "source": "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/SparrowExpenses/Views/Screens/DesignSystemV2View.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 291
+        }
+      },
+      {
+        "comment": "",
+        "key": "Design System",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 295
+        }
+      },
+      {
+        "comment": "",
+        "key": "SPARROW EXPENSES",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 311
+        }
+      },
+      {
+        "comment": "",
+        "key": "Design System",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 316
+        }
+      },
+      {
+        "comment": "",
+        "key": "VERSION",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 324
+        }
+      },
+      {
+        "comment": "",
+        "key": "2.0",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 329
+        }
+      },
+      {
+        "comment": "",
+        "key": "JAN 2026",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 352
+        }
+      },
+      {
+        "comment": "",
+        "key": "Glassmorphic",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 336
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dark-First",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 343
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sparrow",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 602
+        }
+      },
+      {
+        "comment": "",
+        "key": "Personal Expense Tracker",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 606
+        }
+      },
+      {
+        "comment": "",
+        "key": "Track smarter. Spend wiser.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 610
+        }
+      },
+      {
+        "comment": "",
+        "key": "SEMANTIC",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 666
+        }
+      },
+      {
+        "comment": "",
+        "key": "CHART PALETTE",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 682
+        }
+      },
+      {
+        "comment": "",
+        "key": "BACKGROUND GRADIENT",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 712
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dark Mode",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 726
+        }
+      },
+      {
+        "comment": "",
+        "key": "Light Mode",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 739
+        }
+      },
+      {
+        "comment": "",
+        "key": "#%@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 773
+        }
+      },
+      {
+        "comment": "",
+        "key": "variant: .%@",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 809
+        }
+      },
+      {
+        "comment": "",
+        "key": "Glass Panel",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 802
+        }
+      },
+      {
+        "comment": "",
+        "key": "PRIMARY",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 874
+        }
+      },
+      {
+        "comment": "",
+        "key": "PILLS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 884
+        }
+      },
+      {
+        "comment": "",
+        "key": "82% used - $550 remaining",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 930
+        }
+      },
+      {
+        "comment": "",
+        "key": "Monthly Budget",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 902
+        }
+      },
+      {
+        "comment": "",
+        "key": "$2,450 / $3,000",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 906
+        }
+      },
+      {
+        "comment": "",
+        "key": "DISPLAY",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1052
+        }
+      },
+      {
+        "comment": "",
+        "key": "HEADERS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1065
+        }
+      },
+      {
+        "comment": "",
+        "key": "MICROCOPY",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1078
+        }
+      },
+      {
+        "comment": "",
+        "key": "TOTAL SPENT",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1085
+        }
+      },
+      {
+        "comment": "",
+        "key": "11pt Semibold + Tracking",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1090
+        }
+      },
+      {
+        "comment": "",
+        "key": "JAN 15, 2026",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1096
+        }
+      },
+      {
+        "comment": "",
+        "key": "10pt Semibold + Tracking",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1101
+        }
+      },
+      {
+        "comment": "",
+        "key": "CATEGORIES",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1166
+        }
+      },
+      {
+        "comment": "",
+        "key": "ACTIONS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1189
+        }
+      },
+      {
+        "comment": "",
+        "key": "TEXT FIELDS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1226
+        }
+      },
+      {
+        "comment": "",
+        "key": "EXPENSE TITLE",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1234
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enter expense name",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1239
+        }
+      },
+      {
+        "comment": "",
+        "key": "AMOUNT",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1251
+        }
+      },
+      {
+        "comment": "",
+        "key": "$",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 1257
+        }
+      },
+      {
+        "comment": "",
+        "key": "0.00",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1261
+        }
+      },
+      {
+        "comment": "",
+        "key": "Search expenses...",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1278
+        }
+      },
+      {
+        "comment": "",
+        "key": "CONTROLS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1291
+        }
+      },
+      {
+        "comment": "",
+        "key": "CATEGORY SELECTION",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1311
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enable Notifications",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1298
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1304
+        }
+      }
+    ]
+  },
+  "version": 1
+}

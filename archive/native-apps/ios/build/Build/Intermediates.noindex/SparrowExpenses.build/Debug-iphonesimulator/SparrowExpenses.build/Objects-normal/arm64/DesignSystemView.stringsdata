@@ -1,0 +1,608 @@
+{
+  "source": "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/SparrowExpenses/Views/Screens/DesignSystemView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Design System",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 148
+        }
+      },
+      {
+        "comment": "",
+        "key": "PENNYWISE",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 162
+        }
+      },
+      {
+        "comment": "",
+        "key": "Design System",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 168
+        }
+      },
+      {
+        "comment": "",
+        "key": "VERSION",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 176
+        }
+      },
+      {
+        "comment": "",
+        "key": "1.0",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 180
+        }
+      },
+      {
+        "comment": "",
+        "key": "January 2026",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 194
+        }
+      },
+      {
+        "comment": "",
+        "key": "Draft",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 188
+        }
+      },
+      {
+        "comment": "",
+        "key": "App Icon",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 291
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pennywise",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 297
+        }
+      },
+      {
+        "comment": "",
+        "key": "Personal Expense Tracker",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 301
+        }
+      },
+      {
+        "comment": "",
+        "key": "Smart spending starts here",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 305
+        }
+      },
+      {
+        "comment": "",
+        "key": "SEMANTIC COLORS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 449
+        }
+      },
+      {
+        "comment": "",
+        "key": "CATEGORY PALETTE",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 466
+        }
+      },
+      {
+        "comment": "",
+        "key": "NEUTRAL PALETTE",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 490
+        }
+      },
+      {
+        "comment": "",
+        "key": "BUTTONS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 526
+        }
+      },
+      {
+        "comment": "",
+        "key": "Primary",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 533
+        }
+      },
+      {
+        "comment": "",
+        "key": "Secondary",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 542
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 553
+        }
+      },
+      {
+        "comment": "",
+        "key": "Delete",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 562
+        }
+      },
+      {
+        "comment": "",
+        "key": "CARDS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 588
+        }
+      },
+      {
+        "comment": "",
+        "key": "This Month",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 595
+        }
+      },
+      {
+        "comment": "",
+        "key": "$2,450.00",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 599
+        }
+      },
+      {
+        "comment": "",
+        "key": "Total Spent",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 602
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dinner at Nobu",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 628
+        }
+      },
+      {
+        "comment": "",
+        "key": "Food & Dining",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 632
+        }
+      },
+      {
+        "comment": "",
+        "key": "$125.00",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 640
+        }
+      },
+      {
+        "comment": "",
+        "key": "Today",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 644
+        }
+      },
+      {
+        "comment": "",
+        "key": "$890.00",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 670
+        }
+      },
+      {
+        "comment": "",
+        "key": "Shopping",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 660
+        }
+      },
+      {
+        "comment": "",
+        "key": "12 expenses",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 663
+        }
+      },
+      {
+        "comment": "",
+        "key": "PROGRESS & STATS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 682
+        }
+      },
+      {
+        "comment": "",
+        "key": "82% of budget used",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 716
+        }
+      },
+      {
+        "comment": "",
+        "key": "Monthly Budget",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 690
+        }
+      },
+      {
+        "comment": "",
+        "key": "$2,450 / $3,000",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 693
+        }
+      },
+      {
+        "comment": "",
+        "key": "CATEGORY ICONS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 784
+        }
+      },
+      {
+        "comment": "",
+        "key": "ACTION ICONS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 810
+        }
+      },
+      {
+        "comment": "",
+        "key": "NAVIGATION ICONS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 836
+        }
+      },
+      {
+        "comment": "",
+        "key": "TEXT INPUTS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 881
+        }
+      },
+      {
+        "comment": "",
+        "key": "Expense Title",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 889
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enter expense name",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 893
+        }
+      },
+      {
+        "comment": "",
+        "key": "Amount",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 900
+        }
+      },
+      {
+        "comment": "",
+        "key": "$",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 905
+        }
+      },
+      {
+        "comment": "",
+        "key": "0.00",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 907
+        }
+      },
+      {
+        "comment": "",
+        "key": "Search expenses...",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 920
+        }
+      },
+      {
+        "comment": "",
+        "key": "TOGGLES & PICKERS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 931
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enable Notifications",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 937
+        }
+      },
+      {
+        "comment": "",
+        "key": "Expense Date",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 957
+        }
+      },
+      {
+        "comment": "",
+        "key": "Budget Period",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 943
+        }
+      },
+      {
+        "comment": "",
+        "key": "Period",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 947
+        }
+      },
+      {
+        "comment": "",
+        "key": "Weekly",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 948
+        }
+      },
+      {
+        "comment": "",
+        "key": "Monthly",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 949
+        }
+      },
+      {
+        "comment": "",
+        "key": "Yearly",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 950
+        }
+      },
+      {
+        "comment": "",
+        "key": "Budget Allocation",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 967
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld%%",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 970
+        }
+      },
+      {
+        "comment": "",
+        "key": "SELECTION",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 986
+        }
+      },
+      {
+        "comment": "",
+        "key": "Category Selection",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 993
+        }
+      },
+      {
+        "comment": "",
+        "key": "SPACING SCALE",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1028
+        }
+      },
+      {
+        "comment": "",
+        "key": "CORNER RADIUS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1049
+        }
+      },
+      {
+        "comment": "",
+        "key": "full",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1067
+        }
+      },
+      {
+        "comment": "",
+        "key": "capsule",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1076
+        }
+      },
+      {
+        "comment": "",
+        "key": "TRANSITIONS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1101
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tap for spring animation",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 1118
+        }
+      },
+      {
+        "comment": "",
+        "key": "Toggle card visibility",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1133
+        }
+      },
+      {
+        "comment": "",
+        "key": "Expense saved successfully!",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 1145
+        }
+      },
+      {
+        "comment": "",
+        "key": "Loading States",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1159
+        }
+      },
+      {
+        "comment": "",
+        "key": "Spinner",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 1167
+        }
+      },
+      {
+        "comment": "",
+        "key": "Progress",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 1175
+        }
+      },
+      {
+        "comment": "",
+        "key": "Skeleton",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 1185
+        }
+      },
+      {
+        "comment": "",
+        "key": "EASING CURVES",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1197
+        }
+      },
+      {
+        "comment": "",
+        "key": "#%@",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 1303
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aa",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1320
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lldpt",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 1374
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lldpt",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 1402
+        }
+      },
+      {
+        "comment": "",
+        "key": "Switch to light mode",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 1565
+        }
+      },
+      {
+        "comment": "",
+        "key": "Switch to dark mode",
+        "location": {
+          "startingColumn": 67,
+          "startingLine": 1565
+        }
+      }
+    ]
+  },
+  "version": 1
+}

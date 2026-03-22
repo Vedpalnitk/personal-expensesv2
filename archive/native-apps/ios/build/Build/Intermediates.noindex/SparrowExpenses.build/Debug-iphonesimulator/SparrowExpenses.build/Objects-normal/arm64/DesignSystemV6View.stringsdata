@@ -1,0 +1,208 @@
+{
+  "source": "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/SparrowExpenses/Views/Screens/DesignSystemV6View.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 318
+        }
+      },
+      {
+        "comment": "",
+        "key": "Design System V6",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 322
+        }
+      },
+      {
+        "comment": "",
+        "key": "SPARROW WEB",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 344
+        }
+      },
+      {
+        "comment": "",
+        "key": "Web Platform",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 349
+        }
+      },
+      {
+        "comment": "",
+        "key": "Glass panels, neon charts, and soft gradients from the web experience.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 353
+        }
+      },
+      {
+        "comment": "",
+        "key": "VERSION",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 361
+        }
+      },
+      {
+        "comment": "",
+        "key": "6.0",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 366
+        }
+      },
+      {
+        "comment": "",
+        "key": "Night",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 490
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dark",
+        "location": {
+          "startingColumn": 49,
+          "startingLine": 490
+        }
+      },
+      {
+        "comment": "",
+        "key": "Design Principles",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 512
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neon glass in dark mode, with an even deeper night profile.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 516
+        }
+      },
+      {
+        "comment": "",
+        "key": "Glass panel",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 567
+        }
+      },
+      {
+        "comment": "",
+        "key": "Primary Actions",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 589
+        }
+      },
+      {
+        "comment": "",
+        "key": "Monthly Spend",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 627
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 634
+        }
+      },
+      {
+        "comment": "",
+        "key": "Spend",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 635
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 639
+        }
+      },
+      {
+        "comment": "",
+        "key": "Spend",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 640
+        }
+      },
+      {
+        "comment": "",
+        "key": "New Expense",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 682
+        }
+      },
+      {
+        "comment": "",
+        "key": "Category",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 690
+        }
+      },
+      {
+        "comment": "",
+        "key": "Category",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 694
+        }
+      },
+      {
+        "comment": "",
+        "key": "Travel",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 695
+        }
+      },
+      {
+        "comment": "",
+        "key": "Food",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 696
+        }
+      },
+      {
+        "comment": "",
+        "key": "Supplies",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 697
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 785
+        }
+      }
+    ]
+  },
+  "version": 1
+}

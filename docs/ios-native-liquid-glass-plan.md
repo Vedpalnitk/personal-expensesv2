@@ -5,9 +5,9 @@ Status: Final planning baseline for implementation
 
 ## 1) Repository and product status
 - Legacy codebases are archived:
-  - `apps/ios` (`apps/ios/ARCHIVED.md`)
-  - `apps/android` (`apps/android/ARCHIVED.md`)
-- New app will be built in a fresh path: `apps/ios-native`.
+  - `archive/native-apps/ios` (`archive/native-apps/ios/ARCHIVED.md`)
+  - `archive/native-apps/android` (`archive/native-apps/android/ARCHIVED.md`)
+- This iOS-native plan is itself now archived under `archive/native-apps/ios-native`.
 - Source UX baseline: Playwright walkthrough of the live web app at `http://127.0.0.1:5001`.
 
 ## 2) Product goals
@@ -321,7 +321,7 @@ Definition of done for v1:
 
 ## 13) Delivery plan (6 weeks)
 1. Week 1: foundation and shell
-- Scaffold `apps/ios-native`.
+- Historical plan target: scaffold `archive/native-apps/ios-native` (originally `apps/ios-native`).
 - App container, auth session, tab shell, global FAB.
 
 2. Week 2: Home vertical slice
@@ -344,7 +344,7 @@ Definition of done for v1:
 - TestFlight candidate and release checklist.
 
 ## 14) Implementation starting checklist
-1. Create `apps/ios-native` workspace and module folders.
+1. Historical checklist target: create `archive/native-apps/ios-native` module folders.
 2. Define shared API DTOs for all v1 endpoints.
 3. Implement tab shell + global FAB + quick action sheet.
 4. Build Home and Ledger as first two production slices.

@@ -1,0 +1,30 @@
+{
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/SparrowExpenses/Views/Screens/AddExpenseView.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/AddExpenseView.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/AddExpenseView.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/AddExpenseView.dia",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/AddExpenseView.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/AddExpenseView.swiftdeps"
+  },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/SparrowExpenses/Views/Screens/AnalyticsView.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/AnalyticsView.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/AnalyticsView.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/AnalyticsView.dia",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/AnalyticsView.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/AnalyticsView.swiftdeps"
+  },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/SparrowExpenses/Views/Screens/BudgetView.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/BudgetView.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/BudgetView.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/BudgetView.dia",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/BudgetView.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/BudgetView.swiftdeps"
+  },
+  "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/SparrowExpenses/Views/Screens/CategoriesView.swift" : {
+    "const-values" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/CategoriesView.swiftconstvalues",
+    "dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/CategoriesView.d",
+    "diagnostics" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/CategoriesView.dia",
+    "object" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/CategoriesView.o",
+    "swift-dependencies" : "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/build/Build/Intermediates.noindex/SparrowExpenses.build/Debug-iphonesimulator/SparrowExpenses.build/Objects-normal/arm64/CategoriesView.swiftdeps"
+  }
+}

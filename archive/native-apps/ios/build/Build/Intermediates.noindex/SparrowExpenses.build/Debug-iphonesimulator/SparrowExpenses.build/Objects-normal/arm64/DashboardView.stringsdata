@@ -1,0 +1,368 @@
+{
+  "source": "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/SparrowExpenses/Views/Screens/DashboardView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Loading...",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 372
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dashboard",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 399
+        }
+      },
+      {
+        "comment": "",
+        "key": "Unable to load data",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 442
+        }
+      },
+      {
+        "comment": "",
+        "key": "Try Again",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 454
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld transactions this month",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 517
+        }
+      },
+      {
+        "comment": "",
+        "key": "EXPENSES",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 471
+        }
+      },
+      {
+        "comment": "",
+        "key": "This month",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 476
+        }
+      },
+      {
+        "comment": "",
+        "key": "OVERALL NET WORTH",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 530
+        }
+      },
+      {
+        "comment": "",
+        "key": "Multi-currency snapshot",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 535
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cash %@ · Liabilities %@",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 575
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@%@%% · MoM",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 563
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 582
+        }
+      },
+      {
+        "comment": "",
+        "key": "Net",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 583
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 594
+        }
+      },
+      {
+        "comment": "",
+        "key": "Net",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 595
+        }
+      },
+      {
+        "comment": "",
+        "key": "SMART INSIGHTS",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 628
+        }
+      },
+      {
+        "comment": "",
+        "key": "Highlights from your spending history",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 633
+        }
+      },
+      {
+        "comment": "",
+        "key": "Key metric: %@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 674
+        }
+      },
+      {
+        "comment": "",
+        "key": "INCOME VS EXPENSES",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 693
+        }
+      },
+      {
+        "comment": "",
+        "key": "Monthly comparison",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 697
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 707
+        }
+      },
+      {
+        "comment": "",
+        "key": "Amount",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 708
+        }
+      },
+      {
+        "comment": "",
+        "key": "Type",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 711
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 714
+        }
+      },
+      {
+        "comment": "",
+        "key": "Amount",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 715
+        }
+      },
+      {
+        "comment": "",
+        "key": "Type",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 718
+        }
+      },
+      {
+        "comment": "",
+        "key": "EXPENSE TIMELINE",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 749
+        }
+      },
+      {
+        "comment": "",
+        "key": "Totals per month",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 753
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 763
+        }
+      },
+      {
+        "comment": "",
+        "key": "Spend",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 764
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 775
+        }
+      },
+      {
+        "comment": "",
+        "key": "Spend",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 776
+        }
+      },
+      {
+        "comment": "",
+        "key": "BUDGET VS SPEND",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 811
+        }
+      },
+      {
+        "comment": "",
+        "key": "Last 6 months",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 815
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 825
+        }
+      },
+      {
+        "comment": "",
+        "key": "Budget",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 826
+        }
+      },
+      {
+        "comment": "",
+        "key": "Type",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 829
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 832
+        }
+      },
+      {
+        "comment": "",
+        "key": "Spend",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 833
+        }
+      },
+      {
+        "comment": "",
+        "key": "Type",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 836
+        }
+      },
+      {
+        "comment": "",
+        "key": "RECENT TRANSACTIONS",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 867
+        }
+      },
+      {
+        "comment": "",
+        "key": "Latest activity",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 872
+        }
+      },
+      {
+        "comment": "",
+        "key": "See All",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 882
+        }
+      },
+      {
+        "comment": "",
+        "key": "No expenses yet",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 895
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add Expense",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 902
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>logFormatVersion</key>
+	<integer>12</integer>
+	<key>logs</key>
+	<dict>
+		<key>2417867C-C1DF-40F5-958D-471E5461CCB1</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>2417867C-C1DF-40F5-958D-471E5461CCB1.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>34</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SparrowExpenses project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SparrowExpenses</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project SparrowExpenses with scheme SparrowExpenses</string>
+			<key>timeStartedRecording</key>
+			<real>791173126.63369799</real>
+			<key>timeStoppedRecording</key>
+			<real>791173157.67304504</real>
+			<key>title</key>
+			<string>Building project SparrowExpenses with scheme SparrowExpenses</string>
+			<key>uniqueIdentifier</key>
+			<string>2417867C-C1DF-40F5-958D-471E5461CCB1</string>
+		</dict>
+		<key>F482AA7D-68B7-486F-A42F-BF9A79CEAFC6</key>
+		<dict>
+			<key>className</key>
+			<string>IDECommandLineBuildLog</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>F482AA7D-68B7-486F-A42F-BF9A79CEAFC6.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>34</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SparrowExpenses project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SparrowExpenses</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Building project SparrowExpenses with scheme SparrowExpenses</string>
+			<key>timeStartedRecording</key>
+			<real>791180920.06975996</real>
+			<key>timeStoppedRecording</key>
+			<real>791180933.87653697</real>
+			<key>title</key>
+			<string>Building project SparrowExpenses with scheme SparrowExpenses</string>
+			<key>uniqueIdentifier</key>
+			<string>F482AA7D-68B7-486F-A42F-BF9A79CEAFC6</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

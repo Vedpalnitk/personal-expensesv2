@@ -24,8 +24,8 @@ Personal/household expense tracking application with glassmorphic UI, multi-tena
 │   │   ├── src/lib/      # Business logic (auth, folio, ai-ingestion, etc.)
 │   │   ├── src/data/     # Category blueprints, mock data
 │   │   └── src/generated/prisma/  # Generated Prisma client
-│   ├── ios/              # Swift iOS app
-│   └── android/          # Android app
+├── archive/
+│   └── native-apps/      # Archived native mobile codebases kept for reference
 ├── packages/
 │   └── shared/           # @sparrow/shared - API types & contracts
 ├── prisma/

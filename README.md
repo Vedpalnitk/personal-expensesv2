@@ -3,9 +3,11 @@
 Glassmorphic private console for tracking household expenses, income, transfers, goals, and vendor payables. Built with the Next.js App Router, Tailwind v4, Prisma, and PostgreSQL so it can stay on your machine and still be shared securely through Cloudflare Tunnel.
 
 ## Mobile Status
-- `apps/android`: archived legacy codebase (see `apps/android/ARCHIVED.md`)
-- `apps/ios`: archived legacy codebase (see `apps/ios/ARCHIVED.md`)
-- New iOS-native rebuild plan: `docs/ios-native-liquid-glass-plan.md`
+- Archived native codebases now live under `archive/native-apps/`
+- `archive/native-apps/android`: archived Android codebase
+- `archive/native-apps/ios`: archived legacy Swift iOS codebase
+- `archive/native-apps/ios-native`: archived SwiftUI rebuild attempt
+- Next mobile app direction: Flutter
 
 ## Stack
 - Next.js 16 (App Router) + React 19 UI with Tailwind CSS v4

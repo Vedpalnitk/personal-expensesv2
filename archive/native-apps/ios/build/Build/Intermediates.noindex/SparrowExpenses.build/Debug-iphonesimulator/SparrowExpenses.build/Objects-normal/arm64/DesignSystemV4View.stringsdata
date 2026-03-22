@@ -1,0 +1,504 @@
+{
+  "source": "/Users/advtryn/Documents/GitHub/personal-expensesv2/apps/ios/SparrowExpenses/Views/Screens/DesignSystemV4View.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 307
+        }
+      },
+      {
+        "comment": "",
+        "key": "Design System",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 311
+        }
+      },
+      {
+        "comment": "",
+        "key": "SPARROW EXPENSES",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 357
+        }
+      },
+      {
+        "comment": "",
+        "key": "Design System",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 362
+        }
+      },
+      {
+        "comment": "",
+        "key": "VERSION",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 370
+        }
+      },
+      {
+        "comment": "",
+        "key": "4.0",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 375
+        }
+      },
+      {
+        "comment": "",
+        "key": "Layer 1",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 807
+        }
+      },
+      {
+        "comment": "",
+        "key": "Layer 2",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 815
+        }
+      },
+      {
+        "comment": "",
+        "key": "Layered Depth",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 829
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cards stack with progressive shadows creating visual hierarchy and depth perception.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 833
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sparrow",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 903
+        }
+      },
+      {
+        "comment": "",
+        "key": "Personal Expense Tracker",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 907
+        }
+      },
+      {
+        "comment": "",
+        "key": "Track smarter. Spend wiser.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 911
+        }
+      },
+      {
+        "comment": "",
+        "key": "depth: .%@",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 982
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tile",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 1004
+        }
+      },
+      {
+        "comment": "",
+        "key": "Background Layer",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1055
+        }
+      },
+      {
+        "comment": "",
+        "key": "Middle Layer",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1068
+        }
+      },
+      {
+        "comment": "",
+        "key": "Foreground Layer",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1081
+        }
+      },
+      {
+        "comment": "",
+        "key": "MONTHLY EXPENSES",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1141
+        }
+      },
+      {
+        "comment": "",
+        "key": "SPENDING TREND",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1152
+        }
+      },
+      {
+        "comment": "",
+        "key": "CATEGORY BREAKDOWN",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1163
+        }
+      },
+      {
+        "comment": "",
+        "key": "$%lld",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 1185
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1258
+        }
+      },
+      {
+        "comment": "",
+        "key": "Amount",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1259
+        }
+      },
+      {
+        "comment": "",
+        "key": "$%lld",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1285
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1304
+        }
+      },
+      {
+        "comment": "",
+        "key": "Amount",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1305
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1322
+        }
+      },
+      {
+        "comment": "",
+        "key": "Amount",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1323
+        }
+      },
+      {
+        "comment": "",
+        "key": "Month",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1340
+        }
+      },
+      {
+        "comment": "",
+        "key": "Amount",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1341
+        }
+      },
+      {
+        "comment": "",
+        "key": "$%lld",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1358
+        }
+      },
+      {
+        "comment": "",
+        "key": "Amount",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1382
+        }
+      },
+      {
+        "comment": "",
+        "key": "Amount",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1394
+        }
+      },
+      {
+        "comment": "",
+        "key": "$%lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1409
+        }
+      },
+      {
+        "comment": "",
+        "key": "Total",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1412
+        }
+      },
+      {
+        "comment": "",
+        "key": "Index",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1464
+        }
+      },
+      {
+        "comment": "",
+        "key": "Value",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1465
+        }
+      },
+      {
+        "comment": "",
+        "key": "Index",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1477
+        }
+      },
+      {
+        "comment": "",
+        "key": "Value",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 1478
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld%%",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1518
+        }
+      },
+      {
+        "comment": "",
+        "key": "RECENT TRANSACTIONS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1556
+        }
+      },
+      {
+        "comment": "",
+        "key": "MONTHLY SUMMARY",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1584
+        }
+      },
+      {
+        "comment": "",
+        "key": "Category",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1591
+        }
+      },
+      {
+        "comment": "",
+        "key": "Budget",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1593
+        }
+      },
+      {
+        "comment": "",
+        "key": "Spent",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1595
+        }
+      },
+      {
+        "comment": "",
+        "key": "Status",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1597
+        }
+      },
+      {
+        "comment": "",
+        "key": "+$%@",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 1690
+        }
+      },
+      {
+        "comment": "",
+        "key": "-$%@",
+        "location": {
+          "startingColumn": 73,
+          "startingLine": 1690
+        }
+      },
+      {
+        "comment": "",
+        "key": "$%lld",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 1726
+        }
+      },
+      {
+        "comment": "",
+        "key": "$%lld",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 1731
+        }
+      },
+      {
+        "comment": "",
+        "key": "PRIMARY ACTIONS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1806
+        }
+      },
+      {
+        "comment": "",
+        "key": "STATUS BADGES",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1816
+        }
+      },
+      {
+        "comment": "",
+        "key": "Budget Alert",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1839
+        }
+      },
+      {
+        "comment": "",
+        "key": "You've used 88% of your Food budget this month.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 1843
+        }
+      },
+      {
+        "comment": "",
+        "key": "TEXT FIELDS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1969
+        }
+      },
+      {
+        "comment": "",
+        "key": "CONTROLS",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 2000
+        }
+      },
+      {
+        "comment": "",
+        "key": "CATEGORY",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 2020
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enable Notifications",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 2007
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 2013
+        }
+      },
+      {
+        "comment": "",
+        "key": "$",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 2105
+        }
+      },
+      {
+        "comment": "",
+        "key": "0.00",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 2109
+        }
+      }
+    ]
+  },
+  "version": 1
+}
