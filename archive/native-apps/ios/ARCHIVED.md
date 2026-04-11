@@ -11,5 +11,6 @@ The existing iOS project in `archive/native-apps/ios` (SparrowExpenses) is now m
 - Preserve for design and implementation reference.
 
 ## Replacement direction
-- Current mobile direction is a future Flutter application.
+- Active Android mobile work now lives in `apps/sparrow_mobile`.
+- Active iOS mobile work lives in `apps/ios-native`.
 - This iOS code remains preserved for design and implementation reference.

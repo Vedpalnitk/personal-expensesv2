@@ -11,5 +11,6 @@ This Android codebase under `archive/native-apps/android` is now legacy referenc
 - Keep only for historical reference and selective code reuse.
 
 ## Replacement direction
-- Current mobile direction is a future Flutter application.
+- Active Android mobile work now lives in `apps/sparrow_mobile`.
+- Active iOS mobile work lives in `apps/ios-native`.
 - This Android code remains available only for reference and selective reuse.

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ArrowRight, Crown, Gauge, Globe2, Sparkles, Target, Wand2 } from "lucide-react";
+import { AppWindow, ArrowRight, Copyright, Crown, Gauge, Globe2, Sparkles, Smartphone, Tablet, Target, Wand2 } from "lucide-react";
 import { GlassPanel } from "@/components/glass-panel";
 
 export default function LoginPage() {
@@ -193,12 +193,12 @@ export default function LoginPage() {
             : "Set a new password for your account.";
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-slate-950 text-white [@keyframes:pulse-draw]{from{stroke-dashoffset:320}to{stroke-dashoffset:0}} [@keyframes:pulse-fill]{from{opacity:0}to{opacity:1}} [@keyframes:feature-fade]{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}">
+    <main className="relative flex min-h-screen flex-col overflow-hidden bg-slate-950 text-white [@keyframes:pulse-draw]{from{stroke-dashoffset:320}to{stroke-dashoffset:0}} [@keyframes:pulse-fill]{from{opacity:0}to{opacity:1}} [@keyframes:feature-fade]{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}">
       <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-cyan-500/20 blur-[140px]" />
       <div className="pointer-events-none absolute right-0 top-0 h-[32rem] w-[32rem] rounded-full bg-indigo-500/30 blur-[170px]" />
       <div className="pointer-events-none absolute bottom-0 right-1/3 h-[26rem] w-[26rem] rounded-full bg-fuchsia-500/20 blur-[160px]" />
 
-      <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col items-stretch gap-12 px-6 py-14 lg:flex-row lg:items-center">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-stretch gap-10 px-6 py-10 lg:flex-row lg:items-center lg:py-12">
         <section className="flex-1 space-y-8">
           <div className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.5em] text-white shadow-[0_10px_30px_rgba(56,189,248,0.18)]">
             <Sparkles className="h-4 w-4 text-cyan-200" />
@@ -552,6 +552,35 @@ export default function LoginPage() {
             </div>
           </GlassPanel>
         </section>
+      </div>
+      <div className="relative mx-auto mt-auto w-full max-w-6xl px-6 pb-6">
+        <div className="flex flex-col gap-3 border-t border-white/8 pt-4 text-[0.62rem] uppercase tracking-[0.24em] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { icon: Smartphone, label: "iOS app coming soon" },
+              { icon: Tablet, label: "iPad app coming soon" },
+              { icon: AppWindow, label: "Android app coming soon" },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="inline-flex items-center gap-2 rounded-full border border-white/6 bg-white/[0.02] px-3 py-1"
+              >
+                <item.icon className="h-3 w-3 text-slate-400" />
+                <span>{item.label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col gap-1.5 sm:items-end">
+            <p className="inline-flex items-center gap-2">
+              <Copyright className="h-3 w-3 text-slate-400" />
+              <span>Sparrow-Invest</span>
+            </p>
+            <p className="inline-flex items-center gap-2">
+              <Copyright className="h-3 w-3 text-slate-400" />
+              <span>Auv AI Labs Pvt Limited</span>
+            </p>
+          </div>
+        </div>
       </div>
     </main>
   );

@@ -1,4 +1,4 @@
-# Next Session Todo (personal expense console)
+# Next Session Todo (sparrow-expenses)
 
 - Reconciliation: expand beyond “recent” to a checklist with filters (account, date range, status) and bulk clear.
 - QA: exercise vendor payment account selection + reconciliation dialog in light theme; add regression tests where feasible.

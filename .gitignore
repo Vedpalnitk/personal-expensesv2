@@ -71,6 +71,26 @@ apps/ios/**/*.xcscmblueprint
 
 # Xcode automatically generated
 apps/ios/**/xcshareddata/xcschemes/*.xcscheme
+apps/ios-native/**/build/
+apps/ios-native/**/DerivedData/
+apps/ios-native/**/*.xcuserdata/
+apps/ios-native/**/*.xcworkspace/xcuserdata/
+apps/ios-native/**/*.pbxuser
+apps/ios-native/**/*.mode1v3
+apps/ios-native/**/*.mode2v3
+apps/ios-native/**/*.perspectivev3
+apps/ios-native/**/*.hmap
+apps/ios-native/**/*.ipa
+apps/ios-native/**/*.dSYM.zip
+apps/ios-native/**/*.dSYM
+apps/ios-native/**/Pods/
+apps/ios-native/**/.build/
+apps/ios-native/**/Package.resolved
+apps/ios-native/**/*.xcscmblueprint
+archive/native-apps/ios/**/build/
+archive/native-apps/ios/**/DerivedData/
+archive/native-apps/ios/**/*.xcuserdata/
+archive/native-apps/ios/**/*.xcworkspace/xcuserdata/
 
 # Swift Package Manager
 apps/ios/**/.swiftpm/

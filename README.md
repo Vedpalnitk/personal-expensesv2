@@ -3,11 +3,11 @@
 Glassmorphic private console for tracking household expenses, income, transfers, goals, and vendor payables. Built with the Next.js App Router, Tailwind v4, Prisma, and PostgreSQL so it can stay on your machine and still be shared securely through Cloudflare Tunnel.
 
 ## Mobile Status
-- Archived native codebases now live under `archive/native-apps/`
-- `archive/native-apps/android`: archived Android codebase
-- `archive/native-apps/ios`: archived legacy Swift iOS codebase
-- `archive/native-apps/ios-native`: archived SwiftUI rebuild attempt
-- Next mobile app direction: Flutter
+- Active Android client: `apps/sparrow_mobile` (Flutter)
+- Active iOS client: `apps/ios-native` (SwiftUI)
+- Archived reference apps live under `archive/native-apps/`
+- `archive/native-apps/android`: legacy native Android codebase
+- `archive/native-apps/ios`: legacy Swift iOS codebase
 
 ## Stack
 - Next.js 16 (App Router) + React 19 UI with Tailwind CSS v4
@@ -65,9 +65,9 @@ Point `DATABASE_URL` at your local or managed Postgres instance.
 1. Install and auth once: `cloudflared tunnel login`
 2. Create and run a dedicated tunnel for the console:
    ```bash
-   cloudflared tunnel create personal-expense-console
-   cloudflared tunnel route dns personal-expense-console personalexpense.yourdomain.com
-   cloudflared tunnel run personal-expense-console --url http://localhost:5001
+   cloudflared tunnel create sparrow-expenses
+   cloudflared tunnel route dns sparrow-expenses personalexpense.yourdomain.com
+   cloudflared tunnel run sparrow-expenses --url http://localhost:5001
    ```
 3. Protect the hostname with Cloudflare Access before exposing it.
 

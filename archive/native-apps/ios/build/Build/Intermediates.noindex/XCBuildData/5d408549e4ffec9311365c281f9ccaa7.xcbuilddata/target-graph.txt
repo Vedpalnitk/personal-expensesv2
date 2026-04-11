@@ -1,2 +1,0 @@
-Target dependency graph (1 target)
-Target 'SparrowExpenses' in project 'SparrowExpenses' (no dependencies)

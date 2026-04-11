@@ -136,11 +136,13 @@ class FlowRowData {
   const FlowRowData({
     required this.from,
     required this.to,
+    required this.amount,
     required this.amountLabel,
   });
 
   final String from;
   final String to;
+  final double amount;
   final String amountLabel;
 }
 
@@ -418,10 +420,36 @@ class SparrowDemoData {
   ];
 
   static const List<FlowRowData> flowRows = [
-    FlowRowData(from: 'Salary', to: 'Pool', amountLabel: '\$9,500'),
-    FlowRowData(from: 'Pool', to: 'Car insurance', amountLabel: '\$700'),
-    FlowRowData(from: 'Pool', to: 'Housing', amountLabel: '\$2,800'),
-    FlowRowData(from: 'Pool', to: 'Savings goals', amountLabel: '\$200'),
+    FlowRowData(
+      from: 'Salary',
+      to: 'Pool',
+      amount: 9500,
+      amountLabel: '\$9,500',
+    ),
+    FlowRowData(
+      from: 'Pool',
+      to: 'Car insurance',
+      amount: 700,
+      amountLabel: '\$700',
+    ),
+    FlowRowData(
+      from: 'Pool',
+      to: 'Housing',
+      amount: 2800,
+      amountLabel: '\$2,800',
+    ),
+    FlowRowData(
+      from: 'Pool',
+      to: 'Savings goals',
+      amount: 200,
+      amountLabel: '\$200',
+    ),
+    FlowRowData(
+      from: 'Pool',
+      to: 'Reserve cash',
+      amount: 5800,
+      amountLabel: '\$5,800',
+    ),
   ];
 
   static const List<SectionPreviewData> moreSections = [

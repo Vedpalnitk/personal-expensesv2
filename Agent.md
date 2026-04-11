@@ -156,7 +156,7 @@
   - **Change logging:** When an agent adds new capabilities (e.g., automation job, metadata field), append a short note to
   this file under the related section so future agents inherit the context.
 
-  ## Product Backlog (personal expense console)
+  ## Product Backlog (sparrow-expenses)
 
   - Capture: quick add for expenses/income/transfers, recurring rules, splits, receipt attachments, vendor/payee search,
     tags/notes, multi-currency with FX per account.
